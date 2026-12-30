@@ -1,31 +1,38 @@
 http://oaei.localhost:18400 {
+    bind 127.0.0.1
     root * /srv/site
     encode gzip
     file_server
 }
 
 http://sub2api.oaei.localhost:18400 {
+    bind 127.0.0.1
     @root path /
     redir @root /portal/ 302
     reverse_proxy 127.0.0.1:8080
 }
 
 http://cliproxy.oaei.localhost:18400 {
+    bind 127.0.0.1
     reverse_proxy 127.0.0.1:18317
 }
 
 http://agproxy.oaei.localhost:18400 {
+    bind 127.0.0.1
     reverse_proxy 127.0.0.1:18318
 }
 
 http://opencodex.oaei.localhost:18400 {
+    bind 127.0.0.1
     reverse_proxy 127.0.0.1:18319
 }
 
 http://omniroute.oaei.localhost:18400 {
+    bind 127.0.0.1
     reverse_proxy 127.0.0.1:18320
 }
 
 http://ebi.oaei.localhost:18400 {
+    bind 127.0.0.1
     reverse_proxy 127.0.0.1:18323
 }
