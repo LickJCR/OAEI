@@ -4,10 +4,19 @@ set -euo pipefail
 ROOT="${OAEI_FIRST_WAVE_ROOT:-/data/oaei-agy-pool/first-wave}"
 REPO="${OAEI_REPO_URL:-https://github.com/LickJCR/OAEI.git}"
 SITE_SOURCE="${OAEI_SITE_PATH:-}"
+DEPLOY_DIR="$(cd "$(dirname "$0")" && pwd)"
+COMPOSE_FILE="$ROOT/compose.yml"
 
 mkdir -p "$ROOT"/{sources,state,secrets,portal/site}
 chmod 0755 "$ROOT" "$ROOT/sources" "$ROOT/state" "$ROOT/portal" "$ROOT/portal/site"
 chmod 0700 "$ROOT/secrets"
+
+# Keep the runtime self-contained. The script is shipped from the OAEI checkout,
+# while sources and mutable state live below /data on GHELP.
+cp "$DEPLOY_DIR/compose.yml" "$ROOT/compose.yml"
+cp "$DEPLOY_DIR/Dockerfile.antigravity" "$ROOT/Dockerfile.antigravity"
+cp "$DEPLOY_DIR/Dockerfile.ebi" "$ROOT/Dockerfile.ebi"
+cp "$DEPLOY_DIR/portal/Caddyfile" "$ROOT/portal/Caddyfile"
 
 clone_at() {
   local name="$1" url="$2" ref="$3" branch="$4"
@@ -102,10 +111,10 @@ if [ -f "$SITE_SOURCE" ] && [ "$SITE_SOURCE" != "$ROOT/portal/site/index.html" ]
 fi
 
 if [ ! -s "$ROOT/state/opencodex/service-api-token" ]; then
-  openssl rand -hex 32 | docker compose -f "$ROOT/compose.yml" run --rm -T opencodex bun run docker/bootstrap-token.ts
+  openssl rand -hex 32 | docker compose -f "$COMPOSE_FILE" run --rm -T opencodex bun run docker/bootstrap-token.ts
 fi
 
-docker compose -f "$ROOT/compose.yml" build cliproxyapi antigravity_proxy opencodex ebi_relay
-docker compose -f "$ROOT/compose.yml" pull omniroute omniroute_redis portal
-docker compose -f "$ROOT/compose.yml" up -d
-docker compose -f "$ROOT/compose.yml" ps
+docker compose -f "$COMPOSE_FILE" build cliproxyapi antigravity_proxy opencodex ebi_relay
+docker compose -f "$COMPOSE_FILE" pull omniroute omniroute_redis portal
+docker compose -f "$COMPOSE_FILE" up -d
+docker compose -f "$COMPOSE_FILE" ps
