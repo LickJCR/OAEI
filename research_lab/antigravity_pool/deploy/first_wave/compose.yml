@@ -1,0 +1,142 @@
+name: oaei-agy-first-wave
+
+services:
+  cliproxyapi:
+    build:
+      context: ./sources/cliproxyapi
+      dockerfile: Dockerfile
+      args:
+        VERSION: oaei-ledger
+        COMMIT: ca3da71e2d62c4a08c41539b24cbb854a0c85db5
+    image: oaei/cliproxyapi:ca3da71
+    container_name: oaei-agy-cliproxyapi
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18317:8317"
+    volumes:
+      - ./state/cliproxy/config.yaml:/CLIProxyAPI/config.yaml:ro
+      - ./state/cliproxy/auths:/root/.cli-proxy-api
+      - ./state/cliproxy/logs:/CLIProxyAPI/logs
+      - ./state/cliproxy/plugins:/CLIProxyAPI/plugins
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+
+  antigravity_proxy:
+    build:
+      context: ./sources/antigravity-claude-proxy
+      dockerfile: ../../Dockerfile.antigravity
+    image: oaei/antigravity-claude-proxy:d208770
+    container_name: oaei-agy-antigravity-proxy
+    restart: unless-stopped
+    env_file:
+      - ./secrets/antigravity.env
+    ports:
+      - "127.0.0.1:18318:8080"
+    volumes:
+      - ./state/antigravity:/root/.config/antigravity-proxy
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+
+  opencodex:
+    build:
+      context: ./sources/opencodex
+      dockerfile: Dockerfile
+      target: runtime
+      args:
+        BUILDKIT_CONTEXT_KEEP_GIT_DIR: "1"
+    image: oaei/opencodex:f6d25d1
+    container_name: oaei-agy-opencodex
+    init: true
+    restart: unless-stopped
+    read_only: true
+    environment:
+      CODEX_HOME: /home/bun/.codex
+    ports:
+      - "127.0.0.1:18319:10100"
+    volumes:
+      - ./state/opencodex:/home/bun/.opencodex
+      - ./state/codex:/home/bun/.codex
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "bun", "-e", "const r=await fetch('http://127.0.0.1:10100/healthz');const b=await r.json();if(!r.ok||b.status!=='ok'||b.service!=='opencodex')process.exit(1)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+  omniroute:
+    image: cheaperinference/omniroute:3.8.56
+    container_name: oaei-agy-omniroute
+    restart: unless-stopped
+    stop_grace_period: 40s
+    env_file:
+      - ./secrets/omniroute.env
+    environment:
+      DATA_DIR: /app/data
+      REDIS_URL: redis://oaei-omniroute-redis:6379
+    ports:
+      - "127.0.0.1:18320:20128"
+      - "127.0.0.1:18321:20129"
+      - "127.0.0.1:18322:20132"
+    volumes:
+      - ./state/omniroute:/app/data
+    depends_on:
+      omniroute_redis:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "node", "healthcheck.mjs"]
+      interval: 30s
+      timeout: 5s
+      start_period: 180s
+      retries: 3
+
+  omniroute_redis:
+    image: redis:8.8.6-alpine
+    container_name: oaei-omniroute-redis
+    restart: unless-stopped
+    command: redis-server --save 60 1 --loglevel warning
+    volumes:
+      - ./state/omniroute-redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  ebi_relay:
+    build:
+      context: ./sources/ebi
+      dockerfile: ../../Dockerfile.ebi
+    image: oaei/ebi-agent-chat-relay:bd3e56d
+    container_name: oaei-agy-ebi-relay
+    restart: unless-stopped
+    env_file:
+      - ./secrets/ebi.env
+    ports:
+      - "127.0.0.1:18323:8100"
+    volumes:
+      - ./state/ebi:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+
+  portal:
+    image: caddy:2-alpine
+    container_name: oaei-agy-portal
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./portal/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./portal/site:/srv/site:ro
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
