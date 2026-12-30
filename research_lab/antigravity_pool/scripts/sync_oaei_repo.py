@@ -85,6 +85,7 @@ def ensure_checkout() -> str:
     status = run(["git", "status", "--porcelain"], cwd=SOURCE_DIR)
     if status:
         raise SyncError("OAEI checkout has local changes, refusing to deploy")
+    run(["git", "checkout", "--detach", "--force", f"origin/{BRANCH}"], cwd=SOURCE_DIR)
     return run(["git", "rev-parse", f"origin/{BRANCH}^{{commit}}"], cwd=SOURCE_DIR)
 
 
