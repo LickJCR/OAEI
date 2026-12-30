@@ -107,7 +107,7 @@ def validate_candidate(commit: str) -> Path:
     py_files = [path for path in agy_root.rglob("*.py") if path.is_file()]
     run([sys.executable, "-m", "py_compile", *[str(path) for path in py_files]], cwd=SOURCE_DIR)
     run([sys.executable, str(scripts / "validate_ledgers.py")], cwd=agy_root)
-    run([sys.executable, "-m", "unittest", "discover", "-s", "tests"], cwd=agy_root)
+    run([sys.executable, "-m", "unittest", "discover", "-s", "research_lab/antigravity_pool/tests"], cwd=SOURCE_DIR)
     resolved = run(["git", "rev-parse", f"origin/{BRANCH}^{{commit}}"], cwd=SOURCE_DIR)
     if resolved != commit:
         raise SyncError(f"candidate revision changed during validation: {resolved}")
@@ -129,6 +129,7 @@ def materialise_release(commit: str) -> Path:
     temporary = RELEASES_DIR / f".{commit}.{os.getpid()}.staging"
     remove_path(temporary)
     temporary.mkdir(mode=0o755)
+    temporary.chmod(0o755)
     archive = subprocess.Popen(["git", "archive", "--format=tar", commit], cwd=SOURCE_DIR, stdout=subprocess.PIPE)
     assert archive.stdout is not None
     extracted = subprocess.run(["tar", "-x", "-C", str(temporary)], stdin=archive.stdout, text=False, capture_output=True)
@@ -138,6 +139,12 @@ def materialise_release(commit: str) -> Path:
         remove_path(temporary)
         detail = (extracted.stderr or b"tar extraction failed").decode(errors="replace").strip()
         raise SyncError(f"failed to materialise release {commit}: {detail}")
+    for path in temporary.rglob("*"):
+        if path.is_dir():
+            path.chmod(0o755)
+        else:
+            mode = path.stat().st_mode
+            path.chmod(0o755 if mode & 0o111 else 0o644)
     write_json(temporary / ".oaei-release.json", {"revision": commit, "repository": REPOSITORY_URL, "created_at": utc_now()})
     os.replace(temporary, release_dir)
     return release_dir
