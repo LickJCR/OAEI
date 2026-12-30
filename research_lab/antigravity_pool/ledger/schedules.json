@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0",
+  "timezone": "UTC",
+  "jobs": [
+    {
+      "id": "github_metadata_6h",
+      "cadence": "every 6 hours",
+      "systemd_unit": "oaei-agy-pool-collector.timer",
+      "command": "/usr/bin/python3 /opt/oaei-agy-pool/app/scripts/run_collection.py --ledger-dir /var/lib/oaei-agy-pool/ledger",
+      "network_required": true,
+      "writes": [
+        "/var/lib/oaei-agy-pool/ledger/projects.json"
+      ],
+      "credential_source": "GITHUB_TOKEN environment variable only"
+    },
+    {
+      "id": "github_webhook_worker",
+      "cadence": "every 30 seconds",
+      "systemd_unit": "oaei-agy-pool-webhook-worker.timer",
+      "command": "/usr/bin/python3 /opt/oaei-agy-pool/app/scripts/github_webhook_worker.py --ledger-dir /var/lib/oaei-agy-pool/ledger --database /var/lib/oaei-agy-pool/webhook/events.sqlite3 --limit 20",
+      "network_required": true,
+      "writes": [
+        "/var/lib/oaei-agy-pool/ledger/projects.json",
+        "/var/lib/oaei-agy-pool/webhook/events.sqlite3"
+      ],
+      "credential_source": "GITHUB_TOKEN environment variable only for targeted collector events"
+    },
+    {
+      "id": "github_webhook_receiver",
+      "cadence": "event-driven",
+      "systemd_unit": "oaei-agy-pool-webhook.service",
+      "command": "/usr/bin/python3 /opt/oaei-agy-pool/app/scripts/github_webhook_receiver.py --ledger-dir /var/lib/oaei-agy-pool/ledger --database /var/lib/oaei-agy-pool/webhook/events.sqlite3 --secret-file /etc/oaei-agy-pool/webhook.secret --bind 127.0.0.1 --port 9010 --path /github/webhook",
+      "network_required": false,
+      "public_ingress": "review_only_localhost_receiver_until_gateway_route_is_approved",
+      "writes": [
+        "/var/lib/oaei-agy-pool/webhook/events.sqlite3"
+      ],
+      "credential_source": "root-owned webhook secret file, no GitHub API token"
+    },
+    {
+      "id": "lineage_weekly",
+      "cadence": "Monday 03:30 UTC plus randomized delay",
+      "systemd_unit": "oaei-agy-pool-lineage.timer",
+      "command": "/usr/bin/python3 /opt/oaei-agy-pool/app/scripts/collect_lineage.py --ledger-dir /var/lib/oaei-agy-pool/ledger --write",
+      "network_required": true,
+      "writes": [
+        "/var/lib/oaei-agy-pool/ledger/lineage.json"
+      ],
+      "credential_source": "GITHUB_TOKEN environment variable only"
+    },
+    {
+      "id": "opencodex_source_audit_weekly",
+      "cadence": "Monday 04:00 UTC plus randomized delay",
+      "systemd_unit": "oaei-agy-pool-opencodex-audit.timer",
+      "command": "/usr/bin/python3 /opt/oaei-agy-pool/app/scripts/audit_opencodex.py --repo-dir /var/lib/oaei-agy-pool/audits/opencodex --ledger-dir /var/lib/oaei-agy-pool/ledger --write",
+      "network_required": true,
+      "writes": [
+        "/var/lib/oaei-agy-pool/ledger/audits/opencodex-account-pool.json"
+      ],
+      "credential_source": "GITHUB_TOKEN environment variable only"
+    },
+    {
+      "id": "provider_policy_daily",
+      "cadence": "daily",
+      "command": "review official Antigravity Terms, FAQ, CLI, ACP and release changes",
+      "network_required": true,
+      "writes": [
+        "provider policy evidence outside the project ledger"
+      ]
+    },
+    {
+      "id": "synthetic_matrix_monthly",
+      "cadence": "monthly or on provider change",
+      "command": "run pinned mock upstream tests for refresh, 401, 403, 429, 5xx and unknown receipts",
+      "network_required": false,
+      "writes": [
+        "sandbox evidence outside the project ledger"
+      ]
+    }
+  ]
+}

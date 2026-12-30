@@ -1,0 +1,46 @@
+{
+  "institute_short_name": "OAEI",
+  "research_groups": [
+    {
+      "id": "agy_pool",
+      "name_zh": "反重力兼容性与账号调度研究组",
+      "name_en": "Antigravity Compatibility and Account Scheduling Group",
+      "short_name": "AGY-Pool",
+      "status": "active",
+      "workstreams": [
+        {
+          "id": "project_lineage",
+          "name_zh": "项目与谱系方向",
+          "name_en": "Project and Lineage Workstream",
+          "short_name": "DISCOVERY-LINEAGE",
+          "cadence": "daily metadata, weekly lineage",
+          "responsibilities": ["新项目、release、issue 和 discussion 发现", "upstream、fork、二开和插件谱系", "公开活跃度和分支变化"]
+        },
+        {
+          "id": "identity_scheduling",
+          "name_zh": "身份与调度方向",
+          "name_en": "Identity and Scheduling Workstream",
+          "short_name": "AUTH-SCHED",
+          "cadence": "weekly or on provider change",
+          "responsibilities": ["OAuth refresh、invalid_grant 和凭据边界", "账号选择、sticky、quota、cooldown 和 session affinity", "401、403、429、5xx、超时和 unknown receipt 状态机"]
+        },
+        {
+          "id": "compliance_provider",
+          "name_zh": "合规与规则方向",
+          "name_en": "Compliance and Provider Workstream",
+          "short_name": "GOV-SUPPLY",
+          "cadence": "daily policy, on change for supply chain",
+          "responsibilities": ["SPDX、许可证兼容、依赖和 SBOM", "敏感字段与凭据存储检查", "Terms、FAQ、CLI、ACP、Changelog 和 provider 状态"]
+        },
+        {
+          "id": "verification_release",
+          "name_zh": "验证与版本方向",
+          "name_en": "Verification and Release Workstream",
+          "short_name": "VERIFY-RELEASE",
+          "cadence": "monthly or on trigger",
+          "responsibilities": ["mock upstream 和合成 OAuth 回归", "固定版本测试、能力对比和来源保留", "台账、revision pin、吸纳候选、回滚点和发布状态"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=Run OAEI AGY-Pool GitHub metadata collector every six hours
+
+[Timer]
+OnCalendar=*-*-* 00/6:00:00 UTC
+RandomizedDelaySec=5min
+Persistent=true
+Unit=oaei-agy-pool-collector.service
+
+[Install]
+WantedBy=timers.target

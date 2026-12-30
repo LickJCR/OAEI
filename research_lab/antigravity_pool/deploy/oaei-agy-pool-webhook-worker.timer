@@ -1,0 +1,10 @@
+[Unit]
+Description=Poll OAEI AGY-Pool GitHub webhook queue
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=30s
+Unit=oaei-agy-pool-webhook-worker.service
+
+[Install]
+WantedBy=timers.target

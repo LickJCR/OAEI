@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "branches": [
+    {"id": "cliproxyapi-main", "project_id": "cliproxyapi", "kind": "upstream_branch", "ref": "main", "revision": "ca3da71", "status": "pinned"},
+    {"id": "sub2api-main", "project_id": "sub2api", "kind": "upstream_branch", "ref": "main", "revision": "bc026cc", "status": "pinned"},
+    {"id": "antigravity-claude-proxy-main", "project_id": "antigravity_claude_proxy", "kind": "upstream_branch", "ref": "main", "revision": "d208770", "status": "pinned"},
+    {"id": "opencodex-dev", "project_id": "opencodex", "kind": "upstream_branch", "ref": "dev", "revision": null, "status": "needs_commit_pin"},
+    {"id": "omniroute-release-3-8-57", "project_id": "omniroute", "kind": "release_branch", "ref": "release/v3.8.57", "revision": "v3.8.57", "status": "release_pinned"},
+    {"id": "ebi-main", "project_id": "ebi_agent_chat_relay", "kind": "upstream_branch", "ref": "main", "revision": "bd3e56d", "status": "pinned"},
+    {"id": "cliproxyapi-rs-derived", "project_id": "cliproxyapi", "kind": "derived_fork", "ref": "vayungodara/cliproxy-rs", "revision": null, "status": "catalogued"},
+    {"id": "sub2api-hot-forks", "project_id": "sub2api", "kind": "derived_fork_set", "ref": "openwd/ai-pool-sub2api,QipaoshuiGate/qipaoshui,PIXEL-API/PixelAPI", "revision": null, "status": "catalogued"},
+    {"id": "antigravity-claude-proxy-forks", "project_id": "antigravity_claude_proxy", "kind": "derived_fork_set", "ref": "deredescence/antigravity-proxy-custom,muhib-karim/Antigravity-Claude-Code-Proxy,cassio-nislei/antigravity-proxy,nxyn/antigravity-proxy", "revision": null, "status": "catalogued"}
+  ]
+}

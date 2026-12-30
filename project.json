@@ -1,0 +1,20 @@
+{
+  "project_slug": "oaei",
+  "repository_name": "OAEI",
+  "name_zh": "开源 AI 代理工程研究所",
+  "name_en": "Open-Source AI Agent Engineering Institute",
+  "short_name": "OAEI",
+  "status": "active",
+  "mission": "持续发现、核对、测试和吸纳开源 AI 代理项目的工程能力，保留上游、热门分支和插件的来源关系。",
+  "active_research_group": {
+    "name_zh": "反重力兼容性与账号调度研究组",
+    "name_en": "Antigravity Compatibility and Account Scheduling Group",
+    "short_name": "AGY-Pool",
+    "status": "active"
+  },
+  "source_migration": {
+    "from": "/Users/al90slj23/code/github/al90slj23/ThinkLog/research_lab",
+    "moved_at": "2026-12-30",
+    "scope": "research_lab only"
+  }
+}

@@ -1,0 +1,122 @@
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import Mock
+
+from research_lab.antigravity_pool.scripts.collect_github import collect_project
+from research_lab.antigravity_pool.scripts.collect_lineage import collect_lineage
+from research_lab.antigravity_pool.scripts.validate_ledgers import validate
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class LedgerTests(unittest.TestCase):
+    def test_seed_ledgers_are_valid(self) -> None:
+        self.assertEqual(validate(), [])
+
+    def test_first_batch_contains_six_priority_projects(self) -> None:
+        projects = json.loads((ROOT / "ledger" / "projects.json").read_text(encoding="utf-8"))["projects"]
+        self.assertEqual(
+            {project["id"] for project in projects},
+            {"cliproxyapi", "sub2api", "antigravity_claude_proxy", "opencodex", "omniroute", "ebi_agent_chat_relay"},
+        )
+
+    def test_collector_updates_observed_metadata_without_credentials(self) -> None:
+        project = {"repo": "example/project", "activity": {"grade": "B"}}
+        responses = {
+            "https://api.test/repos/example/project": {
+                "stargazers_count": 12,
+                "forks_count": 3,
+                "open_issues_count": 4,
+                "pushed_at": "2026-12-30T00:00:00Z",
+                "default_branch": "main",
+                "license": {"spdx_id": "MIT"},
+            },
+            "https://api.test/repos/example/project/commits?per_page=1": [
+                {"sha": "abc123", "commit": {"committer": {"date": "2026-12-30T00:00:00Z"}}}
+            ],
+            "https://api.test/repos/example/project/releases/latest": {"tag_name": "v1.0.0", "published_at": "2026-12-29T00:00:00Z"},
+            "https://api.test/repos/example/project/license": {"license": {"spdx_id": "MIT"}, "path": "LICENSE", "sha": "license-sha"},
+            "https://api.test/repos/example/project/branches?per_page=100": [{"name": "main", "commit": {"sha": "abc123"}, "protected": True}],
+        }
+
+        def fake_fetch(url: str, **_: object):
+            return responses[url]
+
+        updated = collect_project(project, "https://api.test", None, 1.0, "2026-12-30T01:00:00Z", fetcher=fake_fetch)
+        self.assertEqual(updated["activity"]["stars"], 12)
+        self.assertEqual(updated["activity"]["head_commit"], "abc123")
+        self.assertEqual(updated["activity"]["latest_release"], "v1.0.0")
+        self.assertGreaterEqual(updated["activity"]["metadata_score"], 0)
+        self.assertLessEqual(updated["activity"]["metadata_score"], 100)
+        self.assertEqual(updated["license_observed_spdx"], "MIT")
+        self.assertEqual(updated["license_observed"]["sha"], "license-sha")
+        self.assertEqual(updated["branch_snapshot"][0]["name"], "main")
+        self.assertNotIn("Authorization", json.dumps(updated))
+
+    def test_collector_records_partial_failures(self) -> None:
+        project = {"repo": "example/project", "activity": {"grade": "B"}}
+        calls = Mock(side_effect=RuntimeError("network unavailable"))
+        updated = collect_project(project, "https://api.test", None, 1.0, "2026-12-30T01:00:00Z", fetcher=calls)
+        self.assertEqual(updated["collection"]["status"], "partial")
+        self.assertEqual(len(updated["collection"]["errors"]), 5)
+
+    def test_lineage_fills_fork_parent_and_reviews_member_license(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory)
+            (ledger / "projects.json").write_text(json.dumps({"projects": [{
+                "id": "root", "repo": "example/root", "license": {"spdx": "MIT"}
+            }]}), encoding="utf-8")
+            (ledger / "families.json").write_text(json.dumps({"families": [{
+                "id": "root", "root_project_id": "root", "members": ["example/member"]
+            }]}), encoding="utf-8")
+
+            responses = {
+                "https://api.test/repos/example/root": {
+                    "full_name": "example/root", "fork": False, "forks_count": 1,
+                    "license": {"spdx_id": "MIT"}
+                },
+                "https://api.test/repos/example/root/forks?per_page=100&sort=stargazers": [{
+                    "full_name": "someone/root", "fork": True, "license": {"spdx_id": "MIT"}
+                }],
+                "https://api.test/repos/example/member": {
+                    "full_name": "example/member", "fork": False, "license": {"spdx_id": "AGPL-3.0"}
+                },
+            }
+
+            def fake_fetch(url: str, **_: object):
+                return responses[url]
+
+            output = collect_lineage(ledger, "https://api.test", None, 1.0, "2026-12-30T01:00:00Z", fetcher=fake_fetch)
+            fork = output["families"][0]["top_forks"][0]
+            member = output["families"][0]["known_members"][0]
+            self.assertEqual(fork["parent_full_name"], "example/root")
+            self.assertEqual(fork["source_full_name"], "example/root")
+            self.assertEqual(fork["license_review"]["status"], "match")
+            self.assertEqual(member["license_review"]["status"], "mismatch")
+
+    def test_lineage_surfaces_fetch_failure_for_fail_closed_write(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory)
+            (ledger / "projects.json").write_text(json.dumps({"projects": [{
+                "id": "root", "repo": "example/root", "license": {"spdx": "MIT"}
+            }]}), encoding="utf-8")
+            (ledger / "families.json").write_text(json.dumps({"families": [{
+                "id": "root", "root_project_id": "root", "members": []
+            }]}), encoding="utf-8")
+
+            def failed_fetch(url: str, **_: object):
+                raise RuntimeError("rate limited")
+
+            output = collect_lineage(ledger, "https://api.test", None, 1.0, "2026-12-30T01:00:00Z", fetcher=failed_fetch)
+            family = output["families"][0]
+            self.assertEqual(family["root_error"], "RuntimeError: rate limited")
+            self.assertIn("forks: RuntimeError: rate limited", family["errors"])
+
+
+if __name__ == "__main__":
+    unittest.main()

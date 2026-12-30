@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "families": [
+    {"id": "cliproxyapi", "name": "CLIProxyAPI family", "root_project_id": "cliproxyapi", "members": ["cliproxyapi", "vayungodara/cliproxy-rs", "CLIProxyAPIHome", "EasyCLIProxyAPI", "nikships/droidproxy"], "dedupe_rule": "compare architecture once, retain each member activity and license separately"},
+    {"id": "sub2api", "name": "Sub2API family", "root_project_id": "sub2api", "members": ["sub2api", "openwd/ai-pool-sub2api", "QipaoshuiGate/qipaoshui", "PIXEL-API/PixelAPI", "wudiyidashi/sub2api", "infometa/sub2api"], "dedupe_rule": "forks remain independent tracking records when they have meaningful commits or releases"},
+    {"id": "antigravity_claude_proxy", "name": "antigravity-claude-proxy family", "root_project_id": "antigravity_claude_proxy", "members": ["antigravity_claude_proxy", "deredescence/antigravity-proxy-custom", "muhib-karim/Antigravity-Claude-Code-Proxy", "cassio-nislei/antigravity-proxy", "nxyn/antigravity-proxy"], "dedupe_rule": "keep fork activity and license, avoid counting the same engine as a new architecture"},
+    {"id": "opencodex", "name": "OpenCodex family", "root_project_id": "opencodex", "members": ["opencodex"], "dedupe_rule": "track release and dev branch separately until feature parity is verified"},
+    {"id": "omniroute", "name": "OmniRoute family", "root_project_id": "omniroute", "members": ["omniroute"], "dedupe_rule": "pin the release branch used for each audit"},
+    {"id": "ebi_agent_chat_relay", "name": "ebi-agent-chat-relay family", "root_project_id": "ebi_agent_chat_relay", "members": ["ebi_agent_chat_relay"], "dedupe_rule": "official CLI relay remains a separate architecture from raw OAuth gateways"}
+  ]
+}

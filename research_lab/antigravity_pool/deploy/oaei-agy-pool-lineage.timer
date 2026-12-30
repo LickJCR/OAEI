@@ -1,0 +1,11 @@
+[Unit]
+Description=Run OAEI AGY-Pool lineage collection weekly
+
+[Timer]
+OnCalendar=Mon *-*-* 03:30:00 UTC
+RandomizedDelaySec=10min
+Persistent=true
+Unit=oaei-agy-pool-lineage.service
+
+[Install]
+WantedBy=timers.target

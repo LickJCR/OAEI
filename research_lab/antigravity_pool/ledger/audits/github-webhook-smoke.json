@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "observed_at": "2026-12-30T06:23:49Z",
+  "target": "thinklog-claude-test",
+  "endpoint": "http://127.0.0.1:9010/github/webhook",
+  "network_policy": "local_only_no_github_api_request",
+  "secret_policy": "server_local_secret_not_recorded",
+  "scenarios": [
+    {
+      "name": "invalid_signature",
+      "event": "issues",
+      "http_status": 401,
+      "result": "passed"
+    },
+    {
+      "name": "signed_first_delivery",
+      "event": "issues",
+      "http_status": 202,
+      "queue_status": "queued",
+      "result": "passed"
+    },
+    {
+      "name": "duplicate_delivery",
+      "event": "issues",
+      "http_status": 202,
+      "duplicate": true,
+      "result": "passed"
+    },
+    {
+      "name": "issues_worker_record",
+      "event": "issues",
+      "queue_status": "recorded",
+      "attempts": 1,
+      "result": "passed"
+    },
+    {
+      "name": "ping_worker_record",
+      "event": "ping",
+      "queue_status": "recorded",
+      "attempts": 1,
+      "result": "passed"
+    }
+  ],
+  "overall": "passed"
+}

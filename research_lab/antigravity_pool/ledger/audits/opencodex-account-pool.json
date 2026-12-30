@@ -1,0 +1,323 @@
+{
+  "schema_version": "1.0",
+  "observed_at": "2026-12-30T06:07:28Z",
+  "repo": "lidge-jun/opencodex",
+  "branch": "",
+  "revision": "f6d25d1c56fa7a0d53c8cff2de36871c5be891d0",
+  "worktree_status": "## HEAD (no branch)",
+  "verification_mode": "source_and_public_issue_metadata",
+  "source_checks": {
+    "generic_failover_quorum": {
+      "status": "present",
+      "path": "src/oauth/generic-account-failover.ts",
+      "matches": [
+        {
+          "pattern": "function hasFailoverAccountQuorum",
+          "found": true,
+          "line": 179
+        },
+        {
+          "pattern": "eligibleAccountCount\\(providerName",
+          "found": true,
+          "line": 158
+        },
+        {
+          "pattern": ">= 2",
+          "found": true,
+          "line": 180
+        }
+      ]
+    },
+    "antigravity_failover_provider": {
+      "status": "present",
+      "path": "src/oauth/generic-account-failover.ts",
+      "matches": [
+        {
+          "pattern": "providerName === \\\"google-antigravity\\\"",
+          "found": true,
+          "line": 216
+        },
+        {
+          "pattern": "isGenericOAuthFailoverEnabled",
+          "found": true,
+          "line": 183
+        }
+      ]
+    },
+    "pool_selection_strategies": {
+      "status": "present",
+      "path": "src/providers/account-pool/selector.ts",
+      "matches": [
+        {
+          "pattern": "sticky-cache",
+          "found": true,
+          "line": 4
+        },
+        {
+          "pattern": "round-robin",
+          "found": true,
+          "line": 4
+        },
+        {
+          "pattern": "least-used",
+          "found": true,
+          "line": 4
+        },
+        {
+          "pattern": "pinned",
+          "found": true,
+          "line": 4
+        },
+        {
+          "pattern": "MAX_POOL_ACCOUNTS_PER_REQUEST",
+          "found": true,
+          "line": 17
+        }
+      ]
+    },
+    "oauth_refresh": {
+      "status": "present",
+      "path": "src/oauth/google-antigravity.ts",
+      "matches": [
+        {
+          "pattern": "grant_type: \\\"refresh_token\\\"",
+          "found": true,
+          "line": 281
+        },
+        {
+          "pattern": "reportRotatedToken",
+          "found": true,
+          "line": 12
+        },
+        {
+          "pattern": "discoverAntigravityAccount",
+          "found": true,
+          "line": 180
+        }
+      ]
+    },
+    "status_401": {
+      "status": "present",
+      "path": "src/server/responses/adapter-credential-recovery.ts",
+      "matches": [
+        {
+          "pattern": "status !== 401",
+          "found": true,
+          "line": 175
+        },
+        {
+          "pattern": "refreshResolvedOAuthSelection",
+          "found": true,
+          "line": 184
+        },
+        {
+          "pattern": "rotateAntigravityAuth",
+          "found": true,
+          "line": 168
+        }
+      ]
+    },
+    "status_403": {
+      "status": "present",
+      "path": "src/server/responses/adapter-body-recovery.ts",
+      "matches": [
+        {
+          "pattern": "status === 403",
+          "found": true,
+          "line": 196
+        },
+        {
+          "pattern": "isAntigravityValidationRefusal",
+          "found": true,
+          "line": 11
+        },
+        {
+          "pattern": "rotateAntigravityAuth",
+          "found": true,
+          "line": 183
+        }
+      ]
+    },
+    "status_429": {
+      "status": "present",
+      "path": "src/server/responses/adapter-dispatch.ts",
+      "matches": [
+        {
+          "pattern": "status === 429",
+          "found": true,
+          "line": 101
+        },
+        {
+          "pattern": "rotateGenericOAuthAccountOn429",
+          "found": true,
+          "line": 10
+        },
+        {
+          "pattern": "recordGenericAccountRefusal",
+          "found": true,
+          "line": 33
+        }
+      ]
+    },
+    "status_5xx": {
+      "status": "present",
+      "path": "src/server/responses/antigravity-fault-rotation.ts",
+      "matches": [
+        {
+          "pattern": "\\[502, 503, 504\\]",
+          "found": true,
+          "line": 10
+        },
+        {
+          "pattern": "poolActivated",
+          "found": true,
+          "line": 7
+        },
+        {
+          "pattern": "!faultRotationAttempted",
+          "found": true,
+          "line": 12
+        }
+      ]
+    },
+    "aggregate_pool_health": {
+      "status": "present",
+      "path": "src/providers/account-pool/unified-pool-contract.ts",
+      "matches": [
+        {
+          "pattern": "aggregateProviderCircuitState",
+          "found": true,
+          "line": 115
+        },
+        {
+          "pattern": "genericPoolSnapshot",
+          "found": true,
+          "line": 137
+        },
+        {
+          "pattern": "accountCircuitStates",
+          "found": true,
+          "line": 142
+        }
+      ]
+    },
+    "account_auto_pause": {
+      "status": "present",
+      "path": "src/oauth/account-auto-pause-policy.ts",
+      "matches": [
+        {
+          "pattern": "isConclusiveAccountBan",
+          "found": true,
+          "line": 23
+        },
+        {
+          "pattern": "account_permission_denied",
+          "found": true,
+          "line": 21
+        },
+        {
+          "pattern": "AccountRefusalStreaks",
+          "found": true,
+          "line": 98
+        }
+      ]
+    }
+  },
+  "public_issues": [
+    {
+      "number": 1413,
+      "title": "[FEATURE]: Support Google Antigravity OAuth account pooling & 429 failover",
+      "state": "closed",
+      "state_reason": "duplicate",
+      "updated_at": "2026-08-10T12:09:52Z",
+      "labels": [
+        "enhancement",
+        "account-pool"
+      ],
+      "html_url": "https://github.com/lidge-jun/opencodex/issues/1413"
+    },
+    {
+      "number": 1062,
+      "title": "[Feature] Google Antigravity multi-account management, pool health and quota UX",
+      "state": "closed",
+      "state_reason": "not_planned",
+      "updated_at": "2026-09-03T17:24:52Z",
+      "labels": [
+        "enhancement",
+        "account-pool"
+      ],
+      "html_url": "https://github.com/lidge-jun/opencodex/issues/1062"
+    },
+    {
+      "number": 2568,
+      "title": "[Feature]: Fail over to another logged-in account on 429 for any OAuth provider with 2+ accounts, not just Codex and opt-in Anthropic",
+      "state": "closed",
+      "state_reason": "completed",
+      "updated_at": "2026-08-25T19:52:47Z",
+      "labels": [
+        "enhancement",
+        "account-pool",
+        "proxy"
+      ],
+      "html_url": "https://github.com/lidge-jun/opencodex/issues/2568"
+    },
+    {
+      "number": 7803,
+      "title": "[Feature]: Recognize confirmed Google account-level refusal texts for account auto-pause",
+      "state": "closed",
+      "state_reason": "completed",
+      "updated_at": "2026-10-27T16:31:54Z",
+      "labels": [
+        "enhancement",
+        "account-pool"
+      ],
+      "html_url": "https://github.com/lidge-jun/opencodex/issues/7803"
+    },
+    {
+      "number": 8752,
+      "title": "[Bug]: Cloud Code Assist ToS account ban is detected but never pauses the account, and the appeal_url is discarded",
+      "state": "closed",
+      "state_reason": "completed",
+      "updated_at": "2026-11-19T06:10:59Z",
+      "labels": [
+        "bug",
+        "account-pool"
+      ],
+      "html_url": "https://github.com/lidge-jun/opencodex/issues/8752"
+    }
+  ],
+  "runtime_validation": {
+    "schema_version": "1.0",
+    "observed_at": "2026-12-30T06:06:51Z",
+    "repo": "lidge-jun/opencodex",
+    "revision": "f6d25d1c56fa7a0d53c8cff2de36871c5be891d0",
+    "bun_version": "1.5.0",
+    "status": "passed",
+    "test_files": [
+      "tests/providers/provider-account-pool-selector.test.ts",
+      "tests/oauth/generic-oauth-failover.test.ts",
+      "tests/adapters/google/google-antigravity-oauth.test.ts",
+      "tests/adapters/google/antigravity-refusal.test.ts",
+      "tests/server/server-google-antigravity-oauth-401-replay.test.ts",
+      "tests/server/server-google-antigravity-oauth-429-budget.test.ts"
+    ],
+    "network_policy": "mock_only_no_provider_credentials_no_proxy_environment",
+    "duration_ms": 30076,
+    "pass_count": 258,
+    "fail_count": 0,
+    "test_count": 258,
+    "file_count": 6,
+    "log_sha256": "f61275474911287f0cf7520868aa1340a1436ec18e54a5e005d429a3f95a6f1e",
+    "exit_code": 0
+  },
+  "conclusion": {
+    "account_pool_status": "source_verified_conditional",
+    "antigravity_pool": "supported_when_two_or_more_eligible_google_antigravity_accounts_are_present",
+    "maturity": "active_dev_branch_with_source_and_synthetic_coverage",
+    "provider_acceptance": "unknown",
+    "blockers": [
+      "tracked dev branch moves independently and each promotion requires revision review",
+      "provider terms and account ownership constraints remain outside source verification"
+    ]
+  }
+}

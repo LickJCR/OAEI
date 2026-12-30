@@ -1,0 +1,22 @@
+[Unit]
+Description=OAEI AGY-Pool GitHub webhook queue worker
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/opt/oaei-agy-pool/app/scripts/github_webhook_worker.py
+
+[Service]
+Type=oneshot
+User=oaei
+Group=oaei
+WorkingDirectory=/opt/oaei-agy-pool/app
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-/etc/oaei-agy-pool/github.env
+ExecStart=/usr/bin/python3 /opt/oaei-agy-pool/app/scripts/github_webhook_worker.py --ledger-dir /var/lib/oaei-agy-pool/ledger --database /var/lib/oaei-agy-pool/webhook/events.sqlite3 --limit 20
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/oaei-agy-pool
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+TimeoutStartSec=3min

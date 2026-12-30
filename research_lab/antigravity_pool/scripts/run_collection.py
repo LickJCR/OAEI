@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Run one validated GitHub metadata collection cycle."""
+
+from __future__ import annotations
+
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+VALIDATOR = SCRIPT_DIR / "validate_ledgers.py"
+COLLECTOR = SCRIPT_DIR / "collect_github.py"
+
+
+def run(command: list[str]) -> None:
+    subprocess.run(command, check=True)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ledger-dir", type=Path, default=SCRIPT_DIR.parents[1] / "ledger")
+    parser.add_argument("--observed-at", default=None)
+    args = parser.parse_args()
+    ledger_dir = args.ledger_dir.resolve()
+    project_ledger = ledger_dir / "projects.json"
+    run([sys.executable, str(VALIDATOR), "--ledger-dir", str(ledger_dir)])
+    collect_command = [sys.executable, str(COLLECTOR), "--ledger", str(project_ledger), "--write"]
+    if args.observed_at:
+        collect_command.extend(["--observed-at", args.observed_at])
+    run(collect_command)
+    run([sys.executable, str(VALIDATOR), "--ledger-dir", str(ledger_dir)])
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

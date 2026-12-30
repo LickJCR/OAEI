@@ -1,0 +1,2265 @@
+{
+  "schema_version": "1.0",
+  "observed_at": "2026-12-30T07:02:13Z",
+  "projects": [
+    {
+      "id": "cliproxyapi",
+      "name": "CLIProxyAPI",
+      "repo": "router-for-me/CLIProxyAPI",
+      "repo_url": "https://github.com/router-for-me/CLIProxyAPI",
+      "family_id": "cliproxyapi",
+      "artifact_kind": "upstream_root",
+      "default_branch": "main",
+      "revision": {
+        "type": "commit",
+        "value": "ca3da71",
+        "pin_status": "pinned"
+      },
+      "license": {
+        "spdx": "MIT",
+        "status": "confirmed",
+        "evidence_url": "https://github.com/router-for-me/CLIProxyAPI/blob/main/LICENSE"
+      },
+      "activity": {
+        "stars": 61524,
+        "forks": 9410,
+        "open_issues": 320,
+        "last_push_at": "2026-12-30T02:25:34Z",
+        "latest_release": "v8.1.41",
+        "grade": "S",
+        "observed_at": "2026-12-30T07:02:13Z",
+        "source": "GitHub REST API",
+        "observed_default_branch": "main",
+        "head_commit": "ca3da71e2d62c4a08c41539b24cbb854a0c85db5",
+        "head_commit_at": "2026-12-30T02:05:16Z",
+        "latest_release_at": "2026-12-30T02:25:53Z",
+        "metadata_score": 93.14,
+        "metadata_score_components": {
+          "recency": 99.79,
+          "community": 100.0,
+          "release": 100.0,
+          "issue_signal": 54.88
+        },
+        "metadata_score_note": "public metadata proxy only; source depth and tests remain manual"
+      },
+      "risk": {
+        "tier": "R4",
+        "flags": [
+          "direct_oauth",
+          "raw_proxy",
+          "shared_entitlement_risk"
+        ]
+      },
+      "maturity": {
+        "tier": "S",
+        "source_audit": "deep",
+        "provider_acceptance": "unknown",
+        "tracking_state": "source_audited"
+      },
+      "source_features": {
+        "scheduler": [
+          "round_robin",
+          "weighted",
+          "fill_first",
+          "session_affinity"
+        ],
+        "oauth_refresh": [
+          "PKCE",
+          "refresh_token",
+          "invalid_grant_tests",
+          "eligibility_probe"
+        ],
+        "status_401": "auth failure path present",
+        "status_403": "Google error and eligibility paths present, fine-grained ban classifier pending",
+        "status_429": "quota, retry and cooldown paths present",
+        "source_paths": [
+          "internal/auth/antigravity",
+          "internal/translator/antigravity"
+        ]
+      },
+      "evidence_urls": [
+        "https://github.com/router-for-me/CLIProxyAPI",
+        "https://github.com/router-for-me/CLIProxyAPI/issues/7768"
+      ],
+      "license_observed_spdx": "MIT",
+      "license_observed": {
+        "spdx": "MIT",
+        "path": "LICENSE",
+        "sha": "e3305a12a6147f3eb16d4bf0057e89819892d626",
+        "source": "GitHub license endpoint"
+      },
+      "branch_snapshot": [
+        {
+          "name": "dev",
+          "sha": "ca3da71e2d62c4a08c41539b24cbb854a0c85db5",
+          "protected": true
+        },
+        {
+          "name": "feat/typesafe-triage",
+          "sha": "ef8c5aef52bd06677bac27e8f85dd25df758ef65",
+          "protected": false
+        },
+        {
+          "name": "fix/interactions-chat-tool-signatures",
+          "sha": "3bfb93db4d7878d41658dfcf00b7f4557ff32d52",
+          "protected": false
+        },
+        {
+          "name": "legacy",
+          "sha": "e5a6fd2d4f35a624a52fc5021fe0d0294c77f137",
+          "protected": false
+        },
+        {
+          "name": "main",
+          "sha": "ca3da71e2d62c4a08c41539b24cbb854a0c85db5",
+          "protected": true
+        }
+      ],
+      "collection": {
+        "last_attempt_at": "2026-12-30T07:02:13Z",
+        "errors": [],
+        "status": "ok"
+      }
+    },
+    {
+      "id": "sub2api",
+      "name": "Sub2API",
+      "repo": "Wei-Shaw/sub2api",
+      "repo_url": "https://github.com/Wei-Shaw/sub2api",
+      "family_id": "sub2api",
+      "artifact_kind": "upstream_root",
+      "default_branch": "main",
+      "revision": {
+        "type": "commit",
+        "value": "bc026cc",
+        "pin_status": "pinned"
+      },
+      "license": {
+        "spdx": "LGPL-3.0-only",
+        "status": "confirmed",
+        "evidence_url": "https://github.com/Wei-Shaw/sub2api/blob/main/LICENSE"
+      },
+      "activity": {
+        "stars": 48370,
+        "forks": 10569,
+        "open_issues": 4166,
+        "last_push_at": "2026-12-30T03:13:05Z",
+        "latest_release": "v0.2.33",
+        "grade": "S",
+        "observed_at": "2026-12-30T06:00:03Z",
+        "source": "GitHub REST API",
+        "observed_default_branch": "main",
+        "head_commit": "bc026cca91877a4a5d252628797b412952cbc54d",
+        "head_commit_at": "2026-12-30T03:13:01Z",
+        "latest_release_at": "2026-12-27T09:41:25Z",
+        "metadata_score": 90.17,
+        "metadata_score_components": {
+          "recency": 99.87,
+          "community": 100.0,
+          "release": 100.0,
+          "issue_signal": 34.84
+        },
+        "metadata_score_note": "public metadata proxy only; source depth and tests remain manual"
+      },
+      "risk": {
+        "tier": "R4",
+        "flags": [
+          "direct_oauth",
+          "raw_proxy",
+          "shared_entitlement_risk"
+        ]
+      },
+      "maturity": {
+        "tier": "S",
+        "source_audit": "deep",
+        "provider_acceptance": "unknown",
+        "tracking_state": "source_audited"
+      },
+      "source_features": {
+        "scheduler": [
+          "hybrid_pool",
+          "group_policy",
+          "failover"
+        ],
+        "oauth_refresh": [
+          "provider_refresh_service",
+          "refresh_rate_gate",
+          "refresh_concurrency_gate",
+          "permanent_account_isolation"
+        ],
+        "status_401": "invalid_grant and unauthorized tests present",
+        "status_403": "forbidden handling present, subtype classifier pending",
+        "status_429": [
+          "QUOTA_EXHAUSTED immediate switch",
+          "bare_429 request scope",
+          "reset delay cooldown"
+        ],
+        "source_paths": [
+          "backend/internal/service/token_refresh_service.go",
+          "backend/internal/handler/failover_loop.go",
+          "backend/internal/pkg/antigravity/client.go"
+        ]
+      },
+      "evidence_urls": [
+        "https://github.com/Wei-Shaw/sub2api",
+        "https://github.com/Wei-Shaw/sub2api/blob/main/backend/internal/service/antigravity_quota_exhausted_switch_test.go",
+        "https://github.com/Wei-Shaw/sub2api/blob/main/backend/internal/service/antigravity_bare429_request_scope_test.go"
+      ],
+      "license_observed_spdx": "LGPL-3.0",
+      "license_observed": {
+        "spdx": "LGPL-3.0",
+        "path": "LICENSE",
+        "sha": "153d416dc8d2d60076698ec3cbfce34d91436a03",
+        "source": "GitHub license endpoint"
+      },
+      "branch_snapshot": [
+        {
+          "name": "cla-signatures",
+          "sha": "a829db5bdcc34e0c7190f4656c923cc664c1dd39",
+          "protected": false
+        },
+        {
+          "name": "dev",
+          "sha": "04b4d7de3a81121e394d1500dabea4fe871c0250",
+          "protected": false
+        },
+        {
+          "name": "docs/security-policy",
+          "sha": "99efaa477f2b487770cde2754163c5e0d60814d7",
+          "protected": false
+        },
+        {
+          "name": "feat/apikey-client-identity-spoofing",
+          "sha": "ddc37302100111e611467cb2cabafe9a7cda46c1",
+          "protected": false
+        },
+        {
+          "name": "feat/codex-fingerprint-convergence",
+          "sha": "04f8cdb194b755b407a9581947d051fd1d980105",
+          "protected": false
+        },
+        {
+          "name": "feat/email-domain-quota-switch",
+          "sha": "563a72ca734774a7744f39876dbff4d3019c9be4",
+          "protected": false
+        },
+        {
+          "name": "feat/group-force-openai-ultrafast",
+          "sha": "926d3cd86d8b104d59c1dfd474863d9a0223c953",
+          "protected": false
+        },
+        {
+          "name": "feat/header-override-identity-variables",
+          "sha": "c5147eab167f07242c637c9de7b2f3e187fee693",
+          "protected": false
+        },
+        {
+          "name": "feat/hostservice-account-metadata",
+          "sha": "29eead917f6b619693d99e668a0ca19c5ccb27d1",
+          "protected": false
+        },
+        {
+          "name": "feat/moderation-proxy-and-smtp-starttls",
+          "sha": "948b63c9cae20508b7846acea2803dc40acb66c9",
+          "protected": false
+        },
+        {
+          "name": "feat/oauth-transport-plugin-system",
+          "sha": "40aaf7b3aef0816755274f76d036d9813c628d9b",
+          "protected": false
+        },
+        {
+          "name": "feat/openai-apikey-ignore-default-tier-downgrade",
+          "sha": "386c4d917214305d3d7d747e16b0be2095bbc9ce",
+          "protected": false
+        },
+        {
+          "name": "feat/openai-apikey-video-read-relay",
+          "sha": "b7d59d5dbe6612939a5a3c67508f9a0c3b82f011",
+          "protected": false
+        },
+        {
+          "name": "feat/openai-gpt-6.3-astra",
+          "sha": "e397d7608a592c90e1e7a7be28c2c3a30d5d87cc",
+          "protected": false
+        },
+        {
+          "name": "feat/openai-video-read-bridge",
+          "sha": "6e253aa163b3ce443a56d88ca78a9a3e1f7fd2ee",
+          "protected": false
+        },
+        {
+          "name": "feat/openai-video-read-bridge-ui-and-scheduler-fix",
+          "sha": "9e72149cbea49d29ff0757406389eaf3c487f611",
+          "protected": false
+        },
+        {
+          "name": "feat/plugin-host-services-status-bridge",
+          "sha": "6477143533a38cf1803f36aad8970efff2e063ba",
+          "protected": false
+        },
+        {
+          "name": "feat/process-level-blue-green-reload",
+          "sha": "fac3daad9cc59ba422944f7e99342d9ad041e615",
+          "protected": false
+        },
+        {
+          "name": "feat/risk-control-upstream-refusals-ban-policy",
+          "sha": "cb06cf9f946d1d9af3915ac313e47892358e5b24",
+          "protected": false
+        },
+        {
+          "name": "feat/risk-control-upstream-safety-and-claude-safeguard",
+          "sha": "ffd3e42a2bc472f0a003cb4c5a87d51b994aade0",
+          "protected": false
+        },
+        {
+          "name": "fix/adaptive-request-body-budget",
+          "sha": "03bd718abe9f38fb0455a82631c7e492e4abc693",
+          "protected": false
+        },
+        {
+          "name": "fix/api-key-create-limits",
+          "sha": "017bbcb901c6f030992a84fffad2f309d20bb7a6",
+          "protected": false
+        },
+        {
+          "name": "fix/async-image-download-policy",
+          "sha": "ab71e12ec46c532839023c013daeca48e9f3e099",
+          "protected": false
+        },
+        {
+          "name": "fix/bugfix-batch-20261223",
+          "sha": "b45056f4eba892d937a14465120bbdaee5cce49b",
+          "protected": false
+        },
+        {
+          "name": "fix/channel-pricing-cn-platforms",
+          "sha": "8f6f459835779efa2e3308b90addfa20e81a4a66",
+          "protected": false
+        },
+        {
+          "name": "fix/cn-provider-group-entry-and-correctness",
+          "sha": "c38c5beef81227f19b27356053a6db7c7e4072f4",
+          "protected": false
+        },
+        {
+          "name": "fix/codex-identity-enforcement",
+          "sha": "2d3e8452058c037714a07d08109718408cad9a7a",
+          "protected": false
+        },
+        {
+          "name": "fix/codex-oauth-preserve-max-output-tokens",
+          "sha": "5254e07a66e2d0666efcdd3af7df88ba594793d4",
+          "protected": false
+        },
+        {
+          "name": "fix/codex-originator-load-shed",
+          "sha": "e1b76e2245cf099485c86a1d3ebca5303daa690a",
+          "protected": false
+        },
+        {
+          "name": "fix/codex-tui-default-identity",
+          "sha": "b6e53c9320e770b14c9b3ea60406d7e817409520",
+          "protected": false
+        },
+        {
+          "name": "fix/codex-turn-state-and-fingerprint-optin",
+          "sha": "4d9fedee204012ee51089259ce28e25add21e541",
+          "protected": false
+        },
+        {
+          "name": "fix/composite-oauth-ambiguous-misroute",
+          "sha": "d19265ddb218c79e951011e6dec54fe17a215223",
+          "protected": false
+        },
+        {
+          "name": "fix/easypay-query-confirm",
+          "sha": "1b92038eaf60674e622dcd90d13d79642c422a6f",
+          "protected": false
+        },
+        {
+          "name": "fix/gemini-compat-pdf-responses-grounding",
+          "sha": "a92eb29684bba1e2d063f3b2e969b5d9d09325ca",
+          "protected": false
+        },
+        {
+          "name": "fix/gpt61-sol-subscription-long-context",
+          "sha": "43768680d38ccdbd8fffc2cb91d3c1fc778a61c6",
+          "protected": false
+        },
+        {
+          "name": "fix/gpt63-persistent-reasoning-usage-log",
+          "sha": "31628681ec2043d4c88d818704ca7be5f35ef901",
+          "protected": false
+        },
+        {
+          "name": "fix/grok-upstream-user-agent",
+          "sha": "9fb260439f7591de1f538d38074c101aa3703fd2",
+          "protected": false
+        },
+        {
+          "name": "fix/group-model-allowlist-schema-repair",
+          "sha": "4a7739acdf4ff12a1683c74a9e99163d15f7d11c",
+          "protected": false
+        },
+        {
+          "name": "fix/group-model-pricing-ui",
+          "sha": "1a33dc8cc42c0e518c8c9e3bb2e03491e0e216a3",
+          "protected": false
+        },
+        {
+          "name": "fix/issue-5148-stream-partial-usage-billing",
+          "sha": "bd52e5d770decc26677a6da7eed45dcae45a7d85",
+          "protected": false
+        },
+        {
+          "name": "fix/issue-5152-classifier-multi-system-entries",
+          "sha": "2ef124629526439d71fb7410951ed21795d030d9",
+          "protected": false
+        },
+        {
+          "name": "fix/issue-7850-admin-bootstrap-hardening",
+          "sha": "0f9d460dc65d2509107aff542459e18677e06291",
+          "protected": false
+        },
+        {
+          "name": "fix/issue-8118-responses-created-at",
+          "sha": "71e6b6a9717064b61826d7e5bc480a5f4b50d9cf",
+          "protected": false
+        },
+        {
+          "name": "fix/issue-8519-cyber-transcript-overflow",
+          "sha": "b6c0ca4256b3b437f1fd025690795cc12dda8dd3",
+          "protected": false
+        },
+        {
+          "name": "fix/issue-8992-image-safety-risk-control",
+          "sha": "397f66aebf80a0dd144cd12a3785f91378fd1b53",
+          "protected": false
+        },
+        {
+          "name": "fix/moderation-anthropic-url-image",
+          "sha": "959d365324b57cc9e1118588fb4bd0b9cbf795c0",
+          "protected": false
+        },
+        {
+          "name": "fix/openai-alpha-search-403-account-penalty",
+          "sha": "fe5e7fa404055cf03880045b4c06d5e6548991e5",
+          "protected": false
+        },
+        {
+          "name": "fix/openai-capacity-shed-stream-recovery",
+          "sha": "14a27f1960c46244977fec18ad25acb438261c0a",
+          "protected": false
+        },
+        {
+          "name": "fix/openai-oauth-429-quota-scheduling",
+          "sha": "f1aadd48d5ca295cb1babc5e65412af2f46d1247",
+          "protected": false
+        },
+        {
+          "name": "fix/openai-proxy-stream-circuit-fail-open",
+          "sha": "da49ce3f290272db1c21f1d2a5def0220e86b743",
+          "protected": false
+        },
+        {
+          "name": "fix/openai-spark-model-429-rate-limit",
+          "sha": "804679d9967877418e10b72ca00ca6627626c4a0",
+          "protected": false
+        },
+        {
+          "name": "fix/openai-stream-idle-failover-budget",
+          "sha": "29809eef099843ccc35c1b01991f56362a3dc9b5",
+          "protected": false
+        },
+        {
+          "name": "fix/openai-stream-usage-limit",
+          "sha": "11b2466098d4b8216525a6d1851c6dd9d991af40",
+          "protected": false
+        },
+        {
+          "name": "fix/openai-ttft-setting-ui",
+          "sha": "0fcec63b685f51cafaff3983dda66a718520c564",
+          "protected": false
+        },
+        {
+          "name": "fix/openai-upstream-endpoint-observability",
+          "sha": "4795650d21d26b8c1db3b64dfe292fd61ef0a1d7",
+          "protected": false
+        },
+        {
+          "name": "fix/openai-video-read-dynamic-plan-probe",
+          "sha": "6a6a9d2ee57282cbfb775d6c705077e7e91d033b",
+          "protected": false
+        },
+        {
+          "name": "fix/openai-ws-passthrough-close-frame-race",
+          "sha": "21aacde0b3d340e21253b73a04f6e724b40a77de",
+          "protected": false
+        },
+        {
+          "name": "fix/payment-order-type-refund-hold",
+          "sha": "f37b69b77934ab2479b41178ef65ea337cc18041",
+          "protected": false
+        },
+        {
+          "name": "fix/pending-oauth-captcha-submit-gate",
+          "sha": "635a27189fb7ebdfb0e8a905969a971caa4c3ee5",
+          "protected": false
+        },
+        {
+          "name": "fix/pr7114-p0-p1-regressions",
+          "sha": "d0d143afada93d228483e4df8ab019fcd5ade984",
+          "protected": false
+        },
+        {
+          "name": "fix/pre-release-high-audit-fixes",
+          "sha": "8da4f8c477bdeabb81f948f1b24446057e2221b4",
+          "protected": false
+        },
+        {
+          "name": "fix/proxy-selector-account-count",
+          "sha": "2ad419706d4cd52bd34b6afd928722cc9feac32e",
+          "protected": false
+        },
+        {
+          "name": "fix/release-version-before-tag",
+          "sha": "ec0e489ab770ea188ef221bd0abf6c8e0e3efb46",
+          "protected": false
+        },
+        {
+          "name": "fix/setup-test-errcheck-close",
+          "sha": "5af7e7438a3993f9db7ac359ffcf973cbb3cfe46",
+          "protected": false
+        },
+        {
+          "name": "fix/subscription-daily-midnight-reset",
+          "sha": "99b357083e1b5a860f9987523434092e5ef2fcfa",
+          "protected": false
+        },
+        {
+          "name": "fix/tencent-captcha-region-csp",
+          "sha": "287a9f386b88d7a3f054723cdb8c1792fb82fff2",
+          "protected": false
+        },
+        {
+          "name": "fix/upstream-url-path-segment-validation",
+          "sha": "017f6bbd5edffea0639ef3c84c0391161983f1f3",
+          "protected": false
+        },
+        {
+          "name": "fix/usage-billing-deleted-key",
+          "sha": "432a6a461f771b22818a88f2c53bf53d1a48adbc",
+          "protected": false
+        },
+        {
+          "name": "fix/vue-i18n-ghsa-9qc3-h48f-7h96",
+          "sha": "6f13ef21cf75fa5b007c92716ef54d70ecc19b13",
+          "protected": false
+        },
+        {
+          "name": "fix/ws-bridge-reconcile-8302",
+          "sha": "4e694a37457da2bd9bffdf54191b16dc33c90d3e",
+          "protected": false
+        },
+        {
+          "name": "fix/5394-moderation-fail-closed-scope",
+          "sha": "7d036c08632acd32883e62ffa9682f86219c32a7",
+          "protected": false
+        },
+        {
+          "name": "fix/7268-openai-http2-keepalive",
+          "sha": "e009ea303602d07a11f34e72f0fab3fa8c67d578",
+          "protected": false
+        },
+        {
+          "name": "fix/8907-channel-ultrafast-multiplier",
+          "sha": "3d6533415f5f7d0dda789aac1918d6b660a223ed",
+          "protected": false
+        },
+        {
+          "name": "fix/9156-gpt-image-26-unified-generations",
+          "sha": "a562e77638de2f18de9a09855d1ebfcee078d1f3",
+          "protected": false
+        },
+        {
+          "name": "fix/9183-capacity-shed-long-retry-after",
+          "sha": "c7ae3a36e40a094508368b4375e51eb939f2d133",
+          "protected": false
+        },
+        {
+          "name": "main",
+          "sha": "bc026cca91877a4a5d252628797b412952cbc54d",
+          "protected": false
+        },
+        {
+          "name": "perf/gateway-json-span-rewrites",
+          "sha": "0a6e46e98d7b332d2a62f1715ca9e142ba91ae43",
+          "protected": false
+        },
+        {
+          "name": "preview",
+          "sha": "b4362f63d6039b694221eff32a14f8622116caaa",
+          "protected": false
+        },
+        {
+          "name": "preview-dev",
+          "sha": "a6c80e8aa8bb758d1ee689cd3fea2e44721179ca",
+          "protected": false
+        },
+        {
+          "name": "revert/inline-account-filters",
+          "sha": "c2cca510f2dc46f400bd8f9dcc4a5de55859cf51",
+          "protected": false
+        },
+        {
+          "name": "revert-5394-fix/issue-5388-risk-control-fail-closed",
+          "sha": "af6928a26870744da873a59f678b2afb0db6d5c9",
+          "protected": false
+        },
+        {
+          "name": "revert-7110-codex/bug-batch-image-access-session",
+          "sha": "325213ae66adb3fc575fb7c82e4d0ac09732cecd",
+          "protected": false
+        }
+      ],
+      "collection": {
+        "last_attempt_at": "2026-12-30T06:00:03Z",
+        "errors": [],
+        "status": "ok"
+      }
+    },
+    {
+      "id": "antigravity_claude_proxy",
+      "name": "antigravity-claude-proxy",
+      "repo": "badrisnarayanan/antigravity-claude-proxy",
+      "repo_url": "https://github.com/badrisnarayanan/antigravity-claude-proxy",
+      "family_id": "antigravity_claude_proxy",
+      "artifact_kind": "upstream_root",
+      "default_branch": "main",
+      "revision": {
+        "type": "commit",
+        "value": "d208770",
+        "pin_status": "pinned"
+      },
+      "license": {
+        "spdx": "MIT",
+        "status": "confirmed",
+        "evidence_url": "https://github.com/badrisnarayanan/antigravity-claude-proxy/blob/main/LICENSE"
+      },
+      "activity": {
+        "stars": 4148,
+        "forks": 587,
+        "open_issues": 4,
+        "last_push_at": "2026-12-25T17:44:25Z",
+        "latest_release": "v3.2.5",
+        "grade": "A",
+        "observed_at": "2026-12-30T06:00:03Z",
+        "source": "GitHub REST API",
+        "observed_default_branch": "main",
+        "head_commit": "d208770fa1ab67869506ddfcd10c3f9f2e34fe44",
+        "head_commit_at": "2026-12-25T17:38:52Z",
+        "latest_release_at": "2026-12-25T17:44:25Z",
+        "metadata_score": 93.37,
+        "metadata_score_components": {
+          "recency": 95.11,
+          "community": 87.28,
+          "release": 100.0,
+          "issue_signal": 87.42
+        },
+        "metadata_score_note": "public metadata proxy only; source depth and tests remain manual"
+      },
+      "risk": {
+        "tier": "R4",
+        "flags": [
+          "direct_oauth",
+          "raw_proxy",
+          "shared_entitlement_risk"
+        ]
+      },
+      "maturity": {
+        "tier": "A",
+        "source_audit": "deep",
+        "provider_acceptance": "unknown",
+        "tracking_state": "source_audited"
+      },
+      "source_features": {
+        "scheduler": [
+          "model_aware_selection",
+          "persistent_account_state"
+        ],
+        "oauth_refresh": [
+          "PKCE",
+          "composite_refresh_token",
+          "refresh_failure_classification"
+        ],
+        "status_401": "authentication failure separated from transient refresh failure",
+        "status_403": [
+          "VALIDATION_REQUIRED",
+          "ACCOUNT_DISABLED",
+          "USER_DISABLED",
+          "generic_403"
+        ],
+        "status_429": [
+          "model_specific_quota",
+          "reset_time",
+          "rate_limit_cooldown"
+        ],
+        "source_paths": [
+          "src/account-manager",
+          "src/auth/oauth.js",
+          "src/agy/errors.js",
+          "tests"
+        ]
+      },
+      "evidence_urls": [
+        "https://github.com/badrisnarayanan/antigravity-claude-proxy",
+        "https://github.com/badrisnarayanan/antigravity-claude-proxy/tree/main/tests"
+      ],
+      "license_observed_spdx": "MIT",
+      "license_observed": {
+        "spdx": "MIT",
+        "path": "LICENSE",
+        "sha": "3bea5c2645fb9aa725615754b168bc645ebc5d50",
+        "source": "GitHub license endpoint"
+      },
+      "branch_snapshot": [
+        {
+          "name": "claude/pr367-review-fixes",
+          "sha": "0341cd599de703ecaeac8ee7ff4330db97bf8649",
+          "protected": false
+        },
+        {
+          "name": "claude/project-thread-pzt4cf",
+          "sha": "7c672fdc6fa62fcd50e8f75df5644dad6a63c2dc",
+          "protected": false
+        },
+        {
+          "name": "claude/project-thread-t7piel",
+          "sha": "4cb61ed02a4d2eab847609e62f3598a0f6b67885",
+          "protected": false
+        },
+        {
+          "name": "claude/project-thread-ui5zsm",
+          "sha": "31004b2af3cd3e831f2c7576d4b9c0cc62058a14",
+          "protected": false
+        },
+        {
+          "name": "claude/project-thread-vm7odn",
+          "sha": "0181215c96355133eab4c2369146a4780bb4827c",
+          "protected": false
+        },
+        {
+          "name": "docs/add-github-sponsors",
+          "sha": "cab3d858a715817351eed7d50ab07daab8596cc0",
+          "protected": false
+        },
+        {
+          "name": "fix/issue-368-nested-array-items",
+          "sha": "bc3e6c78c26f7f06bf4a6e38a8735f33f858a230",
+          "protected": false
+        },
+        {
+          "name": "fix/337-https-proxy",
+          "sha": "4a673e2e6e820e35185e26d7cf8ce0bf808db643",
+          "protected": false
+        },
+        {
+          "name": "main",
+          "sha": "d208770fa1ab67869506ddfcd10c3f9f2e34fe44",
+          "protected": false
+        },
+        {
+          "name": "revert-362-feat/gpt-oss-family",
+          "sha": "876fb5dca577cd7f7af9b10625d54725eae58ccb",
+          "protected": false
+        },
+        {
+          "name": "test/agy-acp",
+          "sha": "f0cb914c0692110082e9c8564499abe34f49ee20",
+          "protected": false
+        }
+      ],
+      "collection": {
+        "last_attempt_at": "2026-12-30T06:00:03Z",
+        "errors": [],
+        "status": "ok"
+      }
+    },
+    {
+      "id": "opencodex",
+      "name": "OpenCodex",
+      "repo": "lidge-jun/opencodex",
+      "repo_url": "https://github.com/lidge-jun/opencodex",
+      "family_id": "opencodex",
+      "artifact_kind": "upstream_root",
+      "default_branch": "dev",
+      "revision": {
+        "type": "commit",
+        "value": "f6d25d1c56fa7a0d53c8cff2de36871c5be891d0",
+        "pin_status": "pinned",
+        "tracked_branch": "dev"
+      },
+      "license": {
+        "spdx": "MIT",
+        "status": "confirmed",
+        "evidence_url": "https://github.com/lidge-jun/opencodex/blob/dev/LICENSE"
+      },
+      "activity": {
+        "stars": 19254,
+        "forks": 1597,
+        "open_issues": 102,
+        "last_push_at": "2026-12-30T06:53:36Z",
+        "latest_release": "v2.100.40",
+        "grade": "A+",
+        "observed_at": "2026-12-30T07:02:12Z",
+        "source": "GitHub REST API",
+        "observed_default_branch": "dev",
+        "head_commit": "7b7e34902bf8433a6553819e5ff99eabadd72777",
+        "head_commit_at": "2026-12-30T06:34:41Z",
+        "latest_release_at": "2026-12-30T06:23:07Z",
+        "metadata_score": 94.56,
+        "metadata_score_components": {
+          "recency": 99.99,
+          "community": 100.0,
+          "release": 100.0,
+          "issue_signal": 63.77
+        },
+        "metadata_score_note": "public metadata proxy only; source depth and tests remain manual"
+      },
+      "risk": {
+        "tier": "R4",
+        "flags": [
+          "direct_oauth",
+          "dev_branch_drift",
+          "shared_entitlement_risk"
+        ]
+      },
+      "maturity": {
+        "tier": "A+",
+        "source_audit": "source_and_public_issue_metadata",
+        "provider_acceptance": "unknown",
+        "tracking_state": "source_and_synthetic_audited"
+      },
+      "source_features": {
+        "scheduler": [
+          "generic OAuth multi-account quorum >= 2 eligible accounts",
+          "sticky-cache",
+          "round-robin",
+          "least-used",
+          "pinned",
+          "max 6 accounts per request",
+          "session affinity"
+        ],
+        "oauth_refresh": [
+          "PKCE login",
+          "refresh_token grant",
+          "rotated refresh-token callback",
+          "Cloud Code Assist project rediscovery"
+        ],
+        "status_401": "refresh same account once, then sibling rotation when terminal OAuth reauth is required",
+        "status_403": "validation/access-denied refusal classification, account quarantine and sibling rotation",
+        "status_429": [
+          "quota refusal cooldown",
+          "spent-account avoidance",
+          "generic OAuth sibling rotation"
+        ],
+        "status_5xx": "one 502/503/504 fault rotation hop for the Antigravity pool",
+        "aggregate_health": "per-account circuit states plus provider aggregate circuit state",
+        "account_auto_pause": "conclusive Cloud Code Assist ToS ban detection and durable account pause path",
+        "source_paths": [
+          "src/oauth/generic-account-failover.ts",
+          "src/oauth/google-antigravity.ts",
+          "src/oauth/account-auto-pause-policy.ts",
+          "src/providers/account-pool/selector.ts",
+          "src/providers/account-pool/unified-pool-contract.ts",
+          "src/server/responses/adapter-credential-recovery.ts",
+          "src/server/responses/adapter-body-recovery.ts",
+          "src/server/responses/adapter-dispatch.ts",
+          "src/server/responses/antigravity-fault-rotation.ts"
+        ],
+        "support_scope": "source verified for google-antigravity when two or more eligible OAuth accounts are present and failover is configured",
+        "runtime_validation": "bun_synthetic_258_pass_no_real_provider_request",
+        "audit_ref": "audits/opencodex-account-pool.json"
+      },
+      "evidence_urls": [
+        "https://github.com/lidge-jun/opencodex",
+        "https://github.com/lidge-jun/opencodex/tree/dev/src/oauth",
+        "https://github.com/lidge-jun/opencodex/issues/2568",
+        "https://github.com/lidge-jun/opencodex/issues/7803",
+        "https://github.com/lidge-jun/opencodex/issues/8752"
+      ],
+      "license_observed_spdx": "MIT",
+      "license_observed": {
+        "spdx": "MIT",
+        "path": "LICENSE",
+        "sha": "b034f41c97718c48889f7d3c2123533b341fd3ce",
+        "source": "GitHub license endpoint"
+      },
+      "branch_snapshot": [
+        {
+          "name": "carry/9154-bundled-skill",
+          "sha": "6e8cc12d787aa8f39e6415d3f965217b529f825e",
+          "protected": false
+        },
+        {
+          "name": "chore/debloat-wave3-l1-dead-assets-and-durations",
+          "sha": "95309162c4798cbb8d75224b383069369ab9bf69",
+          "protected": false
+        },
+        {
+          "name": "ci/macos-shard-timeout-30",
+          "sha": "0ca81ff5c5625248140dae3dc61b026cd621d43d",
+          "protected": false
+        },
+        {
+          "name": "codex/diag-overflow-phase-20261107",
+          "sha": "b412f8880a1e4c5094511b2b79f9eb71bd3981a4",
+          "protected": false
+        },
+        {
+          "name": "codex/route-to-device-sync-8274",
+          "sha": "da631b5728075f0940ad2ed09b53f735e373268d",
+          "protected": false
+        },
+        {
+          "name": "codex/skydive-engine",
+          "sha": "95a11075e1776eeea0e28ad16f231373ddfb2717",
+          "protected": false
+        },
+        {
+          "name": "dev",
+          "sha": "7b7e34902bf8433a6553819e5ff99eabadd72777",
+          "protected": true
+        },
+        {
+          "name": "docs/model-feed-design",
+          "sha": "cff1164e9bcb27e8700b22abcb858db3faaeb5c3",
+          "protected": false
+        },
+        {
+          "name": "docs/8329-release-recovery-history",
+          "sha": "8c90026cffaff8fadc831099fe0795033ed9cb60",
+          "protected": false
+        },
+        {
+          "name": "feat/model-feed-2b",
+          "sha": "de18f02c044c39662af069e2bfc5e4512e1b3919",
+          "protected": false
+        },
+        {
+          "name": "feat/model-feed-format",
+          "sha": "fb3857369bbe3fe0405fcad9578c2b694b8cc089",
+          "protected": false
+        },
+        {
+          "name": "feat/model-feed-own-refresh",
+          "sha": "e7d4aae7ef7d037bec8ba5d1320400ab046c413f",
+          "protected": false
+        },
+        {
+          "name": "feat/model-feed-signed-file",
+          "sha": "3b0486d9165342e73daf581df2c599c335151b4f",
+          "protected": false
+        },
+        {
+          "name": "feat/safety-u08a-boot-probation",
+          "sha": "cc99688472cce9046fa47f2d3906e3ea5b21746f",
+          "protected": false
+        },
+        {
+          "name": "fix/copilot-auto-switch-renegotiate",
+          "sha": "e3ba9a8b0985f397c3eb28a59966c7619a153fed",
+          "protected": false
+        },
+        {
+          "name": "fix/dev-red3-route-intent-timeouts",
+          "sha": "d05867a7cd7b7deb10af0e27fb9c6ddac8f50e78",
+          "protected": false
+        },
+        {
+          "name": "fix/dev-red3-stop-teardown-windows-3",
+          "sha": "ff130c183239c378b516929945645ca04f32ebaa",
+          "protected": false
+        },
+        {
+          "name": "fix/dev-red4-connect-recovery-mock",
+          "sha": "ea803fb160c7ed9b6da529aa0a9163d74a98fba3",
+          "protected": false
+        },
+        {
+          "name": "fix/dev-red-windows-l4-2",
+          "sha": "00c303b4c8948a85ac4434d8b9f1259637be623d",
+          "protected": false
+        },
+        {
+          "name": "fix/l3-quota-topology-restart",
+          "sha": "884e45173fd2cd9b55e0cf8a36218b3204bbc193",
+          "protected": false
+        },
+        {
+          "name": "fix/link-identity-file-windows-test",
+          "sha": "cb5c88562cac54ac49a69adf611a5eff21f245e9",
+          "protected": false
+        },
+        {
+          "name": "fix/macos-sidecar-unique-uuid",
+          "sha": "839eb38a56de5d0e00804696687da4ac97fe9cfc",
+          "protected": false
+        },
+        {
+          "name": "fix/rel2-l3-codex-quota",
+          "sha": "cb4c3f5b0b148b06bdb5943c29698ca1b62f583f",
+          "protected": false
+        },
+        {
+          "name": "fix/rel2-l3-followup",
+          "sha": "bd431075cb147fed05c9251d57d04bed6377cb6f",
+          "protected": false
+        },
+        {
+          "name": "fix/rel2-l3-hub-link",
+          "sha": "91be0ccb40f66ad81470cd03f6fa254498657009",
+          "protected": false
+        },
+        {
+          "name": "fix/rel2-l3-hub-search",
+          "sha": "c9a55af20bcfa49e4f88caa0f4b9cd73a87ac8b1",
+          "protected": false
+        },
+        {
+          "name": "fix/rel2-l3-misc",
+          "sha": "e40aebf6f35971821051a8a4aa284d87886de089",
+          "protected": false
+        },
+        {
+          "name": "fix/rel2-l3-passthrough-keepalive",
+          "sha": "91eefdff17251f3c6402a14edf2a9cfd2a34822f",
+          "protected": false
+        },
+        {
+          "name": "fix/rel2-l3-responses-wire",
+          "sha": "99adb47ff94d558438a682cd06409f457dfc4961",
+          "protected": false
+        },
+        {
+          "name": "fix/rel2-l3-stream-keepalive",
+          "sha": "934dc5574a3ac2b6085d5d43fbecadc7640e8023",
+          "protected": false
+        },
+        {
+          "name": "fix/rel2-l5-7720",
+          "sha": "c46ba208e5175185542d499a9b19adf175aa113b",
+          "protected": false
+        },
+        {
+          "name": "fix/rel2-l5-9674",
+          "sha": "5f6c0444adc32bdc5775e9348752a0d7e8c0ccfe",
+          "protected": false
+        },
+        {
+          "name": "fix/rel2-l5-win-update-2",
+          "sha": "35d65600758f82b158df1d509b76c0637bf6ab62",
+          "protected": false
+        },
+        {
+          "name": "fix/8183-pnpm-global-store-verifier",
+          "sha": "5df4611399808301414ce851a270442ad8bb62f0",
+          "protected": false
+        },
+        {
+          "name": "l4/carry-8904",
+          "sha": "7861d605e05cd256736ac4dfcfe4097d831aa335",
+          "protected": false
+        },
+        {
+          "name": "l4/carry-9056",
+          "sha": "60e25431c30aa56dc5ace9dc8476ec58263a7d62",
+          "protected": false
+        },
+        {
+          "name": "l4/carry-9887",
+          "sha": "34f563a13e5dbc883439a4c2ac1f396059230110",
+          "protected": false
+        },
+        {
+          "name": "lane/d-conflicts-issues",
+          "sha": "5a17bbf360d261878e6c755a806f3709776a57f3",
+          "protected": false
+        },
+        {
+          "name": "lane/r2-phase040a",
+          "sha": "39c91f9efe5b4d5af51c8d6299c9fb9a1590c9e3",
+          "protected": false
+        },
+        {
+          "name": "pr-assets",
+          "sha": "e7910142d8915933de629fbbcc708c87e86e4c39",
+          "protected": true
+        },
+        {
+          "name": "refactor/debloat-wave3-l4-dead-exports",
+          "sha": "210a5b29d0573529907e58e7a3acd0bbde7c2756",
+          "protected": false
+        },
+        {
+          "name": "refactor/debloat-wave3-l5-structure-unpin",
+          "sha": "0d7d9d61dd8c31e63a0ef900e7f421dc761650b7",
+          "protected": false
+        },
+        {
+          "name": "refactor/debloat-wave4-l1-declarative-management-router",
+          "sha": "5a84d126a6018c27acc92a4732b8054aad1075a8",
+          "protected": false
+        },
+        {
+          "name": "refactor/debloat-wave4-l3a-wire-encoders",
+          "sha": "21d73b9cc1ea0d2ca7dd3d16f4cf905152f6de38",
+          "protected": false
+        },
+        {
+          "name": "refactor/debloat-wave4-l3b-sidecar-tool-loop",
+          "sha": "d9e37be103e40a35907e1c533b08342e09b6f678",
+          "protected": false
+        },
+        {
+          "name": "refactor/debloat-wave4-l4c-codex-catalog-monoliths",
+          "sha": "31ee9a272deaf90a8b1aa709219b076fee35afbe",
+          "protected": false
+        },
+        {
+          "name": "refactor/debloat-wave4-l5b-session-advisor-delegation",
+          "sha": "1ae47907098bd9de6107c4f3b98e999585f4ef10",
+          "protected": false
+        },
+        {
+          "name": "test/8342-claim-diagnostics",
+          "sha": "533153a0ae8fe19ebcf4d602b55d4ff0932db609",
+          "protected": false
+        },
+        {
+          "name": "triage/r5-platform-tests-bounds",
+          "sha": "e1388c09812aa0d7374a897463a517b6f1bcaba0",
+          "protected": false
+        }
+      ],
+      "collection": {
+        "last_attempt_at": "2026-12-30T07:02:12Z",
+        "errors": [],
+        "status": "ok"
+      }
+    },
+    {
+      "id": "omniroute",
+      "name": "OmniRoute",
+      "repo": "cheaper-inference/OmniRoute",
+      "repo_url": "https://github.com/cheaper-inference/OmniRoute",
+      "family_id": "omniroute",
+      "artifact_kind": "upstream_root",
+      "default_branch": "release/v3.8.57",
+      "revision": {
+        "type": "release",
+        "value": "v3.8.57",
+        "pin_status": "release_pinned"
+      },
+      "license": {
+        "spdx": "MIT",
+        "status": "confirmed",
+        "evidence_url": "https://github.com/cheaper-inference/OmniRoute/blob/release/v3.8.57/LICENSE"
+      },
+      "activity": {
+        "stars": 97791,
+        "forks": 15712,
+        "open_issues": 491,
+        "last_push_at": "2026-12-30T02:25:33Z",
+        "latest_release": "v3.8.56",
+        "grade": "S",
+        "observed_at": "2026-12-30T06:00:03Z",
+        "source": "GitHub REST API",
+        "notes": "Stars and release were observed. Fork and push values remain pending exact API capture.",
+        "observed_default_branch": "release/v3.8.57",
+        "head_commit": "21bf25c331b4bf53229404cc59e594d4954bfe8f",
+        "head_commit_at": "2026-12-30T01:06:42Z",
+        "latest_release_at": "2026-12-24T11:56:13Z",
+        "metadata_score": 92.66,
+        "metadata_score_components": {
+          "recency": 99.83,
+          "community": 100.0,
+          "release": 100.0,
+          "issue_signal": 51.54
+        },
+        "metadata_score_note": "public metadata proxy only; source depth and tests remain manual"
+      },
+      "risk": {
+        "tier": "R4",
+        "flags": [
+          "direct_oauth",
+          "raw_proxy",
+          "release_drift",
+          "shared_entitlement_risk"
+        ]
+      },
+      "maturity": {
+        "tier": "S",
+        "source_audit": "targeted",
+        "provider_acceptance": "unknown",
+        "tracking_state": "source_audit_pending_deeper_pin"
+      },
+      "source_features": {
+        "scheduler": [
+          "quota_weighted",
+          "round_robin",
+          "reset_aware",
+          "headroom",
+          "account_cooldown"
+        ],
+        "oauth_refresh": [
+          "Antigravity OAuth documented",
+          "refresh_lock pending source confirmation"
+        ],
+        "status_401": "release test pending",
+        "status_403": "release test pending",
+        "status_429": [
+          "cooldown",
+          "account failure isolation",
+          "next account"
+        ],
+        "source_paths": [
+          "docs/guides/ANTIGRAVITY-ONBOARDING.md"
+        ]
+      },
+      "evidence_urls": [
+        "https://github.com/cheaper-inference/OmniRoute",
+        "https://github.com/cheaper-inference/OmniRoute/blob/release/v3.8.57/docs/guides/ANTIGRAVITY-ONBOARDING.md",
+        "https://github.com/cheaper-inference/OmniRoute/discussions/13186"
+      ],
+      "license_observed_spdx": "MIT",
+      "license_observed": {
+        "spdx": "MIT",
+        "path": "LICENSE",
+        "sha": "34931721bc4518c195d98e18d67efd4843e489f3",
+        "source": "GitHub license endpoint"
+      },
+      "branch_snapshot": [
+        {
+          "name": "aj/22970",
+          "sha": "d3fc69a0b5db3c7db28b69da5be01afd08a6b010",
+          "protected": false
+        },
+        {
+          "name": "chore/build-scope-ceiling-24000",
+          "sha": "2c571738798709d5711dffa272d10e08362daf3c",
+          "protected": false
+        },
+        {
+          "name": "chore/ci-dashboard-without-sonarqube",
+          "sha": "b7b5890292034968e9b5f342c2bddbec2ee863f7",
+          "protected": false
+        },
+        {
+          "name": "chore/ci-lint-two-ref-fetch",
+          "sha": "4259462de430ac43b2e16f00463f483b9270f647",
+          "protected": false
+        },
+        {
+          "name": "chore/ci-sonar-main-push",
+          "sha": "234c2e6cc5ed571fc1a88c266adebde06fc2698d",
+          "protected": false
+        },
+        {
+          "name": "chore/derived-readme-design-a-20261116",
+          "sha": "898544eb3b25e6de9cfa44dd1cfde626c26ec0c2",
+          "protected": false
+        },
+        {
+          "name": "chore/derived-refresh",
+          "sha": "84ae337255a020ef35996dfcc97a721b29865522",
+          "protected": false
+        },
+        {
+          "name": "chore/derived-refresh-protected",
+          "sha": "b94b711844d3e9a518ea51aa88cd47d6100338eb",
+          "protected": false
+        },
+        {
+          "name": "chore/derived-refresh-qg-v3855-facts-20261121",
+          "sha": "9ba9ce9e48fd182fa937e0c3736877fabfd18a90",
+          "protected": false
+        },
+        {
+          "name": "chore/docs-repo-links-cheaper-inference-part2",
+          "sha": "84d1ee75e46d80406ed75b041299ce230b357591",
+          "protected": false
+        },
+        {
+          "name": "chore/i18n-mirror-refresh",
+          "sha": "9ff4e259e1bc8829496dad3865ed45bfe7392ebe",
+          "protected": false
+        },
+        {
+          "name": "chore/i18n-mt-prose-v3855",
+          "sha": "aea3c522e6b2cf5cfeecf71531f53e8883d8f564",
+          "protected": false
+        },
+        {
+          "name": "chore/omni-queue-upgrade-train-3",
+          "sha": "5862158ea3217eab317d0cff3eddb89adf53b140",
+          "protected": false
+        },
+        {
+          "name": "chore/qg-codeql-candidate-evidence-20261120",
+          "sha": "11e7a510baa0b4e62d58ddd24245b9db85a28013",
+          "protected": false
+        },
+        {
+          "name": "chore/qg-codeql-sarif-diagnostic-20261111",
+          "sha": "78e47b3846e4fbed8b193d7822c80d1ad37081b0",
+          "protected": false
+        },
+        {
+          "name": "chore/qg-v3855-restore-codeql-ceiling-20261120",
+          "sha": "765122cc1c379ecb347770d36f94b9103d335674",
+          "protected": false
+        },
+        {
+          "name": "chore/remove-unused-deps",
+          "sha": "35685cdda659b9c213b9dca37391bb9e3221f83f",
+          "protected": false
+        },
+        {
+          "name": "chore/skill-templates-fix-commit-authorship",
+          "sha": "4dbfba55180c7c62e63a7ebde344892389c7dd19",
+          "protected": false
+        },
+        {
+          "name": "chore/ui-kit-0-0-105-1109",
+          "sha": "73db29c60653e781d03f762c384b43c451af3a67",
+          "protected": false
+        },
+        {
+          "name": "chore/ui-kit-sync-latest",
+          "sha": "c4347d1498a81888f7fabd0c112ce80d74f44be8",
+          "protected": false
+        },
+        {
+          "name": "ci/vitest-coverage-sonar-22863",
+          "sha": "fb27a8192c931e2329ab0959c7c527e9eaaaa979",
+          "protected": false
+        },
+        {
+          "name": "codex/cheaper-inference-live-pricing-23032",
+          "sha": "fb777bbdd615ba50c2ebe3edd7963260c1a7ab85",
+          "protected": false
+        },
+        {
+          "name": "dependabot/docker/oven/bun-1.5.0-slim",
+          "sha": "3b1f3d3bdf66c83d8db509f40b25327e92ae954c",
+          "protected": false
+        },
+        {
+          "name": "dependabot/github_actions/actions/setup-node-7.1.0",
+          "sha": "b2bf35c5f3ecb59848e6de7f98d0ad3133c1bdd3",
+          "protected": false
+        },
+        {
+          "name": "dependabot/github_actions/trunk-io/analytics-uploader-2.1.7",
+          "sha": "d94136697d99bbccb57650995cab1506de9ef3d2",
+          "protected": false
+        },
+        {
+          "name": "dependabot/github_actions/trunk-io/analytics-uploader-3.0.0",
+          "sha": "62ed2e7456dfb2c6f246347c06a445b4b0c5bd02",
+          "protected": false
+        },
+        {
+          "name": "dependabot/npm_and_yarn/development-1c5b2b3525",
+          "sha": "bd5f6d7ebe8fa480ebcbc899a9bdbd00f9df2716",
+          "protected": false
+        },
+        {
+          "name": "dependabot/npm_and_yarn/electron/npm_and_yarn-eecaf74772",
+          "sha": "06929958af69a74aa551963c85f7c42aba13c356",
+          "protected": false
+        },
+        {
+          "name": "dependabot/npm_and_yarn/grpc/grpc-js-1.14.7",
+          "sha": "d08660312996a4cf24d1b2bf57ce60816b171ced",
+          "protected": false
+        },
+        {
+          "name": "dependabot/npm_and_yarn/mongoose-9.14.1",
+          "sha": "4ae53f569516e3c457c1cab6d2f42e1c264f506a",
+          "protected": false
+        },
+        {
+          "name": "dependabot/npm_and_yarn/multi-cc927a1de1",
+          "sha": "393793a4a73f22b135a426e60c50353b3190776c",
+          "protected": false
+        },
+        {
+          "name": "dependabot/npm_and_yarn/omniroute/opencode-plugin/opencode-ai/plugin-1.19.6",
+          "sha": "8ae6e40cabb69002d19c3eb2c9f4f8a24b15bb96",
+          "protected": false
+        },
+        {
+          "name": "dependabot/npm_and_yarn/omniroute/opencode-plugin/tsx-4.23.15",
+          "sha": "6067b739015d59c597d6a463bee284a58bc385e6",
+          "protected": false
+        },
+        {
+          "name": "dependabot/npm_and_yarn/omniroute/opencode-plugin/types/node-26.6.6",
+          "sha": "584070771641b033a77b6fff743cf8243a9a097c",
+          "protected": false
+        },
+        {
+          "name": "dependabot/npm_and_yarn/omniroute/opencode-plugin/typescript-7.0.2",
+          "sha": "07497481897e03b61c9b13bc731c8474d7c0bb26",
+          "protected": false
+        },
+        {
+          "name": "dependabot/npm_and_yarn/omniroute/opencode-plugin-v2/npm_and_yarn-eecaf74772",
+          "sha": "e78718f0bbcdf09c40237a152a3bd501d62f69ab",
+          "protected": false
+        },
+        {
+          "name": "dependabot/npm_and_yarn/omniroute/opencode-plugin-v2/opencode/plugin-2.4.1",
+          "sha": "e8a9d2a6b88354f4c50a475a237694e66388d9ac",
+          "protected": false
+        },
+        {
+          "name": "dependabot/npm_and_yarn/omniroute/opencode-plugin-v2/typescript-7.0.2",
+          "sha": "8f6c634eda9820cdf67d85628f9a6d6d65b9354f",
+          "protected": false
+        },
+        {
+          "name": "dependabot/npm_and_yarn/omniroute/opencode-provider/tsx-4.23.15",
+          "sha": "003ea37d579c1756af2bf236e53099b21cf02295",
+          "protected": false
+        },
+        {
+          "name": "dependabot/npm_and_yarn/omniroute/opencode-provider/types/node-26.6.6",
+          "sha": "5b41f95f6df3175342d2b265677e5c018c66bc31",
+          "protected": false
+        },
+        {
+          "name": "dependabot/npm_and_yarn/omniroute/opencode-provider/types/node-26.6.11",
+          "sha": "514875f1c79b00766bef2674d3f62fc0158169cf",
+          "protected": false
+        },
+        {
+          "name": "dependabot/npm_and_yarn/production-402f85bde4",
+          "sha": "bf9c3a171ec0282f0a775a414c8e03654a9a8b74",
+          "protected": false
+        },
+        {
+          "name": "docs/agents-md-approval-by-class-v2",
+          "sha": "5c11c95ce93c3e5c55ba5a3dd183a26ff58a4676",
+          "protected": false
+        },
+        {
+          "name": "docs/i18n-cli-resilience-weight-20261121",
+          "sha": "2273b2ad73bb1b5ccf0ea7ff3a861a14d6f4d2a6",
+          "protected": false
+        },
+        {
+          "name": "docs/i18n-qg-marketplace-20261121",
+          "sha": "9a7ac24f645400a999247d365a33bb48210d4699",
+          "protected": false
+        },
+        {
+          "name": "docs/i18n-readme-v3857",
+          "sha": "b92f94e9251ff9406e7456a97e3652b2ca003728",
+          "protected": false
+        },
+        {
+          "name": "docs/i18n-wave-1224-v3856-readme",
+          "sha": "5f486a8ee3892a6ef81365c6da686d474cea83cc",
+          "protected": false
+        },
+        {
+          "name": "docs/install-first-steps",
+          "sha": "7eb7968afa9ab6dafbb55cf730a1a5e5a488f6a4",
+          "protected": false
+        },
+        {
+          "name": "docs/kea-10838-no-think-prefix",
+          "sha": "24e94856cd45250dd71c05af25b563603d81f28f",
+          "protected": false
+        },
+        {
+          "name": "docs/qg-sync-merge-skill-contracts-20261121",
+          "sha": "6fe7c2f382160411745a62f00ba506d2d9514d8a",
+          "protected": false
+        },
+        {
+          "name": "docs/reduce-ai-costs",
+          "sha": "4e96eab48d14d69ebbb312e914fe419dcc0319ae",
+          "protected": false
+        },
+        {
+          "name": "feat/cheaper-inference-usage-savings",
+          "sha": "a0ff92550f49b581a5d033e5e2ce3fc94c6ffba1",
+          "protected": false
+        },
+        {
+          "name": "feat/cli-config-disconnect-reconnect",
+          "sha": "c59598e6c63b58d011d0438260df02fca50d7ffc",
+          "protected": false
+        },
+        {
+          "name": "feat/cooldown-wait-env-defaults",
+          "sha": "165a08802aeca353e689eb894f41be4dcc802bbf",
+          "protected": false
+        },
+        {
+          "name": "feat/docker-hardened-dhi-variant",
+          "sha": "1f11b4dd6f4c6a88b53fadfc913a9fb4f502c2fb",
+          "protected": false
+        },
+        {
+          "name": "feat/freeai-provider",
+          "sha": "042b2969bccfcb97e1e606f0cdf46b6b71a8377a",
+          "protected": false
+        },
+        {
+          "name": "feat/gateways-chat-pi-ggo-lz",
+          "sha": "1ff2532f0ddfb76bf02276c0a45e743a98160a37",
+          "protected": false
+        },
+        {
+          "name": "feat/kea-9162-pressure-env-thresholds",
+          "sha": "24f4a8cb96f86860653e046d83cd9579c7b7a4ec",
+          "protected": false
+        },
+        {
+          "name": "feat/kea-9162-pressure-raw-signals",
+          "sha": "007c4c317548edd7bd1f0f919c8b5f2c5f69198a",
+          "protected": false
+        },
+        {
+          "name": "feat/kea-9162-priority-shedding",
+          "sha": "6ff56602844f4860dcd4ad2173134ac6648ad7c1",
+          "protected": false
+        },
+        {
+          "name": "feat/kea-10332-cache-passthrough-form",
+          "sha": "e411eb3b6ebdcda450a027355cea80bc52856729",
+          "protected": false
+        },
+        {
+          "name": "feat/omni-queue-p1b-park-and-continue",
+          "sha": "d6cb3db57022e5176745e2ce83495ff875907997",
+          "protected": false
+        },
+        {
+          "name": "feat/provider-nace-w20b",
+          "sha": "5b53d03484be04662cddbaa59235061db611a4a6",
+          "protected": false
+        },
+        {
+          "name": "feat/provider-scaledown-w20c",
+          "sha": "5034458122e0e051bcee25d76021c5d326ee8cba",
+          "protected": false
+        },
+        {
+          "name": "feat/providers-free-coverage-c2",
+          "sha": "f2ef7168267072e455b89fb66724bbcf9f7ba5e8",
+          "protected": false
+        },
+        {
+          "name": "feat/report-ai-content-link",
+          "sha": "6ab13fa89a04401510749a3d5cc53e4e3f2084ae",
+          "protected": false
+        },
+        {
+          "name": "feat/22417-hyperagent-openai-models",
+          "sha": "33213077f757e9fa6d7368cd943bf9cdce6ca91f",
+          "protected": false
+        },
+        {
+          "name": "fix/auto-combo-assumed-latency",
+          "sha": "fdf424bc38a98dd22b899b7fa3df1fc995b555ab",
+          "protected": false
+        },
+        {
+          "name": "fix/bare-model-maker-preference",
+          "sha": "620942b141e635e4adfbbd53929315d09d20dae4",
+          "protected": false
+        },
+        {
+          "name": "fix/catalog-skip-second-build",
+          "sha": "5e9955e220d33e7f69f5ec88fc11a0c0acd555a2",
+          "protected": false
+        },
+        {
+          "name": "fix/chatgpt-plan-limit-early-stream",
+          "sha": "66abdbcfae6dc8ec980b3e04fe97b3270f137dce",
+          "protected": false
+        },
+        {
+          "name": "fix/chatgpt-plan-limit-followups",
+          "sha": "e0205f27f5538fe3ab0666839d3bc392d34a42d0",
+          "protected": false
+        },
+        {
+          "name": "fix/ci-no-default-thinking",
+          "sha": "b99d3e83f36c027b2736d14e727cc552c7014864",
+          "protected": false
+        },
+        {
+          "name": "fix/ci-plugin-autobump-published-githead",
+          "sha": "eda0503b8b25d692686ae565f4dd680247613162",
+          "protected": false
+        },
+        {
+          "name": "fix/cinf-claude-native-unlisted",
+          "sha": "8547fc714eea9e615b81ae9a9fb477d5ee63a26a",
+          "protected": false
+        },
+        {
+          "name": "fix/claude-1m-suffix-beta",
+          "sha": "43cdddf762a30a7358e5ea90bbd639586dcb3938",
+          "protected": false
+        },
+        {
+          "name": "fix/claude-pause-needs-session-reading",
+          "sha": "f299d2833e61cdc2d504203e6c2f224a4a0c26da",
+          "protected": false
+        },
+        {
+          "name": "fix/cli-long-answer-timeout",
+          "sha": "033ddff9d268b192be22f494db01cb5883141970",
+          "protected": false
+        },
+        {
+          "name": "fix/cli-no-local-fallback-for-other-servers",
+          "sha": "0bd27d6b390a7779dd4283d9b6d186e871d53b76",
+          "protected": false
+        },
+        {
+          "name": "fix/cli-reports-read-live-data",
+          "sha": "86545fd1735f43d48e1c61a014136688f868ed04",
+          "protected": false
+        },
+        {
+          "name": "fix/cli-setup-update-messages",
+          "sha": "3d24aa3946d18b771aebab5f104f0902afc151ea",
+          "protected": false
+        },
+        {
+          "name": "fix/cline-sunset-notice",
+          "sha": "e70e5e0470cd8ce3caa19c93b077c3fbca6a0a7f",
+          "protected": false
+        },
+        {
+          "name": "fix/codeql-1515-oidc-issuer-trailing-slashes",
+          "sha": "3cd17f75ebe451fa0055381927a9c794823288bb",
+          "protected": false
+        },
+        {
+          "name": "fix/command-code-go-plan-refusal",
+          "sha": "0df8222d483f14102fa145c81dc04faf64a88bf2",
+          "protected": false
+        },
+        {
+          "name": "fix/dashboard-alias-r2",
+          "sha": "39b9a2e32d33c61b9392ef31b9985481be3adfcd",
+          "protected": false
+        },
+        {
+          "name": "fix/dashboard-alias-routing",
+          "sha": "70fded0765e71d44dcb9a6a02eec48fa05346dd5",
+          "protected": false
+        },
+        {
+          "name": "fix/default-executor-unknown-provider",
+          "sha": "d8581d4dd8c5dff0b33d0679c0291458c737fa6a",
+          "protected": false
+        },
+        {
+          "name": "fix/dsml-numeric-nonce",
+          "sha": "db851f72e9225bb4bb82cb374e30895bc79cff49",
+          "protected": false
+        },
+        {
+          "name": "fix/gemini-flash-january-prices",
+          "sha": "64982808d12b26ded216514124e85aec77cf8fd6",
+          "protected": false
+        },
+        {
+          "name": "fix/gitleaks-allowlist-22014-fixture",
+          "sha": "16f79ffb737b0ea9b00009bcd9e2b7da85e2def6",
+          "protected": false
+        },
+        {
+          "name": "fix/hotfix-3854-org-mirror",
+          "sha": "f83d782b2a2cc8a4081ed75ade71126989500414",
+          "protected": false
+        },
+        {
+          "name": "fix/i18n-empty-translation",
+          "sha": "28a03421d9d299937f85586f13d8591e2e6f6a4d",
+          "protected": false
+        },
+        {
+          "name": "fix/kea-9162-selfhop-inner-gate",
+          "sha": "bcdb5b9dafe455d495af0c84c731a03e52e897ff",
+          "protected": false
+        },
+        {
+          "name": "fix/kea-9368-async-cli-probes",
+          "sha": "290f65dba16ef2797eafe529b11331ab2c4784db",
+          "protected": false
+        },
+        {
+          "name": "fix/kea-9953-cinf-claude-messages-lane",
+          "sha": "0f770fb05c44d0a6b87e9cbb173ec7a935cc25f7",
+          "protected": false
+        },
+        {
+          "name": "fix/kea-10306-cinf-anthropic-beta",
+          "sha": "e2b646311f5ccfd2110ab4ae52b8e8d41328e795",
+          "protected": false
+        },
+        {
+          "name": "fix/kea-10332-cache-marker-drop-warning",
+          "sha": "1e7041dea52d05110f6496dde7df998a0737f13a",
+          "protected": false
+        },
+        {
+          "name": "fix/kea-10839-decision-strategy-replay",
+          "sha": "3b2735f866854a99a10279a482e22c4b446aa055",
+          "protected": false
+        },
+        {
+          "name": "fix/kea-10840-version-header-errors",
+          "sha": "0d4c389b1f4ce1fcfc9a601db99a8276293ee466",
+          "protected": false
+        },
+        {
+          "name": "fix/kea-10841-ollama-nonstream-body",
+          "sha": "a7c3f44d2f54550def69b8ae9dffff9cbcbb9476",
+          "protected": false
+        }
+      ],
+      "collection": {
+        "last_attempt_at": "2026-12-30T06:00:03Z",
+        "errors": [],
+        "status": "ok"
+      }
+    },
+    {
+      "id": "ebi_agent_chat_relay",
+      "name": "ebi-agent-chat-relay",
+      "repo": "ebibibi/ebi-agent-chat-relay",
+      "repo_url": "https://github.com/ebibibi/ebi-agent-chat-relay",
+      "family_id": "ebi_agent_chat_relay",
+      "artifact_kind": "official_cli_relay",
+      "default_branch": "main",
+      "revision": {
+        "type": "commit",
+        "value": "bd3e56d",
+        "pin_status": "pinned"
+      },
+      "license": {
+        "spdx": "MIT",
+        "status": "confirmed",
+        "evidence_url": "https://github.com/ebibibi/ebi-agent-chat-relay/blob/main/LICENSE"
+      },
+      "activity": {
+        "stars": 69,
+        "forks": 37,
+        "open_issues": 49,
+        "last_push_at": "2026-12-30T04:07:35Z",
+        "latest_release": "v6.1.21",
+        "commits_observed": 1864,
+        "grade": "A-",
+        "observed_at": "2026-12-30T06:00:03Z",
+        "source": "GitHub REST API",
+        "observed_default_branch": "main",
+        "head_commit": "bd3e56db7585a2b3d2703ca9d5ebfc69ff444831",
+        "head_commit_at": "2026-12-30T04:07:33Z",
+        "latest_release_at": "2026-12-30T03:32:22Z",
+        "metadata_score": 84.54,
+        "metadata_score_components": {
+          "recency": 99.91,
+          "community": 45.85,
+          "release": 100.0,
+          "issue_signal": 69.42
+        },
+        "metadata_score_note": "public metadata proxy only; source depth and tests remain manual"
+      },
+      "risk": {
+        "tier": "R2",
+        "flags": [
+          "official_cli_wrapper",
+          "shared_entitlement_risk",
+          "provider_policy_required"
+        ]
+      },
+      "maturity": {
+        "tier": "A-",
+        "source_audit": "deep",
+        "provider_acceptance": "unknown",
+        "tracking_state": "source_audited"
+      },
+      "source_features": {
+        "scheduler": [
+          "priority",
+          "sticky",
+          "round_robin",
+          "most_headroom",
+          "session_affinity"
+        ],
+        "oauth_refresh": [
+          "delegated_to_official_agy_cli",
+          "no_token_storage"
+        ],
+        "status_401": "delegated_to_official_cli",
+        "status_403": "delegated_to_official_cli",
+        "status_429": [
+          "quota_cooldown",
+          "retry",
+          "failover"
+        ],
+        "source_paths": [
+          "docs/account-pools.md"
+        ]
+      },
+      "evidence_urls": [
+        "https://github.com/ebibibi/ebi-agent-chat-relay",
+        "https://github.com/ebibibi/ebi-agent-chat-relay/blob/main/docs/account-pools.md"
+      ],
+      "license_observed_spdx": "MIT",
+      "license_observed": {
+        "spdx": "MIT",
+        "path": "LICENSE",
+        "sha": "5002637f407142b0c375daafd54917519b7356aa",
+        "source": "GitHub license endpoint"
+      },
+      "branch_snapshot": [
+        {
+          "name": "auto/bump-v5.2.14",
+          "sha": "2c278b9d54580fafaa7993a717997449fabaa849",
+          "protected": false
+        },
+        {
+          "name": "auto/bump-v5.4.20",
+          "sha": "c33812d826ae57f06d127d535f93a3a8a41b364e",
+          "protected": false
+        },
+        {
+          "name": "auto/bump-v5.4.28",
+          "sha": "7f630727ca2ed32781425ead55426403a896d183",
+          "protected": false
+        },
+        {
+          "name": "auto/bump-v5.4.29",
+          "sha": "2f1ccd6e2569212cef94f95696f0837767bbb59b",
+          "protected": false
+        },
+        {
+          "name": "auto/bump-v5.4.31",
+          "sha": "0c422dd3f2a930511565a427fbda9d09a464904e",
+          "protected": false
+        },
+        {
+          "name": "auto/bump-v5.4.32",
+          "sha": "faee0abe917c13793a7bd16bd448f9274de341f1",
+          "protected": false
+        },
+        {
+          "name": "auto/bump-v5.4.33",
+          "sha": "9c97ab18ee11c89d6278e01132c6852f01d3aa3b",
+          "protected": false
+        },
+        {
+          "name": "auto/bump-v5.4.35",
+          "sha": "6a8ec6fc39be49f82ab1cc27849742a0864f560c",
+          "protected": false
+        },
+        {
+          "name": "auto/bump-v6.0.32",
+          "sha": "3f53e4ba20afec31e7034bbaa42c131df73a75cc",
+          "protected": false
+        },
+        {
+          "name": "dependabot/github_actions/github-actions-674967a53d",
+          "sha": "469c4e058668c6364501cb66bafff982b9001906",
+          "protected": false
+        },
+        {
+          "name": "dependabot/uv/python-deps-1d8d9b7b9f",
+          "sha": "9912a956405e1d77298d7608729b27e63ca47922",
+          "protected": false
+        },
+        {
+          "name": "docs-sync/translations-20261222090631",
+          "sha": "36aa1411265e866bba2f22f8061ec803bcb2b331",
+          "protected": false
+        },
+        {
+          "name": "docs-sync/20260303-164838",
+          "sha": "92fd688d4f003d648f6c89419d9a331d0e6ecd72",
+          "protected": false
+        },
+        {
+          "name": "docs-sync/20261016-101509",
+          "sha": "49dd9b72b78383a24c642c96e8ef2742344640ce",
+          "protected": false
+        },
+        {
+          "name": "docs-sync/20261207-213642",
+          "sha": "132e8220fac1c0dd50df547837337319dd967ac8",
+          "protected": false
+        },
+        {
+          "name": "docs-sync/20261212-193710",
+          "sha": "66e2e79ca8d861d7d704f3823aa0201e7b4c2094",
+          "protected": false
+        },
+        {
+          "name": "docs-sync/20261213-113754",
+          "sha": "0ddefbb6c9d53b287c03bd38c35ea5dcd47e617b",
+          "protected": false
+        },
+        {
+          "name": "docs-sync/20261214-190936",
+          "sha": "70b60c91ffe4da8e6c0d2fd98908ee0d39d00cd5",
+          "protected": false
+        },
+        {
+          "name": "docs-sync/20261217-113233",
+          "sha": "85e27353f2998e55bf88ba058a57c61268058a48",
+          "protected": false
+        },
+        {
+          "name": "docs-sync/20261217-124208",
+          "sha": "2d3b4f972d5354a23b20abe05c1f87721d81c33a",
+          "protected": false
+        },
+        {
+          "name": "docs-sync/20261217-133842",
+          "sha": "42cf015dd45630cc23ebfb1b3aa9bab5516f0348",
+          "protected": false
+        },
+        {
+          "name": "docs-sync/20261218-104614",
+          "sha": "d2f784f2ed970b91d8cd5a2c0d890e1588f0bbe6",
+          "protected": false
+        },
+        {
+          "name": "docs-sync/20261218-180926",
+          "sha": "7157e6f3ecc947162ac63031e8ee3669a4781e13",
+          "protected": false
+        },
+        {
+          "name": "docs-sync/20261219-103813",
+          "sha": "ad3c96c0f254603ede80cfc911192a0b25d5f6be",
+          "protected": false
+        },
+        {
+          "name": "docs-sync/20261219-114325",
+          "sha": "42fa25b76fad05dabe5e2feac2e330f125d1e852",
+          "protected": false
+        },
+        {
+          "name": "docs-sync/20261219-120930",
+          "sha": "15b594d55c1bbc23007e2e122128e94a558fe12a",
+          "protected": false
+        },
+        {
+          "name": "docs-sync/20261219-135150",
+          "sha": "ae819e42a10863b5eb5f2f8023706ee7bab1cec1",
+          "protected": false
+        },
+        {
+          "name": "docs-sync-fix",
+          "sha": "bfccc99be4d362df9b9951b8a1ed70e86841071a",
+          "protected": false
+        },
+        {
+          "name": "feat/auto-upgrade-without-discord",
+          "sha": "295b155c877087a7bf1a0270aadffa6879d8ca93",
+          "protected": false
+        },
+        {
+          "name": "feat/issue-2592-anonymizing-relay",
+          "sha": "f4b456afd7497b5f544da3b99b544d0cd93c1400",
+          "protected": false
+        },
+        {
+          "name": "feat/issue-2593-anonymize-per-context",
+          "sha": "41d4ebad8b9eb43a251cb34eac7fc57b62622ba1",
+          "protected": false
+        },
+        {
+          "name": "feat/issue-2751-schedules-screen",
+          "sha": "9c04ad5a1a4a44a72556d56a8ee0331c21d0d659",
+          "protected": false
+        },
+        {
+          "name": "feature/5964526126723899879-recent-speed",
+          "sha": "d0be6d51d3712bfa76cf5418a43a54133e969b25",
+          "protected": false
+        },
+        {
+          "name": "fix/console-settle-spin",
+          "sha": "431b7c2357a2de283832f34446eff86973b4a275",
+          "protected": false
+        },
+        {
+          "name": "fix/issue-1866-allowed-users",
+          "sha": "4f2e3c182228cf15796d22f5baf09caa6514a8ed",
+          "protected": false
+        },
+        {
+          "name": "land/pr-2706",
+          "sha": "97f18674ea07924933be198e98e3550728359d2f",
+          "protected": false
+        },
+        {
+          "name": "land/pr-2727",
+          "sha": "6086bb351eda0c9aa58d083850536e79dca8ceb8",
+          "protected": false
+        },
+        {
+          "name": "land/pr-2731",
+          "sha": "4241c31e206dbec68d23e2f4a8098de802353894",
+          "protected": false
+        },
+        {
+          "name": "main",
+          "sha": "bd3e56db7585a2b3d2703ca9d5ebfc69ff444831",
+          "protected": true
+        },
+        {
+          "name": "pr-assets/issue-1675",
+          "sha": "bf63ce141d5ce0097ecdca43c36e184e33177ddc",
+          "protected": false
+        },
+        {
+          "name": "pr-assets/issue-1686",
+          "sha": "80aaaaf94ac997ca515d651a80e16a7a17c3d08f",
+          "protected": false
+        },
+        {
+          "name": "pr-assets/issue-1759",
+          "sha": "3bde6b6dd4938b737dc8b427a0cd7963fe979bc3",
+          "protected": false
+        },
+        {
+          "name": "pr-assets/issue-1760",
+          "sha": "26af87dcf259ff1736fb419fac7ba3776253eab7",
+          "protected": false
+        },
+        {
+          "name": "refactor/task-api-module",
+          "sha": "1c643319e00bb6725acb8a1a9b140e7685181e1e",
+          "protected": false
+        },
+        {
+          "name": "release/v1.4.1",
+          "sha": "4c590e093b2b1a749a7ecf8ff1a71e4723b5ad52",
+          "protected": false
+        },
+        {
+          "name": "release/v1.5.0",
+          "sha": "5dc0b9774e4463e0e92ff79ffbc92159ccb9f4d1",
+          "protected": false
+        },
+        {
+          "name": "release/v1.6.0",
+          "sha": "43f68f19c537e26993fe5e42a9082d0cdd9b2ff6",
+          "protected": false
+        },
+        {
+          "name": "release/v1.7.5",
+          "sha": "38c5b46773a520cb89009b0eecd8d79d1204bff3",
+          "protected": false
+        },
+        {
+          "name": "release/v1.8.0-retry",
+          "sha": "3942221d76eb3f94e6c7c1c3bca56cdb114b3e59",
+          "protected": false
+        },
+        {
+          "name": "release/v1.8.0",
+          "sha": "31319c28ef4124f40d7259d24675c320343fe816",
+          "protected": false
+        },
+        {
+          "name": "release/v1.9.0",
+          "sha": "edee9762cf460b93912510e0a9e2b2e35e586de2",
+          "protected": false
+        },
+        {
+          "name": "release/v2.1.0",
+          "sha": "3435e841eaa5fd83eb6b84fa5061c006aef23ad1",
+          "protected": false
+        },
+        {
+          "name": "release/v2.1.24",
+          "sha": "a13761d7ae543350b10ae102e63193a5be2672e5",
+          "protected": false
+        },
+        {
+          "name": "release/v2.2.0",
+          "sha": "599db5b260b52e019de4d06741c932b456a04695",
+          "protected": false
+        },
+        {
+          "name": "release/v3.1.0",
+          "sha": "b86c84905882095a4a2464c1c55e1a7e94a5afd9",
+          "protected": false
+        },
+        {
+          "name": "release/v3.2.0",
+          "sha": "875c1676d9ade489ac122e84b6908466694c8cbd",
+          "protected": false
+        },
+        {
+          "name": "release/3.4.0",
+          "sha": "d383b9a8c8555c363a3234116b402ed6ea289424",
+          "protected": false
+        },
+        {
+          "name": "release/4.1.0",
+          "sha": "df67f1d12d24e346b5a3e02abb6c2510decdaee7",
+          "protected": false
+        },
+        {
+          "name": "session/1061493862367221729",
+          "sha": "da397ef67147107e5f74e05e079cb2f657ce3190",
+          "protected": false
+        },
+        {
+          "name": "session/136312953121404187",
+          "sha": "317d1b14c59677ea4e6aaf4f7720bd1e315882b3",
+          "protected": false
+        },
+        {
+          "name": "session/1531950456803430601",
+          "sha": "ee879a97d018f4dbbc54f24ce5353587eb8ec35c",
+          "protected": false
+        },
+        {
+          "name": "session/1536337652117409873",
+          "sha": "4ed49c91979e989eb92d64a43730420f61ac9e55",
+          "protected": false
+        },
+        {
+          "name": "session/1990131839426112167",
+          "sha": "b61e5b77427e4ce31938c48237ce896fdff27926",
+          "protected": false
+        },
+        {
+          "name": "session/2002990503505875324",
+          "sha": "fff34f2fe5cb9ad49c072ca80849cf929b6b8d90",
+          "protected": false
+        },
+        {
+          "name": "session/2903777029409504027",
+          "sha": "19f795fb4fa6cbbcfdf9979042b61989d3752613",
+          "protected": false
+        },
+        {
+          "name": "session/2947177672725253460",
+          "sha": "949f13a16ce58ed0de9998f41066377b2aa13efb",
+          "protected": false
+        },
+        {
+          "name": "session/329619455644378338",
+          "sha": "787335d2be63fc2c577dcdab903ea1ee2a694d94",
+          "protected": false
+        },
+        {
+          "name": "session/3329180752722399407",
+          "sha": "6515071e40235b359c518ee90ab15d5845cbe496",
+          "protected": false
+        },
+        {
+          "name": "session/3701567464151064618",
+          "sha": "30c277126667b791642646eea130dabce0bb8d06",
+          "protected": false
+        },
+        {
+          "name": "session/4220858150143849378",
+          "sha": "abbd68585e05211eaa26294a95f843570709d90e",
+          "protected": false
+        },
+        {
+          "name": "session/5113733394293226741",
+          "sha": "95b225075509f5ab7eb0dd4d32ee1d749301c157",
+          "protected": false
+        },
+        {
+          "name": "session/5639473217692221098",
+          "sha": "ba9b946048e5078b3d6dfb33cdf9c6e0fdddb5e8",
+          "protected": false
+        },
+        {
+          "name": "session/5880006845881495612",
+          "sha": "a41705b9467decb4bc8a986a52a7d04d2dfd7af0",
+          "protected": false
+        },
+        {
+          "name": "session/6224518775325885663",
+          "sha": "f025599fb9cb281352021c0c59b418fc0c815d84",
+          "protected": false
+        },
+        {
+          "name": "session/662295123223430340",
+          "sha": "097c2fb6719fbdc13749a81ba0b368848c6cbf3d",
+          "protected": false
+        },
+        {
+          "name": "session/6992716595990869450",
+          "sha": "45e44cd98a09d46ef1b364707aaf43957e0e735c",
+          "protected": false
+        },
+        {
+          "name": "session/7271447075861516794",
+          "sha": "38b38bd84de13f807722f994ce628936c2ff133c",
+          "protected": false
+        },
+        {
+          "name": "session/7657012050070928352",
+          "sha": "cf04e3403f1c7555038cd98e102d31feeb5f8ca0",
+          "protected": false
+        },
+        {
+          "name": "session/7662532021348971720",
+          "sha": "dfb0d47779dd09666760b4458f4873c6b5054f0d",
+          "protected": false
+        },
+        {
+          "name": "session/7796483833992716623",
+          "sha": "dad4e06c92f8ebbd81b6dbba3033896253767979",
+          "protected": false
+        },
+        {
+          "name": "session/786795170587257316",
+          "sha": "5c103c3b7f5b6b4873b79b26bbdd6fc6259d1224",
+          "protected": false
+        },
+        {
+          "name": "session/8784911568234766610",
+          "sha": "d7393e42404ced45470e228b7f20dd17a7e67f9c",
+          "protected": false
+        },
+        {
+          "name": "session/9208285529040466170",
+          "sha": "39d4ee386b71b7a355f071f06a04c272483e9735",
+          "protected": false
+        }
+      ],
+      "collection": {
+        "last_attempt_at": "2026-12-30T06:00:03Z",
+        "errors": [],
+        "status": "ok"
+      }
+    }
+  ]
+}

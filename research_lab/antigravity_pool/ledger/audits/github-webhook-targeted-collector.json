@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "observed_at": "2026-12-30T07:02:14Z",
+  "target": "thinklog-claude-test",
+  "network_policy": "signed_local_webhook_to_real_github_rest_metadata_only",
+  "provider_policy": "no_Gemini_or_Antigravity_provider_request",
+  "api_rate_limit": {
+    "before": {
+      "limit": 60,
+      "remaining": 60,
+      "used": 0
+    },
+    "after": {
+      "limit": 60,
+      "remaining": 50,
+      "used": 10
+    },
+    "reset": "2026-12-30T08:00:53Z"
+  },
+  "collector_invocation": "collect_github.py --repo <tracked-repository> --write",
+  "events": [
+    {
+      "event": "push",
+      "delivery_id": "oaei-live-20261230-push-001",
+      "repo": "lidge-jun/opencodex",
+      "status": "applied",
+      "attempts": 1
+    },
+    {
+      "event": "release",
+      "delivery_id": "oaei-live-20261230-release-001",
+      "repo": "router-for-me/CLIProxyAPI",
+      "status": "applied",
+      "attempts": 1
+    }
+  ],
+  "projects": {
+    "lidge-jun/opencodex": {
+      "before_head": "f6d25d1c56fa7a0d53c8cff2de36871c5be891d0",
+      "after_head": "7b7e34902bf8433a6553819e5ff99eabadd72777",
+      "observed_at": "2026-12-30T07:02:12Z",
+      "collection_status": "ok"
+    },
+    "router-for-me/CLIProxyAPI": {
+      "before_head": "ca3da71e2d62c4a08c41539b24cbb854a0c85db5",
+      "after_head": "ca3da71e2d62c4a08c41539b24cbb854a0c85db5",
+      "observed_at": "2026-12-30T07:02:13Z",
+      "collection_status": "ok"
+    }
+  },
+  "overall": "passed"
+}

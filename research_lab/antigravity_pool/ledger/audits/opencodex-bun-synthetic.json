@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "observed_at": "2026-12-30T06:06:51Z",
+  "repo": "lidge-jun/opencodex",
+  "revision": "f6d25d1c56fa7a0d53c8cff2de36871c5be891d0",
+  "bun_version": "1.5.0",
+  "status": "passed",
+  "test_files": [
+    "tests/providers/provider-account-pool-selector.test.ts",
+    "tests/oauth/generic-oauth-failover.test.ts",
+    "tests/adapters/google/google-antigravity-oauth.test.ts",
+    "tests/adapters/google/antigravity-refusal.test.ts",
+    "tests/server/server-google-antigravity-oauth-401-replay.test.ts",
+    "tests/server/server-google-antigravity-oauth-429-budget.test.ts"
+  ],
+  "network_policy": "mock_only_no_provider_credentials_no_proxy_environment",
+  "duration_ms": 30076,
+  "pass_count": 258,
+  "fail_count": 0,
+  "test_count": 258,
+  "file_count": 6,
+  "log_sha256": "f61275474911287f0cf7520868aa1340a1436ec18e54a5e005d429a3f95a6f1e",
+  "exit_code": 0
+}

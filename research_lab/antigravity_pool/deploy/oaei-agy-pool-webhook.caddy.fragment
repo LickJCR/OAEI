@@ -1,0 +1,8 @@
+# Optional route for the existing Caddy gateway.
+# Apply only after the public ingress owner approves the route. The research
+# receiver itself stays bound to 127.0.0.1:9010.
+
+@oaei_github_webhook path /oaei/github/webhook
+handle @oaei_github_webhook {
+    reverse_proxy 127.0.0.1:9010
+}

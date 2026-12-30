@@ -1,0 +1,21 @@
+{
+  "name_zh": "开源 AI 代理工程研究所",
+  "name_en": "Open-Source AI Agent Engineering Institute",
+  "short_name": "OAEI",
+  "status": "active",
+  "mission": "持续发现、核对、测试和吸纳开源 AI 代理项目的工程能力，保留上游、热门分支和插件的来源关系。",
+  "policy": {
+    "direct_oauth_mode": "research_only",
+    "shared_entitlements": "prohibited",
+    "token_storage": "prohibited",
+    "anti_detection_features": "excluded",
+    "provider_acceptance_default": "unknown",
+    "business_completion_default": false
+  },
+  "active_program": {
+    "name_zh": "反重力兼容性与账号调度研究组",
+    "name_en": "Antigravity Compatibility and Account Scheduling Group",
+    "short_name": "AGY-Pool",
+    "scope": "Antigravity and Gemini subscription account-pool projects, official CLI bridges, schedulers, OAuth refresh, quota and error-state handling"
+  }
+}

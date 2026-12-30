@@ -1,0 +1,23 @@
+[Unit]
+Description=OAEI AGY-Pool signed GitHub webhook receiver
+After=network.target
+ConditionPathExists=/opt/oaei-agy-pool/app/scripts/github_webhook_receiver.py
+ConditionPathExists=/etc/oaei-agy-pool/webhook.secret
+
+[Service]
+Type=simple
+User=oaei
+Group=oaei
+WorkingDirectory=/opt/oaei-agy-pool/app
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/oaei-agy-pool/app/scripts/github_webhook_receiver.py --ledger-dir /var/lib/oaei-agy-pool/ledger --database /var/lib/oaei-agy-pool/webhook/events.sqlite3 --secret-file /etc/oaei-agy-pool/webhook.secret --bind 127.0.0.1 --port 9010 --path /github/webhook
+Restart=on-failure
+RestartSec=3s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/oaei-agy-pool
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+TimeoutStopSec=15s

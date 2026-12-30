@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AGY-Pool project ledger",
+  "type": "object",
+  "required": ["schema_version", "observed_at", "projects"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "observed_at": {"type": "string", "format": "date-time"},
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "repo", "repo_url", "family_id", "artifact_kind", "license", "activity", "risk", "maturity"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$"},
+          "repo": {"type": "string", "pattern": "^[^/]+/[^/]+$"},
+          "artifact_kind": {"type": "string"},
+          "license": {"type": "object", "required": ["spdx", "status"]},
+          "activity": {"type": "object", "required": ["grade", "observed_at"]},
+          "risk": {"type": "object", "required": ["tier"]},
+          "maturity": {"type": "object", "required": ["tier", "provider_acceptance", "tracking_state"]}
+        }
+      }
+    }
+  }
+}

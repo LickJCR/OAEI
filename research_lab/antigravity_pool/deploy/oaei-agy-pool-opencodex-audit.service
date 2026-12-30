@@ -1,0 +1,23 @@
+[Unit]
+Description=OAEI AGY-Pool OpenCodex account-pool source audit
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/opt/oaei-agy-pool/app/scripts/audit_opencodex.py
+ConditionPathExists=/var/lib/oaei-agy-pool/audits/opencodex/.git
+
+[Service]
+Type=oneshot
+User=oaei
+Group=oaei
+WorkingDirectory=/opt/oaei-agy-pool/app
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-/etc/oaei-agy-pool/github.env
+ExecStart=/usr/bin/python3 /opt/oaei-agy-pool/app/scripts/audit_opencodex.py --repo-dir /var/lib/oaei-agy-pool/audits/opencodex --ledger-dir /var/lib/oaei-agy-pool/ledger --write
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/oaei-agy-pool
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+TimeoutStartSec=10min
