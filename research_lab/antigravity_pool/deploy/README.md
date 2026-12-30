@@ -2,7 +2,15 @@
 
 The first deployment target is the SSH alias `thinklog-claude-test`.
 
-The deployment keeps source code under `/opt/oaei-agy-pool/app` and writable ledger state under `/var/lib/oaei-agy-pool/ledger`. The service runs as the non-login `oaei` system user.
+The deployment keeps the OAEI checkout under `/opt/oaei-agy-pool/source/OAEI`, immutable validated releases under `/opt/oaei-agy-pool/releases/<commit>`, and an atomic `/opt/oaei-agy-pool/app` link to the active `research_lab/antigravity_pool` tree. Writable ledger state remains under `/var/lib/oaei-agy-pool/ledger`. The collector, lineage, audit and webhook services run as the non-login `oaei` system user.
+
+The root-owned synchroniser at `/opt/oaei-agy-pool/sync_oaei_repo.py` fetches `LickJCR/OAEI` `main` every six hours. It runs Python compilation, ledger validation and the AGY-Pool unit tests before materialising a release. The app link changes only after validation succeeds. A webhook restart failure restores the previous release and writes `/var/lib/oaei-agy-pool/deploy/last_failure.json`. The active and previous revisions are recorded in `/var/lib/oaei-agy-pool/deploy/active.json`.
+
+```sh
+sudo systemctl enable --now oaei-agy-pool-sync.timer
+sudo systemctl start oaei-agy-pool-sync.service
+sudo systemctl status oaei-agy-pool-sync.timer --no-pager
+```
 
 ```sh
 sudo systemctl enable --now oaei-agy-pool-collector.timer
@@ -31,4 +39,4 @@ sudo systemctl status oaei-agy-pool-webhook.service oaei-agy-pool-webhook-worker
 
 The services call the public GitHub REST API. They load an optional root-owned environment file at `/etc/oaei-agy-pool/github.env`. The file should contain only `GITHUB_TOKEN=<fine-grained-token>` and have mode `0640` with owner `root:oaei`. The repository includes `github.env.example` without a real credential. The token is never written to the ledger or printed in logs.
 
-All three writers fail closed. A partial GitHub response or an unauthenticated rate-limit response leaves the previous valid ledger snapshot in place and marks the systemd unit failed for operator review.
+All three metadata writers fail closed. A partial GitHub response or an unauthenticated rate-limit response leaves the previous valid ledger snapshot in place and marks the systemd unit failed for operator review. The repository synchroniser also fails closed and keeps the previous application release active when candidate validation fails.

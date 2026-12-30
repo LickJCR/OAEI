@@ -1,0 +1,20 @@
+[Unit]
+Description=Synchronise OAEI AGY-Pool source and atomically activate a validated release
+Wants=network-online.target
+After=network-online.target
+Before=oaei-agy-pool-collector.service oaei-agy-pool-lineage.service oaei-agy-pool-opencodex-audit.service
+ConditionPathExists=/opt/oaei-agy-pool/sync_oaei_repo.py
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/bin/python3 /opt/oaei-agy-pool/sync_oaei_repo.py
+NoNewPrivileges=no
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=yes
+ReadWritePaths=/opt/oaei-agy-pool /var/lib/oaei-agy-pool
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+TimeoutStartSec=15min
