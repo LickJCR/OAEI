@@ -10,7 +10,14 @@
     "name_zh": "反重力兼容性与账号调度研究组",
     "name_en": "Antigravity Compatibility and Account Scheduling Group",
     "short_name": "AGY-Pool",
-    "status": "active"
+    "status": "active",
+    "combination_catalog": {
+      "path": "research_lab/antigravity_pool/ledger/combinations.json",
+      "first_batch_size": 20,
+      "deployed_count": 1,
+      "candidate_count": 18,
+      "hold_count": 1
+    }
   },
   "source_migration": {
     "from": "/Users/al90slj23/code/github/al90slj23/ThinkLog/research_lab",

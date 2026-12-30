@@ -25,6 +25,16 @@ class LedgerTests(unittest.TestCase):
             {"cliproxyapi", "sub2api", "antigravity_claude_proxy", "opencodex", "omniroute", "ebi_agent_chat_relay"},
         )
 
+    def test_first_combination_batch_contains_twenty_manager_variants(self) -> None:
+        ledger = json.loads((ROOT / "ledger" / "combinations.json").read_text(encoding="utf-8"))
+        combinations = ledger["combinations"]
+        self.assertEqual(len(combinations), 20)
+        self.assertEqual([item["sequence"] for item in combinations], list(range(1, 21)))
+        self.assertEqual(combinations[0]["deployment_state"], "deployed")
+        self.assertEqual(combinations[-1]["manager"], ["home-management-center"])
+        self.assertTrue(any(item["manager"] == ["cpamp-manager-server"] for item in combinations))
+        self.assertTrue(any(item["manager"] == ["home-management-center"] for item in combinations))
+
     def test_collector_updates_observed_metadata_without_credentials(self) -> None:
         project = {"repo": "example/project", "activity": {"grade": "B"}}
         responses = {

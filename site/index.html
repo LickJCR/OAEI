@@ -331,6 +331,16 @@
       border-radius: var(--radius-lg);
       background: var(--paper);
     }
+    .combination-ledger { overflow-x: auto; }
+    .combination-ledger .deploy-table { min-width: 860px; }
+    .combination-ledger .deploy-table td:nth-child(1) { width: 36px; color: var(--ink-muted); font-family: var(--font-mono); }
+    .combination-ledger .deploy-table td:nth-child(2) { min-width: 250px; color: var(--forest); font-weight: 600; }
+    .combination-ledger .deploy-table td:nth-child(3) { min-width: 180px; color: var(--ink-muted); }
+    .combination-ledger .deploy-table td:nth-child(4) { min-width: 150px; color: var(--ink-muted); font-family: var(--font-mono); font-size: 11px; }
+    .combination-ledger .deploy-table td:nth-child(5) { min-width: 130px; }
+    .combination-chip { display: inline-flex; padding: 4px 7px; border-radius: 999px; color: #45634f; background: #e5f0e8; font-size: 10px; font-family: var(--font-mono); letter-spacing: .02em; }
+    .combination-chip.candidate { color: #815c1d; background: #f6edd8; }
+    .combination-chip.hold { color: #7b4e58; background: #f4e1e4; }
     .deploy-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     .deploy-table th { padding: 0 10px 12px 0; color: var(--ink-muted); text-align: left; font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; }
     .deploy-table td { padding: 13px 10px 13px 0; border-top: 1px solid var(--line); vertical-align: middle; }
@@ -395,8 +405,9 @@
         <nav class="nav-list">
           <a class="nav-link is-active" href="#overview"><span>研究所总览</span><span>01</span></a>
           <a class="nav-link" href="#projects"><span>反重力号池</span><span>02</span></a>
-          <a class="nav-link" href="#deployment"><span>首波部署</span><span>03</span></a>
-          <a class="nav-link" href="#boundary"><span>研究边界</span><span>04</span></a>
+          <a class="nav-link" href="#combinations"><span>组合台账</span><span>03</span></a>
+          <a class="nav-link" href="#deployment"><span>首波部署</span><span>04</span></a>
+          <a class="nav-link" href="#boundary"><span>研究边界</span><span>05</span></a>
         </nav>
       </div>
       <div class="rail-footer">AGY-POOL / INTERNAL NAV<br>Ledger snapshot · 2026-12-30</div>
@@ -416,9 +427,9 @@
             <p class="hero-copy">以 OAEI 研究所为主目录，聚合首批官方上游项目、运行入口和 GHELP 服务器控制面。页面负责导航，登录、OAuth 和账号测试仍在各项目自己的管理面完成。</p>
           </div>
           <div class="hero-aside">
-            <div class="aside-kicker"><span>第一波官方项目</span><span>AGY-POOL</span></div>
-            <div class="aside-number">06</div>
-            <div class="aside-text">官方上游项目已配置独立管理入口</div>
+            <div class="aside-kicker"><span>首批组合台账</span><span>AGY-POOL</span></div>
+            <div class="aside-number">20</div>
+            <div class="aside-text">首批管理器与调度器组合已建立台账</div>
           </div>
         </section>
 
@@ -434,7 +445,7 @@
               </div>
               <div class="tree-summary">
                 <div class="mini-stat"><strong>06</strong><span>官方上游项目</span></div>
-                <div class="mini-stat"><strong>06</strong><span>首波规划容器</span></div>
+                <div class="mini-stat"><strong>20</strong><span>首批组合台账</span></div>
                 <div class="mini-stat"><strong>01</strong><span>GHELP 控制面</span></div>
               </div>
             </div>
@@ -458,9 +469,22 @@
           <div class="project-grid" id="project-grid"></div>
         </section>
 
+        <section class="section" id="combinations" aria-labelledby="combinations-title">
+          <div class="section-head">
+            <div><p class="section-kicker">03 · Combination ledger</p><h2 id="combinations-title">首批 20 个组合</h2></div>
+            <p class="section-note">CPA 核心、管理器、插件和监控器按组合拆开。只有 deployed 组合进入服务器，其余记录保持候选或冻结状态。</p>
+          </div>
+          <div class="deployment-main combination-ledger">
+            <table class="deploy-table">
+              <thead><tr><th>#</th><th>组合</th><th>管理器</th><th>拓扑</th><th>状态</th></tr></thead>
+              <tbody id="combination-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
         <section class="section" id="deployment" aria-labelledby="deployment-title">
           <div class="section-head">
-            <div><p class="section-kicker">03 · First wave</p><h2 id="deployment-title">首波部署规划</h2></div>
+            <div><p class="section-kicker">04 · First wave</p><h2 id="deployment-title">首波部署规划</h2></div>
             <p class="section-note">第一波按一项目一容器隔离，导航链接直接进入对应管理面。账号登录和测试由各项目自己的界面完成。</p>
           </div>
           <div class="deployment">
@@ -487,7 +511,7 @@
 
         <section class="section" id="boundary" aria-labelledby="boundary-title">
           <div class="section-head">
-            <div><p class="section-kicker">04 · Guardrails</p><h2 id="boundary-title">研究边界</h2></div>
+            <div><p class="section-kicker">05 · Guardrails</p><h2 id="boundary-title">研究边界</h2></div>
             <p class="section-note">页面把源码、容器运行和 provider 状态分开显示，管理入口可用不等于账号已登录或 provider 已接受。</p>
           </div>
           <div class="boundary">
@@ -497,7 +521,7 @@
           </div>
         </section>
 
-        <footer class="footer"><span>OAEI / AGY-POOL / navigation v0</span><span>Source · research_lab/antigravity_pool/ledger/projects.json</span></footer>
+        <footer class="footer"><span>OAEI / AGY-POOL / navigation v0</span><span>Source · projects.json + combinations.json</span></footer>
       </div>
     </main>
   </div>
@@ -512,8 +536,32 @@
       { id: "ebi_agent_chat_relay", name: "ebi-agent-chat-relay", repo: "ebibibi/ebi-agent-chat-relay", url: "https://github.com/ebibibi/ebi-agent-chat-relay", management: "http://ebi.oaei.localhost:18400/", role: "official CLI relay / research console", branch: "main", commit: "bd3e56d", license: "MIT", grade: "A-", risk: "R2", score: "84.54", stars: "69", runtime: "console · research control" }
     ];
 
+    const combinations = [
+      { sequence: 1, name: "CPA + 内置管理面", manager: "CPA bundled panel", topology: "single-node", state: "deployed", stateLabel: "已部署" },
+      { sequence: 2, name: "CPA + CPA-Manager", manager: "CPA-Manager legacy", topology: "split-panel", state: "hold", stateLabel: "冻结" },
+      { sequence: 3, name: "CPA + CPA Manager Plus panel mode", manager: "CPAMP panel", topology: "split-panel", state: "candidate", stateLabel: "候选" },
+      { sequence: 4, name: "CPA + CPA Manager Plus Manager Server", manager: "CPAMP Manager Server", topology: "split-manager-server", state: "candidate", stateLabel: "候选" },
+      { sequence: 5, name: "CPA + CPA-Dashboard", manager: "CPA-Dashboard", topology: "split-dashboard", state: "candidate", stateLabel: "候选" },
+      { sequence: 6, name: "CPA Core LTS + CPA Panel LTS", manager: "CPA Panel LTS", topology: "fork-paired", state: "candidate", stateLabel: "候选" },
+      { sequence: 7, name: "CPA + antigravity-priority + 内置管理面", manager: "CPA bundled panel", topology: "single-node-plugin", state: "candidate", stateLabel: "候选" },
+      { sequence: 8, name: "CPA + antigravity-priority + CPAMP", manager: "CPAMP Manager Server", topology: "split-manager-plugin", state: "candidate", stateLabel: "候选" },
+      { sequence: 9, name: "CPA + antigravity-priority + CPA-Dashboard", manager: "CPA-Dashboard", topology: "split-dashboard-plugin", state: "candidate", stateLabel: "候选" },
+      { sequence: 10, name: "CPA + key-billing plugin + 内置管理面", manager: "CPA bundled panel", topology: "single-node-plugin", state: "candidate", stateLabel: "候选" },
+      { sequence: 11, name: "CPA + key-billing plugin + CPAMP", manager: "CPAMP Manager Server", topology: "split-manager-plugin", state: "candidate", stateLabel: "候选" },
+      { sequence: 12, name: "CPA + ZeroLimit", manager: "ZeroLimit", topology: "desktop-monitor", state: "candidate", stateLabel: "候选" },
+      { sequence: 13, name: "CPA + Quotio", manager: "Quotio", topology: "desktop-monitor", state: "candidate", stateLabel: "候选" },
+      { sequence: 14, name: "CPA + Quotio + antigravity-priority", manager: "Quotio", topology: "desktop-monitor-plugin", state: "candidate", stateLabel: "候选" },
+      { sequence: 15, name: "CPA + credential converter + 内置管理面", manager: "CPA bundled panel", topology: "utility-assisted", state: "candidate", stateLabel: "候选" },
+      { sequence: 16, name: "CPA + credential converter + CPAMP", manager: "CPAMP Manager Server", topology: "utility-assisted", state: "candidate", stateLabel: "候选" },
+      { sequence: 17, name: "CPA Home + 内嵌 HMC", manager: "Home Management Center", topology: "home-local-sqlite", state: "candidate", stateLabel: "候选" },
+      { sequence: 18, name: "CPA Home + 独立 HMC", manager: "Home Management Center", topology: "home-separate-frontend", state: "candidate", stateLabel: "候选" },
+      { sequence: 19, name: "CPA Home + HMC + SQLite cluster", manager: "Home Management Center", topology: "home-cluster-sqlite", state: "candidate", stateLabel: "候选" },
+      { sequence: 20, name: "CPA Home + HMC + PostgreSQL cluster", manager: "Home Management Center", topology: "home-cluster-postgres", state: "candidate", stateLabel: "候选" }
+    ];
+
     const projectGrid = document.querySelector("#project-grid");
     const deployTableBody = document.querySelector("#deploy-table-body");
+    const combinationTableBody = document.querySelector("#combination-table-body");
     projects.forEach((project) => {
       const article = document.createElement("article");
       article.className = "project-card";
@@ -529,6 +577,12 @@
       const row = document.createElement("tr");
       row.innerHTML = `<td>${project.name}</td><td><span class="container-chip">agy-${project.id}</span></td><td>${project.role}</td><td><span class="live-status">deployed</span><a class="deploy-link" href="${project.management}">管理</a></td>`;
       deployTableBody.appendChild(row);
+    });
+
+    combinations.forEach((combination) => {
+      const row = document.createElement("tr");
+      row.innerHTML = `<td>${String(combination.sequence).padStart(2, "0")}</td><td>${combination.name}</td><td>${combination.manager}</td><td>${combination.topology}</td><td><span class="combination-chip ${combination.state}">${combination.stateLabel}</span></td>`;
+      combinationTableBody.appendChild(row);
     });
 
     const links = [...document.querySelectorAll(".nav-link")];

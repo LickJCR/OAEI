@@ -2,6 +2,8 @@
 
 The first deployment target is the SSH alias `thinklog-claude-test`.
 
+The combination catalog is broader than the first container wave. `ledger/combinations.json` contains 20 manager and scheduling combinations. The current compose stack materializes only the combination marked `c01-cpa-native-panel` as deployed, together with the separate official project containers documented by the navigation page. Candidate combinations are research records and are not started automatically.
+
 The deployment keeps the OAEI checkout under `/opt/oaei-agy-pool/source/OAEI`, immutable validated releases under `/opt/oaei-agy-pool/releases/<commit>`, and an atomic `/opt/oaei-agy-pool/app` link to the active `research_lab/antigravity_pool` tree. Writable ledger state remains under `/var/lib/oaei-agy-pool/ledger`. The collector, lineage, audit and webhook services run as the non-login `oaei` system user.
 
 The root-owned synchroniser at `/opt/oaei-agy-pool/sync_oaei_repo.py` fetches `LickJCR/OAEI` `main` every six hours. It runs Python compilation, ledger validation and the AGY-Pool unit tests before materialising a release. The app link changes only after validation succeeds. A webhook restart failure restores the previous release and writes `/var/lib/oaei-agy-pool/deploy/last_failure.json`. The active and previous revisions are recorded in `/var/lib/oaei-agy-pool/deploy/active.json`.

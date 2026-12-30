@@ -1,0 +1,171 @@
+{
+  "schema_version": "1.0",
+  "observed_at": "2026-12-30T20:17:19Z",
+  "components": [
+    {
+      "id": "cliproxyapi-core",
+      "name": "CLIProxyAPI",
+      "repo": "router-for-me/CLIProxyAPI",
+      "repo_url": "https://github.com/router-for-me/CLIProxyAPI",
+      "kind": "core",
+      "role": "CPA gateway and credential runtime",
+      "lineage": "upstream_root",
+      "license": {"spdx": "MIT", "status": "confirmed", "evidence_url": "https://github.com/router-for-me/CLIProxyAPI/blob/main/LICENSE"},
+      "tracking_state": "source_audited"
+    },
+    {
+      "id": "cliproxyapi-native-panel",
+      "name": "CPA bundled management panel",
+      "repo": "router-for-me/CLIProxyAPI",
+      "repo_url": "https://github.com/router-for-me/CLIProxyAPI",
+      "kind": "manager",
+      "role": "CPA native management.html panel",
+      "lineage": "bundled_component",
+      "license": {"spdx": "MIT", "status": "confirmed", "evidence_url": "https://github.com/router-for-me/CLIProxyAPI/blob/main/config.example.yaml"},
+      "tracking_state": "runtime_verified"
+    },
+    {
+      "id": "cpa-manager-legacy",
+      "name": "CPA-Manager",
+      "repo": "seakee/CPA-Manager",
+      "repo_url": "https://github.com/seakee/CPA-Manager",
+      "kind": "manager",
+      "role": "legacy CPA panel and optional usage service",
+      "lineage": "maintained_legacy",
+      "license": {"spdx": "unknown", "status": "pending", "evidence_url": "https://github.com/seakee/CPA-Manager"},
+      "tracking_state": "maintenance_hold"
+    },
+    {
+      "id": "cpamp-panel-mode",
+      "name": "CPA Manager Plus panel mode",
+      "repo": "seakee/CPA-Manager-Plus",
+      "repo_url": "https://github.com/seakee/CPA-Manager-Plus",
+      "kind": "manager",
+      "role": "CPAMP panel mode attached to CPA",
+      "lineage": "companion_manager",
+      "license": {"spdx": "unknown", "status": "pending", "evidence_url": "https://github.com/seakee/CPA-Manager-Plus/wiki/Docker-Deployment"},
+      "tracking_state": "source_found"
+    },
+    {
+      "id": "cpamp-manager-server",
+      "name": "CPA Manager Plus Manager Server",
+      "repo": "seakee/CPA-Manager-Plus",
+      "repo_url": "https://github.com/seakee/CPA-Manager-Plus",
+      "kind": "manager",
+      "role": "CPAMP persistent Manager Server and analytics",
+      "lineage": "companion_manager",
+      "license": {"spdx": "unknown", "status": "pending", "evidence_url": "https://github.com/seakee/CPA-Manager-Plus/wiki/Home"},
+      "tracking_state": "source_found"
+    },
+    {
+      "id": "cpa-dashboard",
+      "name": "CPA-Dashboard",
+      "repo": "dongshuyan/CPA-Dashboard",
+      "repo_url": "https://github.com/dongshuyan/CPA-Dashboard",
+      "kind": "manager",
+      "role": "quota and credential dashboard for CPA",
+      "lineage": "companion_manager",
+      "license": {"spdx": "unknown", "status": "pending", "evidence_url": "https://github.com/dongshuyan/CPA-Dashboard"},
+      "tracking_state": "source_found"
+    },
+    {
+      "id": "cpa-core-lts",
+      "name": "CPA Core LTS",
+      "repo": "BlueSkyXN/CPA-Core-LTS",
+      "repo_url": "https://github.com/BlueSkyXN/CPA-Core-LTS",
+      "kind": "core_fork",
+      "role": "statistics-preserving CLIProxyAPI fork",
+      "lineage": "maintained_fork",
+      "license": {"spdx": "unknown", "status": "pending", "evidence_url": "https://github.com/BlueSkyXN/CPA-Core-LTS"},
+      "tracking_state": "source_found"
+    },
+    {
+      "id": "cpa-panel-lts",
+      "name": "CPA Panel LTS",
+      "repo": "BlueSkyXN/CPA-Panel-LTS",
+      "repo_url": "https://github.com/BlueSkyXN/CPA-Panel-LTS",
+      "kind": "manager",
+      "role": "matching statistics management panel for CPA Core LTS",
+      "lineage": "maintained_fork",
+      "license": {"spdx": "unknown", "status": "pending", "evidence_url": "https://github.com/BlueSkyXN/CPA-Panel-LTS"},
+      "tracking_state": "source_found"
+    },
+    {
+      "id": "antigravity-priority",
+      "name": "antigravity-priority",
+      "repo": "ygq-future/antigravity-priority",
+      "repo_url": "https://github.com/ygq-future/antigravity-priority",
+      "kind": "plugin",
+      "role": "Antigravity quota probe and priority scheduler plugin",
+      "lineage": "cpa_plugin",
+      "license": {"spdx": "unknown", "status": "pending", "evidence_url": "https://github.com/ygq-future/antigravity-priority"},
+      "tracking_state": "source_found"
+    },
+    {
+      "id": "cpa-plugin-key-billing",
+      "name": "cpa-plugin-key-billing",
+      "repo": "haowang02/cpa-plugin-key-billing",
+      "repo_url": "https://github.com/haowang02/cpa-plugin-key-billing",
+      "kind": "plugin",
+      "role": "per-key limits, billing and usage controls",
+      "lineage": "cpa_plugin",
+      "license": {"spdx": "unknown", "status": "pending", "evidence_url": "https://github.com/haowang02/cpa-plugin-key-billing"},
+      "tracking_state": "source_found"
+    },
+    {
+      "id": "zero-limit",
+      "name": "ZeroLimit",
+      "repo": "0xtbug/zero-limit",
+      "repo_url": "https://github.com/0xtbug/zero-limit",
+      "kind": "monitor",
+      "role": "desktop quota monitor and proxy control",
+      "lineage": "companion_monitor",
+      "license": {"spdx": "MIT", "status": "confirmed", "evidence_url": "https://github.com/0xtbug/zero-limit/blob/main/LICENSE"},
+      "tracking_state": "source_found"
+    },
+    {
+      "id": "quotio",
+      "name": "Quotio",
+      "repo": "nguyenphutrong/quotio",
+      "repo_url": "https://github.com/nguyenphutrong/quotio",
+      "kind": "monitor",
+      "role": "quota, account and local proxy control",
+      "lineage": "companion_monitor",
+      "license": {"spdx": "unknown", "status": "pending", "evidence_url": "https://github.com/nguyenphutrong/quotio"},
+      "tracking_state": "source_found"
+    },
+    {
+      "id": "antigravity-cpa-converter",
+      "name": "antigravity-cpa-converter",
+      "repo": "connectedGraph/antigravity-cpa-converter",
+      "repo_url": "https://github.com/connectedGraph/antigravity-cpa-converter",
+      "kind": "utility",
+      "role": "Antigravity credential format converter",
+      "lineage": "companion_utility",
+      "license": {"spdx": "unknown", "status": "pending", "evidence_url": "https://github.com/connectedGraph/antigravity-cpa-converter"},
+      "tracking_state": "source_found"
+    },
+    {
+      "id": "cliproxyapi-home",
+      "name": "CLIProxyAPIHome",
+      "repo": "router-for-me/CLIProxyAPIHome",
+      "repo_url": "https://github.com/router-for-me/CLIProxyAPIHome",
+      "kind": "home_backend",
+      "role": "centralized credential scheduling and distribution backend",
+      "lineage": "upstream_companion",
+      "license": {"spdx": "unknown", "status": "pending", "evidence_url": "https://github.com/router-for-me/CLIProxyAPIHome/blob/main/README.md"},
+      "tracking_state": "source_found"
+    },
+    {
+      "id": "home-management-center",
+      "name": "Home Management Center",
+      "repo": "router-for-me/Home-Management-Center",
+      "repo_url": "https://github.com/router-for-me/Home-Management-Center",
+      "kind": "home_frontend",
+      "role": "visual management center for Home",
+      "lineage": "upstream_companion",
+      "license": {"spdx": "unknown", "status": "pending", "evidence_url": "https://github.com/router-for-me/Home-Management-Center"},
+      "tracking_state": "source_found"
+    }
+  ]
+}

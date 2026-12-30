@@ -23,7 +23,10 @@ ALLOWED_PROVIDER_STATES = {"unknown", "technically_passed", "provider_accepted",
 ALLOWED_TRACKING_STATES = {
     "discovered", "source_audited", "source_and_synthetic_audited", "branch_audit_pending_pin", "source_audit_pending_deeper_pin",
     "sandbox_passed", "capability_adopted", "production_candidate", "provider_accepted", "business_complete",
+    "source_found", "runtime_verified", "compatibility_pending", "lineage_pending", "maintenance_hold",
 }
+ALLOWED_COMBINATION_DEPLOYMENT_STATES = {"deployed", "candidate", "hold", "deferred"}
+ALLOWED_COMBINATION_RISK_TIERS = {"R1", "R2", "R3", "R4", "R5"}
 
 
 def read_json(path: Path) -> dict:
@@ -110,6 +113,79 @@ def validate(ledger_dir: Path = LEDGER) -> list[str]:
         branch_ids.add(branch_id)
         if branch.get("project_id") not in project_ids:
             errors.append(f"branch {branch_id} references unknown project")
+
+    components_path = ledger_dir / "components.json"
+    combinations_path = ledger_dir / "combinations.json"
+    if components_path.exists() or combinations_path.exists():
+        if not components_path.exists():
+            errors.append("components.json is required when combinations.json exists")
+        if not combinations_path.exists():
+            errors.append("combinations.json is required when components.json exists")
+        if components_path.exists() and combinations_path.exists():
+            components = read_json(components_path).get("components")
+            combinations = read_json(combinations_path).get("combinations")
+            if not isinstance(components, list) or not components:
+                errors.append("components.json must contain a non-empty components list")
+                components = []
+            if not isinstance(combinations, list) or not combinations:
+                errors.append("combinations.json must contain a non-empty combinations list")
+                combinations = []
+
+            component_ids: set[str] = set()
+            for component in components:
+                if not isinstance(component, dict):
+                    errors.append("each component must be an object")
+                    continue
+                component_id = component.get("id") or "<unknown>"
+                if component_id in component_ids:
+                    errors.append(f"duplicate component id: {component_id}")
+                component_ids.add(component_id)
+                for field in ("name", "repo", "repo_url", "kind", "role", "license", "tracking_state"):
+                    if field not in component:
+                        errors.append(f"{component_id} missing {field}")
+                if component.get("license", {}).get("status") not in {"confirmed", "pending", "source_available", "unknown"}:
+                    errors.append(f"{component_id} has invalid license status")
+                if component.get("tracking_state") not in ALLOWED_TRACKING_STATES:
+                    errors.append(f"{component_id} has invalid tracking_state")
+                for forbidden_path in credential_field_paths(component):
+                    errors.append(f"{component_id} contains forbidden credential material field {forbidden_path}")
+
+            combination_ids: set[str] = set()
+            sequences: list[int] = []
+            for combination in combinations:
+                if not isinstance(combination, dict):
+                    errors.append("each combination must be an object")
+                    continue
+                combination_id = combination.get("id") or "<unknown>"
+                if combination_id in combination_ids:
+                    errors.append(f"duplicate combination id: {combination_id}")
+                combination_ids.add(combination_id)
+                for field in ("sequence", "name", "core", "manager", "extensions", "topology", "deployment_state", "tracking_state", "risk_tier"):
+                    if field not in combination:
+                        errors.append(f"{combination_id} missing {field}")
+                sequence = combination.get("sequence")
+                if not isinstance(sequence, int) or sequence < 1:
+                    errors.append(f"{combination_id} has invalid sequence")
+                else:
+                    sequences.append(sequence)
+                if combination.get("deployment_state") not in ALLOWED_COMBINATION_DEPLOYMENT_STATES:
+                    errors.append(f"{combination_id} has invalid deployment_state")
+                if combination.get("risk_tier") not in ALLOWED_COMBINATION_RISK_TIERS:
+                    errors.append(f"{combination_id} has invalid risk_tier")
+                if not isinstance(combination.get("core"), list) or not combination.get("core"):
+                    errors.append(f"{combination_id} must have at least one core component")
+                if not isinstance(combination.get("manager"), list) or not combination.get("manager"):
+                    errors.append(f"{combination_id} must have at least one manager component")
+                for field in ("core", "manager", "extensions"):
+                    for component_id in combination.get(field, []):
+                        if component_id not in component_ids:
+                            errors.append(f"{combination_id} references unknown component {component_id}")
+                for forbidden_path in credential_field_paths(combination):
+                    errors.append(f"{combination_id} contains forbidden credential material field {forbidden_path}")
+            if len(combinations) != 20:
+                errors.append(f"first combination batch must contain 20 records, found {len(combinations)}")
+            if sorted(sequences) != list(range(1, len(sequences) + 1)):
+                errors.append("combination sequence values must be contiguous and start at 1")
     return errors
 
 
@@ -125,7 +201,12 @@ def main() -> int:
     projects = len(read_json(args.ledger_dir / "projects.json")["projects"])
     families = len(read_json(args.ledger_dir / "families.json")["families"])
     branches = len(read_json(args.ledger_dir / "branches.json")["branches"])
-    print(f"OK projects={projects} families={families} branches={branches}")
+    combinations_path = args.ledger_dir / "combinations.json"
+    combinations = None
+    if combinations_path.exists():
+        combinations = len(read_json(combinations_path)["combinations"])
+    suffix = f" combinations={combinations}" if combinations is not None else ""
+    print(f"OK projects={projects} families={families} branches={branches}{suffix}")
     return 0
 
 
