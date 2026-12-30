@@ -314,8 +314,11 @@
     .card-bottom { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 20px; }
     .baseline { color: var(--ink-muted); font-family: var(--font-mono); font-size: 10px; line-height: 1.6; }
     .baseline strong { display: block; color: var(--ink); font-weight: 600; }
+    .card-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 7px; }
     .repo-link { padding: 8px 11px; border: 1px solid var(--forest); border-radius: 7px; color: #fff; background: var(--forest); text-decoration: none; font-size: 11px; white-space: nowrap; }
     .repo-link:hover { background: var(--forest-deep); }
+    .manage-link { padding: 8px 11px; border: 1px solid var(--line-strong); border-radius: 7px; color: var(--forest); background: #fff; text-decoration: none; font-size: 11px; white-space: nowrap; }
+    .manage-link:hover { border-color: var(--forest); background: var(--mint); }
 
     .deployment {
       display: grid;
@@ -334,7 +337,8 @@
     .deploy-table td:first-child { color: var(--forest); font-weight: 600; }
     .container-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 7px; border-radius: 6px; background: var(--blue-soft); color: #36515a; font-family: var(--font-mono); font-size: 10px; }
     .container-chip::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: #6a8890; }
-    .planned { color: var(--amber); font-family: var(--font-mono); font-size: 11px; }
+    .live-status { color: #47724a; font-family: var(--font-mono); font-size: 11px; }
+    .deploy-link { margin-left: 7px; color: var(--forest); font-size: 11px; }
     .server-card { color: #eef3eb; background: var(--forest); }
     .server-label { color: #aebdb3; font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
     .server-card h3 { margin: 14px 0 8px; font-size: 28px; letter-spacing: -.05em; }
@@ -342,6 +346,7 @@
     .server-detail { display: grid; gap: 10px; margin-top: 24px; }
     .server-detail div { display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.14); font-size: 12px; }
     .server-detail span:last-child { color: #d9a069; font-family: var(--font-mono); font-size: 10px; text-align: right; }
+    .tunnel-box { margin-top: 18px; padding: 11px; border: 1px solid rgba(255,255,255,.18); border-radius: 8px; color: #d9e5da; background: rgba(0,0,0,.16); font-family: var(--font-mono); font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
 
     .boundary {
       display: grid;
@@ -401,19 +406,19 @@
       <div class="page">
         <div class="topbar">
           <div class="crumbs"><strong>OAEI</strong> / 研究所 / 反重力号池</div>
-          <div class="status"><span class="status-dot" aria-hidden="true"></span>研究台账已建立</div>
+          <div class="status"><span class="status-dot" aria-hidden="true"></span>首波入口已部署</div>
         </div>
 
         <section class="hero" id="overview">
           <div>
             <p class="eyebrow">Antigravity Compatibility & Account Scheduling</p>
             <h1>反重力号池<br>研究入口</h1>
-            <p class="hero-copy">以 OAEI 研究所为主目录，聚合首批官方上游项目、部署规划和 GHELP 服务器控制面。这里是研究和部署前的单页导航，不代表 provider 已接受或生产已上线。</p>
+            <p class="hero-copy">以 OAEI 研究所为主目录，聚合首批官方上游项目、运行入口和 GHELP 服务器控制面。页面负责导航，登录、OAuth 和账号测试仍在各项目自己的管理面完成。</p>
           </div>
           <div class="hero-aside">
             <div class="aside-kicker"><span>第一波官方项目</span><span>AGY-POOL</span></div>
             <div class="aside-number">06</div>
-            <div class="aside-text">官方上游项目进入首批持续跟踪清单</div>
+            <div class="aside-text">官方上游项目已配置独立管理入口</div>
           </div>
         </section>
 
@@ -439,7 +444,7 @@
               <ul class="control-list">
                 <li><span>部署目标</span><span>GHELP</span></li>
                 <li><span>业务网关</span><span>Caddy 保持不变</span></li>
-                <li><span>运行状态</span><span>规划阶段</span></li>
+                <li><span>运行状态</span><span>已部署 · 回环</span></li>
               </ul>
             </div>
           </div>
@@ -456,7 +461,7 @@
         <section class="section" id="deployment" aria-labelledby="deployment-title">
           <div class="section-head">
             <div><p class="section-kicker">03 · First wave</p><h2 id="deployment-title">首波部署规划</h2></div>
-            <p class="section-note">规划按一项目一容器隔离。这里只确认数量和边界，不会从页面直接启动 Docker。</p>
+            <p class="section-note">第一波按一项目一容器隔离，导航链接直接进入对应管理面。账号登录和测试由各项目自己的界面完成。</p>
           </div>
           <div class="deployment">
             <div class="deployment-main">
@@ -470,11 +475,12 @@
               <h3>GHELP</h3>
               <p>第一波号池的暂定服务器。OAEI 控制面和项目容器在部署前继续分开核验。</p>
               <div class="server-detail">
-                <div><span>首波容器</span><span>06 planned</span></div>
+                <div><span>首波应用</span><span>06 deployed</span></div>
                 <div><span>控制面</span><span>OAEI / AGY-Pool</span></div>
-                <div><span>入口网关</span><span>unchanged</span></div>
-                <div><span>发布状态</span><span>not started</span></div>
+                <div><span>导航入口</span><span>127.0.0.1:18400</span></div>
+                <div><span>发布状态</span><span>deployed · loopback</span></div>
               </div>
+              <div class="tunnel-box">ssh -N -L 18400:127.0.0.1:18400 thinklog-claude-test</div>
             </aside>
           </div>
         </section>
@@ -482,7 +488,7 @@
         <section class="section" id="boundary" aria-labelledby="boundary-title">
           <div class="section-head">
             <div><p class="section-kicker">04 · Guardrails</p><h2 id="boundary-title">研究边界</h2></div>
-            <p class="section-note">页面把研究状态、部署规划和 provider 状态分开显示，避免把源码通过当成上线结论。</p>
+            <p class="section-note">页面把源码、容器运行和 provider 状态分开显示，管理入口可用不等于账号已登录或 provider 已接受。</p>
           </div>
           <div class="boundary">
             <article class="boundary-item"><h3>来源固定</h3><p>项目先固定仓库、分支、提交或 release。页面只引用台账里的官方来源。</p></article>
@@ -498,12 +504,12 @@
 
   <script>
     const projects = [
-      { id: "cliproxyapi", name: "CLIProxyAPI", repo: "router-for-me/CLIProxyAPI", url: "https://github.com/router-for-me/CLIProxyAPI", role: "upstream root", branch: "main", commit: "ca3da71", license: "MIT", grade: "S", risk: "R4", score: "93.14", stars: "61,524" },
-      { id: "sub2api", name: "Sub2API", repo: "Wei-Shaw/sub2api", url: "https://github.com/Wei-Shaw/sub2api", role: "upstream root", branch: "main", commit: "bc026cc", license: "LGPL-3.0", grade: "S", risk: "R4", score: "90.17", stars: "48,370" },
-      { id: "antigravity_claude_proxy", name: "antigravity-claude-proxy", repo: "badrisnarayanan/antigravity-claude-proxy", url: "https://github.com/badrisnarayanan/antigravity-claude-proxy", role: "upstream root", branch: "main", commit: "d208770", license: "MIT", grade: "A", risk: "R4", score: "93.37", stars: "4,148" },
-      { id: "opencodex", name: "OpenCodex", repo: "lidge-jun/opencodex", url: "https://github.com/lidge-jun/opencodex", role: "upstream root / pool audit", branch: "dev", commit: "7b7e349", license: "MIT", grade: "A+", risk: "R4", score: "94.56", stars: "19,254" },
-      { id: "omniroute", name: "OmniRoute", repo: "cheaper-inference/OmniRoute", url: "https://github.com/cheaper-inference/OmniRoute", role: "upstream root", branch: "release/v3.8.57", commit: "21bf25c", license: "MIT", grade: "S", risk: "R4", score: "92.66", stars: "97,791" },
-      { id: "ebi_agent_chat_relay", name: "ebi-agent-chat-relay", repo: "ebibibi/ebi-agent-chat-relay", url: "https://github.com/ebibibi/ebi-agent-chat-relay", role: "official CLI relay", branch: "main", commit: "bd3e56d", license: "MIT", grade: "A-", risk: "R2", score: "84.54", stars: "69" }
+      { id: "cliproxyapi", name: "CLIProxyAPI", repo: "router-for-me/CLIProxyAPI", url: "https://github.com/router-for-me/CLIProxyAPI", management: "http://cliproxy.oaei.localhost:18400/management.html", role: "upstream root", branch: "main", commit: "ca3da71", license: "MIT", grade: "S", risk: "R4", score: "93.14", stars: "61,524", runtime: "API + management panel" },
+      { id: "sub2api", name: "Sub2API", repo: "Wei-Shaw/sub2api", url: "https://github.com/Wei-Shaw/sub2api", management: "http://sub2api.oaei.localhost:18400/portal/", role: "upstream root", branch: "main", commit: "bc026cc", license: "LGPL-3.0", grade: "S", risk: "R4", score: "90.17", stars: "48,370", runtime: "existing portal" },
+      { id: "antigravity_claude_proxy", name: "antigravity-claude-proxy", repo: "badrisnarayanan/antigravity-claude-proxy", url: "https://github.com/badrisnarayanan/antigravity-claude-proxy", management: "http://agproxy.oaei.localhost:18400/", role: "upstream root", branch: "main", commit: "d208770", license: "MIT", grade: "A", risk: "R4", score: "93.37", stars: "4,148", runtime: "WebUI + account controls" },
+      { id: "opencodex", name: "OpenCodex", repo: "lidge-jun/opencodex", url: "https://github.com/lidge-jun/opencodex", management: "http://opencodex.oaei.localhost:18400/", role: "upstream root / pool audit", branch: "dev", commit: "f6d25d1", license: "MIT", grade: "A+", risk: "R4", score: "94.56", stars: "19,254", runtime: "dashboard + audit" },
+      { id: "omniroute", name: "OmniRoute", repo: "cheaper-inference/OmniRoute", url: "https://github.com/cheaper-inference/OmniRoute", management: "http://omniroute.oaei.localhost:18400/dashboard", role: "upstream root", branch: "release/v3.8.56", commit: "3.8.56", license: "MIT", grade: "S", risk: "R4", score: "92.66", stars: "97,791", runtime: "dashboard + API" },
+      { id: "ebi_agent_chat_relay", name: "ebi-agent-chat-relay", repo: "ebibibi/ebi-agent-chat-relay", url: "https://github.com/ebibibi/ebi-agent-chat-relay", management: "http://ebi.oaei.localhost:18400/", role: "official CLI relay / research console", branch: "main", commit: "bd3e56d", license: "MIT", grade: "A-", risk: "R2", score: "84.54", stars: "69", runtime: "console · research control" }
     ];
 
     const projectGrid = document.querySelector("#project-grid");
@@ -516,12 +522,12 @@
         <h3>${project.name}</h3>
         <div class="repo">${project.repo}</div>
         <div class="card-meta"><span class="tag">${project.role}</span><span class="tag">${project.license}</span><span class="tag risk">${project.risk} · ${project.score}</span></div>
-        <div class="card-bottom"><div class="baseline"><strong>${project.branch} / ${project.commit}</strong>${project.stars} public stars · planned 1 container</div><a class="repo-link" href="${project.url}" target="_blank" rel="noreferrer">官方仓库</a></div>
+        <div class="card-bottom"><div class="baseline"><strong>${project.branch} / ${project.commit}</strong>${project.stars} public stars · ${project.runtime}</div><div class="card-actions"><a class="manage-link" href="${project.management}">进入管理</a><a class="repo-link" href="${project.url}" target="_blank" rel="noreferrer">官方仓库</a></div></div>
       `;
       projectGrid.appendChild(article);
 
       const row = document.createElement("tr");
-      row.innerHTML = `<td>${project.name}</td><td><span class="container-chip">agy-${project.id}</span></td><td>${project.role}</td><td><span class="planned">planned</span></td>`;
+      row.innerHTML = `<td>${project.name}</td><td><span class="container-chip">agy-${project.id}</span></td><td>${project.role}</td><td><span class="live-status">deployed</span><a class="deploy-link" href="${project.management}">管理</a></td>`;
       deployTableBody.appendChild(row);
     });
 
