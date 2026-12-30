@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Collect public GitHub metadata for the AGY-Pool project ledger.
+"""Collect public GitHub metadata for project and component ledgers.
 
 The collector is metadata-only. It does not clone repositories, read secrets,
-or write credentials. Manual source-audit fields remain intact.
+or write credentials. Manual source-audit fields remain intact. Component
+records use the same public-repository metadata contract as project records so
+manager, plugin and monitor activity can be refreshed without changing the
+combination topology ledger.
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ from typing import Any, Callable
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_LEDGER = ROOT / "ledger" / "projects.json"
+DEFAULT_COMPONENT_LEDGER = ROOT / "ledger" / "components.json"
 DEFAULT_API = "https://api.github.com"
 
 
@@ -159,6 +163,23 @@ def collect_project(
     return project
 
 
+def collect_component(
+    component: dict[str, Any],
+    api_base: str,
+    token: str | None,
+    timeout: float,
+    observed_at: str,
+    fetcher: Callable[..., Any] = fetch_json,
+) -> dict[str, Any]:
+    """Refresh a manager, plugin, monitor or utility component.
+
+    The component schema intentionally keeps source-audit and compatibility
+    fields separate. Reusing the project metadata collector here only updates
+    public activity and license evidence.
+    """
+    return collect_project(component, api_base, token, timeout, observed_at, fetcher=fetcher)
+
+
 def write_json_atomic(path: Path, payload: dict[str, Any]) -> None:
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -168,6 +189,7 @@ def write_json_atomic(path: Path, payload: dict[str, Any]) -> None:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ledger", type=Path, default=DEFAULT_LEDGER)
+    parser.add_argument("--components-ledger", type=Path, default=DEFAULT_COMPONENT_LEDGER)
     parser.add_argument("--api-base", default=DEFAULT_API)
     parser.add_argument("--timeout", type=float, default=20.0)
     parser.add_argument("--observed-at", default=None)
@@ -184,12 +206,18 @@ def main() -> int:
         return 2
     with args.ledger.open("r", encoding="utf-8") as handle:
         ledger = json.load(handle)
+    components_ledger: dict[str, Any] | None = None
+    if args.components_ledger and args.components_ledger.is_file():
+        with args.components_ledger.open("r", encoding="utf-8") as handle:
+            components_ledger = json.load(handle)
     observed_at = args.observed_at or utc_now()
     token = os.environ.get("GITHUB_TOKEN")
     all_projects = ledger.get("projects", [])
     projects = [project for project in all_projects if not args.repo or project.get("repo") == args.repo]
-    if not projects:
-        print(f"no tracked project matches --repo {args.repo}", file=sys.stderr)
+    all_components = (components_ledger or {}).get("components", [])
+    components = [component for component in all_components if not args.repo or component.get("repo") == args.repo]
+    if not projects and not components:
+        print(f"no tracked project or component matches --repo {args.repo}", file=sys.stderr)
         return 2
     for project in projects:
         collect_project(project, args.api_base, token, args.timeout, observed_at)
@@ -199,14 +227,29 @@ def main() -> int:
         if collection.get("errors"):
             line += f" errors={collection['errors']}"
         print(line)
-    failed = [project for project in projects if (project.get("collection") or {}).get("status") != "ok"]
+    for component in components:
+        collect_component(component, args.api_base, token, args.timeout, observed_at)
+        activity = component.get("activity", {})
+        collection = component.get("collection", {})
+        line = f"component {component['repo']} stars={activity.get('stars')} forks={activity.get('forks')} head={activity.get('head_commit')} status={collection.get('status')}"
+        if collection.get("errors"):
+            line += f" errors={collection['errors']}"
+        print(line)
+    failed_projects = [project for project in projects if (project.get("collection") or {}).get("status") != "ok"]
+    failed_components = [component for component in components if (component.get("collection") or {}).get("status") != "ok"]
+    failed = failed_projects + failed_components
     if failed and args.write:
-        print(f"refusing partial metadata write: {len(failed)} project collections failed", file=sys.stderr)
+        print(f"refusing partial metadata write: {len(failed_projects)} project and {len(failed_components)} component collections failed", file=sys.stderr)
         return 1
     ledger["observed_at"] = observed_at
     if args.write:
         write_json_atomic(args.ledger, ledger)
+        if components_ledger is not None and components:
+            components_ledger["observed_at"] = observed_at
+            write_json_atomic(args.components_ledger, components_ledger)
         print(f"wrote {args.ledger}")
+        if components_ledger is not None and components:
+            print(f"wrote {args.components_ledger}")
     else:
         print("dry-run completed, ledger was not written")
     return 0

@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock
 
-from research_lab.antigravity_pool.scripts.collect_github import collect_project
+from research_lab.antigravity_pool.scripts.collect_github import collect_component, collect_project
 from research_lab.antigravity_pool.scripts.collect_lineage import collect_lineage
 from research_lab.antigravity_pool.scripts.validate_ledgers import validate
 
@@ -74,6 +74,40 @@ class LedgerTests(unittest.TestCase):
         updated = collect_project(project, "https://api.test", None, 1.0, "2026-12-30T01:00:00Z", fetcher=calls)
         self.assertEqual(updated["collection"]["status"], "partial")
         self.assertEqual(len(updated["collection"]["errors"]), 5)
+
+    def test_component_collector_uses_the_same_public_metadata_contract(self) -> None:
+        component = {
+            "id": "manager",
+            "name": "Manager",
+            "repo": "example/manager",
+            "license": {"spdx": "MIT", "status": "pending"},
+            "tracking_state": "source_found",
+        }
+        responses = {
+            "https://api.test/repos/example/manager": {
+                "stargazers_count": 8,
+                "forks_count": 2,
+                "open_issues_count": 1,
+                "pushed_at": "2026-12-30T00:00:00Z",
+                "default_branch": "main",
+                "license": {"spdx_id": "MIT"},
+            },
+            "https://api.test/repos/example/manager/commits?per_page=1": [
+                {"sha": "def456", "commit": {"committer": {"date": "2026-12-30T00:00:00Z"}}}
+            ],
+            "https://api.test/repos/example/manager/releases/latest": {"tag_name": "v2.0.0", "published_at": "2026-12-29T00:00:00Z"},
+            "https://api.test/repos/example/manager/license": {"license": {"spdx_id": "MIT"}, "path": "LICENSE", "sha": "manager-license"},
+            "https://api.test/repos/example/manager/branches?per_page=100": [{"name": "main", "commit": {"sha": "def456"}, "protected": False}],
+        }
+
+        def fake_fetch(url: str, **_: object):
+            return responses[url]
+
+        updated = collect_component(component, "https://api.test", None, 1.0, "2026-12-30T01:00:00Z", fetcher=fake_fetch)
+        self.assertEqual(updated["activity"]["head_commit"], "def456")
+        self.assertEqual(updated["license_observed"]["sha"], "manager-license")
+        self.assertEqual(updated["collection"]["status"], "ok")
+        self.assertNotIn("refresh_token", json.dumps(updated))
 
     def test_lineage_fills_fork_parent_and_reviews_member_license(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

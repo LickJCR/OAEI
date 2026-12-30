@@ -26,7 +26,16 @@ def main() -> int:
     ledger_dir = args.ledger_dir.resolve()
     project_ledger = ledger_dir / "projects.json"
     run([sys.executable, str(VALIDATOR), "--ledger-dir", str(ledger_dir)])
-    collect_command = [sys.executable, str(COLLECTOR), "--ledger", str(project_ledger), "--write"]
+    components_ledger = ledger_dir / "components.json"
+    collect_command = [
+        sys.executable,
+        str(COLLECTOR),
+        "--ledger",
+        str(project_ledger),
+        "--components-ledger",
+        str(components_ledger),
+        "--write",
+    ]
     if args.observed_at:
         collect_command.extend(["--observed-at", args.observed_at])
     run(collect_command)
