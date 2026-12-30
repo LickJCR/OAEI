@@ -18,7 +18,6 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
-import tempfile
 import time
 
 
@@ -261,6 +260,8 @@ def sync() -> int:
                 "active_path": str(release_dir / "research_lab" / "antigravity_pool"),
                 "updated_at": utc_now(),
                 "validation": "passed",
+                "source_checkout": str(SOURCE_DIR),
+                "candidate_root": str(agy_root),
             })
             print(f"OAEI already active at {commit}")
             return 0
