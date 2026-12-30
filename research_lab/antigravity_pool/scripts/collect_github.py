@@ -186,6 +186,32 @@ def write_json_atomic(path: Path, payload: dict[str, Any]) -> None:
     temporary.replace(path)
 
 
+def cached_fetcher(fetcher: Callable[..., Any] = fetch_json) -> Callable[..., Any]:
+    """Reuse identical REST responses across project and component records.
+
+    Several records intentionally share a repository, such as CPA's bundled
+    panel and the core project. Caching keeps one collection cycle within the
+    same rate-limit budget and makes a missing PAT easier to diagnose.
+    """
+    values: dict[str, Any] = {}
+    failures: dict[str, BaseException] = {}
+
+    def fetch(url: str, **kwargs: Any) -> Any:
+        if url in values:
+            return values[url]
+        if url in failures:
+            raise failures[url]
+        try:
+            value = fetcher(url, **kwargs)
+        except BaseException as error:
+            failures[url] = error
+            raise
+        values[url] = value
+        return value
+
+    return fetch
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ledger", type=Path, default=DEFAULT_LEDGER)
@@ -212,6 +238,7 @@ def main() -> int:
             components_ledger = json.load(handle)
     observed_at = args.observed_at or utc_now()
     token = os.environ.get("GITHUB_TOKEN")
+    fetcher = cached_fetcher()
     all_projects = ledger.get("projects", [])
     projects = [project for project in all_projects if not args.repo or project.get("repo") == args.repo]
     all_components = (components_ledger or {}).get("components", [])
@@ -220,7 +247,7 @@ def main() -> int:
         print(f"no tracked project or component matches --repo {args.repo}", file=sys.stderr)
         return 2
     for project in projects:
-        collect_project(project, args.api_base, token, args.timeout, observed_at)
+        collect_project(project, args.api_base, token, args.timeout, observed_at, fetcher=fetcher)
         activity = project.get("activity", {})
         collection = project.get("collection", {})
         line = f"{project['repo']} stars={activity.get('stars')} forks={activity.get('forks')} head={activity.get('head_commit')} status={collection.get('status')}"
@@ -228,7 +255,7 @@ def main() -> int:
             line += f" errors={collection['errors']}"
         print(line)
     for component in components:
-        collect_component(component, args.api_base, token, args.timeout, observed_at)
+        collect_component(component, args.api_base, token, args.timeout, observed_at, fetcher=fetcher)
         activity = component.get("activity", {})
         collection = component.get("collection", {})
         line = f"component {component['repo']} stars={activity.get('stars')} forks={activity.get('forks')} head={activity.get('head_commit')} status={collection.get('status')}"

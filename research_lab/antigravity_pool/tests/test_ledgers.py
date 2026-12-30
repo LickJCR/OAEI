@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock
 
-from research_lab.antigravity_pool.scripts.collect_github import collect_component, collect_project
+from research_lab.antigravity_pool.scripts.collect_github import cached_fetcher, collect_component, collect_project
 from research_lab.antigravity_pool.scripts.collect_lineage import collect_lineage
 from research_lab.antigravity_pool.scripts.validate_ledgers import validate
 
@@ -108,6 +108,17 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(updated["license_observed"]["sha"], "manager-license")
         self.assertEqual(updated["collection"]["status"], "ok")
         self.assertNotIn("refresh_token", json.dumps(updated))
+
+    def test_collector_caches_shared_repository_requests(self) -> None:
+        calls = []
+
+        def fake_fetch(url: str, **_: object):
+            calls.append(url)
+            return {"url": url}
+
+        fetch = cached_fetcher(fake_fetch)
+        self.assertEqual(fetch("https://api.test/repos/example/shared"), fetch("https://api.test/repos/example/shared"))
+        self.assertEqual(calls, ["https://api.test/repos/example/shared"])
 
     def test_lineage_fills_fork_parent_and_reviews_member_license(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
