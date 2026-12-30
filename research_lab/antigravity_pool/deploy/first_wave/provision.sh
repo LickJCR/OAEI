@@ -39,6 +39,8 @@ clone_at ebi https://github.com/ebibibi/ebi-agent-chat-relay.git bd3e56db7585a2b
 
 mkdir -p "$ROOT/state/cliproxy"/{auths,logs,plugins} "$ROOT/state/antigravity" "$ROOT/state/opencodex" "$ROOT/state/codex" "$ROOT/state/omniroute" "$ROOT/state/omniroute-redis" "$ROOT/state/ebi"
 chmod 0700 "$ROOT/state/cliproxy/auths" "$ROOT/state/antigravity" "$ROOT/state/opencodex" "$ROOT/state/codex" "$ROOT/state/omniroute" "$ROOT/state/ebi"
+chown -R 1000:1000 "$ROOT/state/opencodex" "$ROOT/state/codex" "$ROOT/state/omniroute"
+chown -R 999:1000 "$ROOT/state/omniroute-redis"
 
 random_hex() { openssl rand -hex 32; }
 write_secret() {
@@ -73,6 +75,9 @@ EOF
   printf 'management_key=%s\napi_key=%s\n' "$cliproxy_management_key" "$cliproxy_api_key" >"$ROOT/secrets/cliproxy.initial.txt"
   chmod 0600 "$ROOT/secrets/cliproxy.initial.txt"
 fi
+# Docker publishes the host port on loopback. The process inside the
+# container must listen on its container interface so Docker can forward to it.
+sed -i 's/^  host: 127\.0\.0\.1$/  host: 0.0.0.0/' "$ROOT/state/cliproxy/config.yaml"
 
 if [ ! -s "$ROOT/secrets/antigravity.env" ]; then
   write_secret "$ROOT/secrets/antigravity.env" \
@@ -100,7 +105,18 @@ if [ ! -s "$ROOT/secrets/ebi.env" ]; then
     "CCDB_FRONTENDS=console" \
     "API_PORT=8099" \
     "CCDB_CONSOLE_PORT=8100" \
+    "CCDB_CONSOLE_HOST=0.0.0.0" \
     "CCDB_EXECUTION_MODE=native"
+fi
+if ! grep -q '^CCDB_CONSOLE_HOST=' "$ROOT/secrets/ebi.env"; then
+  printf '%s\n' 'CCDB_CONSOLE_HOST=0.0.0.0' >>"$ROOT/secrets/ebi.env"
+  chmod 0600 "$ROOT/secrets/ebi.env"
+fi
+
+if [ ! -s "$ROOT/state/opencodex/config.json" ]; then
+  cp "$ROOT/sources/opencodex/docker/config.json" "$ROOT/state/opencodex/config.json"
+  chown 1000:1000 "$ROOT/state/opencodex/config.json"
+  chmod 0600 "$ROOT/state/opencodex/config.json"
 fi
 
 if [ -z "$SITE_SOURCE" ]; then
