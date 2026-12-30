@@ -121,6 +121,7 @@ services:
     restart: unless-stopped
     env_file:
       - ./secrets/ebi.env
+    command: ["ccdb", "start", "--mode", "console"]
     ports:
       - "127.0.0.1:18323:8100"
     volumes:
