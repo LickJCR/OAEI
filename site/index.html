@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="OAEI 研究所 · 反重力号池单页导航">
+  <title>OAEI · 反重力号池</title>
+  <style>
+    :root {
+      --ink: #17201d;
+      --ink-muted: #66736d;
+      --canvas: #f4f5ef;
+      --paper: #fbfbf7;
+      --line: #d9ded5;
+      --line-strong: #b9c4bb;
+      --forest: #173a31;
+      --forest-deep: #0e2923;
+      --mint: #dbe9dc;
+      --amber: #d98239;
+      --amber-soft: #f5e3cf;
+      --blue-soft: #dfe8ea;
+      --shadow: 0 18px 42px rgba(23, 32, 29, .08);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 10px;
+      --font-display: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+      --font-mono: "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--canvas);
+      font-family: var(--font-display);
+      line-height: 1.55;
+      text-wrap: pretty;
+    }
+    a { color: inherit; }
+    button { font: inherit; }
+    :focus-visible { outline: 3px solid rgba(217, 130, 57, .7); outline-offset: 3px; }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .rail {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      height: 100vh;
+      padding: 28px 22px;
+      color: #eef3eb;
+      background: var(--forest-deep);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      font-size: 15px;
+    }
+    .mark {
+      width: 28px;
+      height: 28px;
+      border: 1px solid rgba(238, 243, 235, .7);
+      border-radius: 9px 9px 9px 2px;
+      position: relative;
+    }
+    .mark::after {
+      content: "";
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+      right: 5px;
+      bottom: 5px;
+    }
+    .rail-title {
+      margin: 54px 0 6px;
+      font-size: 28px;
+      line-height: 1.1;
+      letter-spacing: -.04em;
+    }
+    .rail-subtitle {
+      margin: 0;
+      color: #aebdb3;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .nav-label {
+      margin: 42px 0 12px;
+      color: #8ca197;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .nav-list { display: grid; gap: 6px; }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 11px;
+      border: 1px solid transparent;
+      color: #bdc9c0;
+      text-decoration: none;
+      border-radius: 9px;
+      font-size: 13px;
+      transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+    .nav-link:hover, .nav-link.is-active {
+      color: #fff;
+      background: rgba(255,255,255,.08);
+      border-color: rgba(255,255,255,.12);
+    }
+    .nav-link span:last-child {
+      color: #7f9487;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .rail-footer {
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,.12);
+      color: #8ca197;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 1.7;
+    }
+
+    main { min-width: 0; }
+    .page {
+      width: min(1260px, 100%);
+      margin: 0 auto;
+      padding: 34px clamp(22px, 4vw, 64px) 70px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 42px;
+    }
+    .crumbs {
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: .03em;
+    }
+    .crumbs strong { color: var(--forest); font-weight: 600; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      border-radius: 999px;
+      color: var(--ink-muted);
+      font-size: 11px;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #6c9c6b; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 30px;
+      align-items: end;
+      padding: 28px 0 40px;
+      border-bottom: 1px solid var(--line-strong);
+    }
+    .eyebrow {
+      margin: 0 0 16px;
+      color: var(--amber);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 750px;
+      margin: 0;
+      font-size: clamp(42px, 7vw, 86px);
+      letter-spacing: -.075em;
+      line-height: .98;
+      font-weight: 700;
+    }
+    .hero-copy {
+      max-width: 680px;
+      margin: 22px 0 0;
+      color: var(--ink-muted);
+      font-size: clamp(16px, 2vw, 19px);
+    }
+    .hero-aside {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: rgba(251,251,247,.7);
+    }
+    .aside-kicker {
+      display: flex;
+      justify-content: space-between;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+    .aside-number {
+      margin: 18px 0 2px;
+      color: var(--forest);
+      font-size: 54px;
+      line-height: .9;
+      letter-spacing: -.08em;
+      font-weight: 700;
+    }
+    .aside-text { color: var(--ink-muted); font-size: 13px; }
+
+    .section { padding-top: 60px; scroll-margin-top: 24px; }
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .section-kicker {
+      margin: 0 0 6px;
+      color: var(--amber);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    h2 {
+      margin: 0;
+      color: var(--forest);
+      font-size: clamp(26px, 4vw, 40px);
+      letter-spacing: -.055em;
+      line-height: 1.05;
+    }
+    .section-note { max-width: 420px; margin: 0; color: var(--ink-muted); font-size: 13px; }
+
+    .tree {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(230px, .6fr);
+      gap: 18px;
+    }
+    .tree-panel, .control-panel {
+      min-height: 220px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+    .tree-path {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .tree-node {
+      padding: 7px 11px;
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
+      background: #fff;
+    }
+    .tree-node.primary { color: #fff; background: var(--forest); border-color: var(--forest); }
+    .tree-arrow { color: var(--amber); }
+    .tree-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .mini-stat { padding-top: 12px; border-top: 1px solid var(--line); }
+    .mini-stat strong { display: block; color: var(--forest); font-size: 23px; letter-spacing: -.04em; }
+    .mini-stat span { color: var(--ink-muted); font-size: 11px; }
+    .control-panel { background: var(--forest); color: #eef3eb; }
+    .control-panel h3 { margin: 0 0 8px; font-size: 18px; letter-spacing: -.03em; }
+    .control-panel p { margin: 0; color: #b9c9bd; font-size: 13px; }
+    .control-list { display: grid; gap: 10px; margin: 24px 0 0; padding: 0; list-style: none; }
+    .control-list li { display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.14); font-size: 12px; }
+    .control-list span:last-child { color: #d9a069; font-family: var(--font-mono); font-size: 11px; }
+
+    .project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .project-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 260px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--paper);
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .project-card:hover { transform: translateY(-3px); border-color: var(--line-strong); box-shadow: var(--shadow); }
+    .card-top { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+    .project-id { color: var(--ink-muted); font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; }
+    .grade { padding: 5px 8px; border-radius: 6px; color: var(--forest); background: var(--mint); font-family: var(--font-mono); font-size: 11px; font-weight: 700; }
+    .project-card h3 { margin: 18px 0 5px; font-size: 23px; letter-spacing: -.045em; }
+    .project-card .repo { color: var(--ink-muted); font-family: var(--font-mono); font-size: 11px; word-break: break-word; }
+    .card-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 17px; }
+    .tag { padding: 5px 7px; border-radius: 6px; color: #4d5b53; background: #edf0e9; font-size: 11px; }
+    .tag.risk { color: #855222; background: var(--amber-soft); }
+    .card-bottom { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 20px; }
+    .baseline { color: var(--ink-muted); font-family: var(--font-mono); font-size: 10px; line-height: 1.6; }
+    .baseline strong { display: block; color: var(--ink); font-weight: 600; }
+    .repo-link { padding: 8px 11px; border: 1px solid var(--forest); border-radius: 7px; color: #fff; background: var(--forest); text-decoration: none; font-size: 11px; white-space: nowrap; }
+    .repo-link:hover { background: var(--forest-deep); }
+
+    .deployment {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 16px;
+    }
+    .deployment-main, .server-card {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--paper);
+    }
+    .deploy-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .deploy-table th { padding: 0 10px 12px 0; color: var(--ink-muted); text-align: left; font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; }
+    .deploy-table td { padding: 13px 10px 13px 0; border-top: 1px solid var(--line); vertical-align: middle; }
+    .deploy-table td:first-child { color: var(--forest); font-weight: 600; }
+    .container-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 7px; border-radius: 6px; background: var(--blue-soft); color: #36515a; font-family: var(--font-mono); font-size: 10px; }
+    .container-chip::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: #6a8890; }
+    .planned { color: var(--amber); font-family: var(--font-mono); font-size: 11px; }
+    .server-card { color: #eef3eb; background: var(--forest); }
+    .server-label { color: #aebdb3; font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+    .server-card h3 { margin: 14px 0 8px; font-size: 28px; letter-spacing: -.05em; }
+    .server-card p { margin: 0; color: #b9c9bd; font-size: 13px; }
+    .server-detail { display: grid; gap: 10px; margin-top: 24px; }
+    .server-detail div { display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.14); font-size: 12px; }
+    .server-detail span:last-child { color: #d9a069; font-family: var(--font-mono); font-size: 10px; text-align: right; }
+
+    .boundary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .boundary-item { padding: 18px; border-top: 2px solid var(--forest); background: #edf0e9; }
+    .boundary-item h3 { margin: 0 0 6px; font-size: 15px; letter-spacing: -.025em; }
+    .boundary-item p { margin: 0; color: var(--ink-muted); font-size: 12px; }
+
+    .footer { display: flex; justify-content: space-between; gap: 20px; padding-top: 54px; color: var(--ink-muted); font-family: var(--font-mono); font-size: 10px; }
+
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 1fr; }
+      .rail { position: static; height: auto; padding: 20px 22px; }
+      .rail-title, .nav-label, .nav-list, .rail-footer { display: none; }
+      .brand-mark { justify-content: space-between; width: 100%; }
+      .brand-mark::after { content: "OAEI / AGY-POOL"; color: #aebdb3; font-family: var(--font-mono); font-size: 10px; font-weight: 500; }
+      .page { padding-top: 24px; }
+    }
+    @media (max-width: 720px) {
+      .hero, .tree, .deployment { grid-template-columns: 1fr; }
+      .project-grid { grid-template-columns: 1fr; }
+      .boundary { grid-template-columns: 1fr; }
+      .topbar { align-items: flex-start; flex-direction: column; margin-bottom: 20px; }
+      .section-head { align-items: flex-start; flex-direction: column; }
+      .hero { gap: 22px; }
+      .deploy-table { min-width: 610px; }
+      .deployment-main { overflow-x: auto; }
+      .footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail" aria-label="研究所导航">
+      <div>
+        <div class="brand-mark"><span class="mark" aria-hidden="true"></span><span>OAEI</span></div>
+        <p class="rail-title">研究所</p>
+        <p class="rail-subtitle">开源 AI 代理工程研究所<br>研究、验证、吸纳和发布</p>
+        <p class="nav-label">Directory</p>
+        <nav class="nav-list">
+          <a class="nav-link is-active" href="#overview"><span>研究所总览</span><span>01</span></a>
+          <a class="nav-link" href="#projects"><span>反重力号池</span><span>02</span></a>
+          <a class="nav-link" href="#deployment"><span>首波部署</span><span>03</span></a>
+          <a class="nav-link" href="#boundary"><span>研究边界</span><span>04</span></a>
+        </nav>
+      </div>
+      <div class="rail-footer">AGY-POOL / INTERNAL NAV<br>Ledger snapshot · 2026-12-30</div>
+    </aside>
+
+    <main>
+      <div class="page">
+        <div class="topbar">
+          <div class="crumbs"><strong>OAEI</strong> / 研究所 / 反重力号池</div>
+          <div class="status"><span class="status-dot" aria-hidden="true"></span>研究台账已建立</div>
+        </div>
+
+        <section class="hero" id="overview">
+          <div>
+            <p class="eyebrow">Antigravity Compatibility & Account Scheduling</p>
+            <h1>反重力号池<br>研究入口</h1>
+            <p class="hero-copy">以 OAEI 研究所为主目录，聚合首批官方上游项目、部署规划和 GHELP 服务器控制面。这里是研究和部署前的单页导航，不代表 provider 已接受或生产已上线。</p>
+          </div>
+          <div class="hero-aside">
+            <div class="aside-kicker"><span>第一波官方项目</span><span>AGY-POOL</span></div>
+            <div class="aside-number">06</div>
+            <div class="aside-text">官方上游项目进入首批持续跟踪清单</div>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="structure-title">
+          <div class="section-head">
+            <div><p class="section-kicker">01 · Directory</p><h2 id="structure-title">研究所目录</h2></div>
+            <p class="section-note">保持两级结构。OAEI 负责研究所级台账，AGY-Pool 负责反重力兼容性与账号调度研究。</p>
+          </div>
+          <div class="tree">
+            <div class="tree-panel">
+              <div class="tree-path" aria-label="目录层级">
+                <span class="tree-node primary">OAEI · 研究所</span><span class="tree-arrow">→</span><span class="tree-node">AGY-Pool · 反重力号池</span>
+              </div>
+              <div class="tree-summary">
+                <div class="mini-stat"><strong>06</strong><span>官方上游项目</span></div>
+                <div class="mini-stat"><strong>06</strong><span>首波规划容器</span></div>
+                <div class="mini-stat"><strong>01</strong><span>GHELP 控制面</span></div>
+              </div>
+            </div>
+            <div class="control-panel">
+              <h3>研究控制面</h3>
+              <p>采集、谱系、审计和 webhook 继续由 OAEI 控制面管理。</p>
+              <ul class="control-list">
+                <li><span>部署目标</span><span>GHELP</span></li>
+                <li><span>业务网关</span><span>Caddy 保持不变</span></li>
+                <li><span>运行状态</span><span>规划阶段</span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="projects" aria-labelledby="projects-title">
+          <div class="section-head">
+            <div><p class="section-kicker">02 · Official upstreams</p><h2 id="projects-title">首批官方号池项目</h2></div>
+            <p class="section-note">仅列当前台账中的官方 upstream root 和官方 CLI relay。版本和活跃度来自最近一次公开 GitHub 采集。</p>
+          </div>
+          <div class="project-grid" id="project-grid"></div>
+        </section>
+
+        <section class="section" id="deployment" aria-labelledby="deployment-title">
+          <div class="section-head">
+            <div><p class="section-kicker">03 · First wave</p><h2 id="deployment-title">首波部署规划</h2></div>
+            <p class="section-note">规划按一项目一容器隔离。这里只确认数量和边界，不会从页面直接启动 Docker。</p>
+          </div>
+          <div class="deployment">
+            <div class="deployment-main">
+              <table class="deploy-table">
+                <thead><tr><th>项目</th><th>容器</th><th>来源</th><th>状态</th></tr></thead>
+                <tbody id="deploy-table-body"></tbody>
+              </table>
+            </div>
+            <aside class="server-card">
+              <div class="server-label">Deployment target</div>
+              <h3>GHELP</h3>
+              <p>第一波号池的暂定服务器。OAEI 控制面和项目容器在部署前继续分开核验。</p>
+              <div class="server-detail">
+                <div><span>首波容器</span><span>06 planned</span></div>
+                <div><span>控制面</span><span>OAEI / AGY-Pool</span></div>
+                <div><span>入口网关</span><span>unchanged</span></div>
+                <div><span>发布状态</span><span>not started</span></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="section" id="boundary" aria-labelledby="boundary-title">
+          <div class="section-head">
+            <div><p class="section-kicker">04 · Guardrails</p><h2 id="boundary-title">研究边界</h2></div>
+            <p class="section-note">页面把研究状态、部署规划和 provider 状态分开显示，避免把源码通过当成上线结论。</p>
+          </div>
+          <div class="boundary">
+            <article class="boundary-item"><h3>来源固定</h3><p>项目先固定仓库、分支、提交或 release。页面只引用台账里的官方来源。</p></article>
+            <article class="boundary-item"><h3>凭据隔离</h3><p>不在页面、台账或仓库保存 access token、refresh token、cookie 或 client secret。</p></article>
+            <article class="boundary-item"><h3>状态分离</h3><p>源码审计、合成测试、技术接受和 provider 接受分别记录，当前 provider acceptance 保持 unknown。</p></article>
+          </div>
+        </section>
+
+        <footer class="footer"><span>OAEI / AGY-POOL / navigation v0</span><span>Source · research_lab/antigravity_pool/ledger/projects.json</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const projects = [
+      { id: "cliproxyapi", name: "CLIProxyAPI", repo: "router-for-me/CLIProxyAPI", url: "https://github.com/router-for-me/CLIProxyAPI", role: "upstream root", branch: "main", commit: "ca3da71", license: "MIT", grade: "S", risk: "R4", score: "93.14", stars: "61,524" },
+      { id: "sub2api", name: "Sub2API", repo: "Wei-Shaw/sub2api", url: "https://github.com/Wei-Shaw/sub2api", role: "upstream root", branch: "main", commit: "bc026cc", license: "LGPL-3.0", grade: "S", risk: "R4", score: "90.17", stars: "48,370" },
+      { id: "antigravity_claude_proxy", name: "antigravity-claude-proxy", repo: "badrisnarayanan/antigravity-claude-proxy", url: "https://github.com/badrisnarayanan/antigravity-claude-proxy", role: "upstream root", branch: "main", commit: "d208770", license: "MIT", grade: "A", risk: "R4", score: "93.37", stars: "4,148" },
+      { id: "opencodex", name: "OpenCodex", repo: "lidge-jun/opencodex", url: "https://github.com/lidge-jun/opencodex", role: "upstream root / pool audit", branch: "dev", commit: "7b7e349", license: "MIT", grade: "A+", risk: "R4", score: "94.56", stars: "19,254" },
+      { id: "omniroute", name: "OmniRoute", repo: "cheaper-inference/OmniRoute", url: "https://github.com/cheaper-inference/OmniRoute", role: "upstream root", branch: "release/v3.8.57", commit: "21bf25c", license: "MIT", grade: "S", risk: "R4", score: "92.66", stars: "97,791" },
+      { id: "ebi_agent_chat_relay", name: "ebi-agent-chat-relay", repo: "ebibibi/ebi-agent-chat-relay", url: "https://github.com/ebibibi/ebi-agent-chat-relay", role: "official CLI relay", branch: "main", commit: "bd3e56d", license: "MIT", grade: "A-", risk: "R2", score: "84.54", stars: "69" }
+    ];
+
+    const projectGrid = document.querySelector("#project-grid");
+    const deployTableBody = document.querySelector("#deploy-table-body");
+    projects.forEach((project) => {
+      const article = document.createElement("article");
+      article.className = "project-card";
+      article.innerHTML = `
+        <div class="card-top"><span class="project-id">${project.id}</span><span class="grade">${project.grade}</span></div>
+        <h3>${project.name}</h3>
+        <div class="repo">${project.repo}</div>
+        <div class="card-meta"><span class="tag">${project.role}</span><span class="tag">${project.license}</span><span class="tag risk">${project.risk} · ${project.score}</span></div>
+        <div class="card-bottom"><div class="baseline"><strong>${project.branch} / ${project.commit}</strong>${project.stars} public stars · planned 1 container</div><a class="repo-link" href="${project.url}" target="_blank" rel="noreferrer">官方仓库</a></div>
+      `;
+      projectGrid.appendChild(article);
+
+      const row = document.createElement("tr");
+      row.innerHTML = `<td>${project.name}</td><td><span class="container-chip">agy-${project.id}</span></td><td>${project.role}</td><td><span class="planned">planned</span></td>`;
+      deployTableBody.appendChild(row);
+    });
+
+    const links = [...document.querySelectorAll(".nav-link")];
+    const sections = links.map((link) => document.querySelector(link.getAttribute("href"))).filter(Boolean);
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        links.forEach((link) => link.classList.toggle("is-active", link.getAttribute("href") === `#${entry.target.id}`));
+      });
+    }, { rootMargin: "-20% 0px -65%" });
+    sections.forEach((section) => observer.observe(section));
+  </script>
+</body>
+</html>
