@@ -15,8 +15,10 @@ from typing import Any
 
 try:
     from research_lab.antigravity_pool.scripts.github_auth import configured_token
+    from research_lab.antigravity_pool.scripts.github_webhook_receiver import tracked_repositories
 except ModuleNotFoundError:
     from github_auth import configured_token
+    from github_webhook_receiver import tracked_repositories
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,11 +34,6 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
-def tracked_repositories(ledger_dir: Path) -> set[str]:
-    data = json.loads((ledger_dir / "projects.json").read_text(encoding="utf-8"))
-    return {str(item["repo"]) for item in data.get("projects", []) if item.get("repo")}
-
-
 def reconcile_taxonomy(ledger_dir: Path) -> None:
     command = [sys.executable, str(TAXONOMY_SYNC), "--ledger-dir", str(ledger_dir), "--write"]
     publish_path = os.environ.get("OAEI_TAXONOMY_PUBLISH_PATH")
@@ -48,17 +45,39 @@ def reconcile_taxonomy(ledger_dir: Path) -> None:
 def targeted_requests_used(database: sqlite3.Connection, now: datetime | None = None) -> int:
     current = now or datetime.now(timezone.utc)
     cutoff = (current - timedelta(hours=1)).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-    row = database.execute(
-        "SELECT COUNT(*) FROM deliveries WHERE status='applied' AND event_name IN (?,?,?,?,?) AND received_at >= ?",
+    # Keep the previous worker's recent successes in the budget during upgrades.
+    # New attempts include delayed deliveries and failures, counted when started.
+    database.execute("CREATE TABLE IF NOT EXISTS targeted_attempts (delivery_id TEXT, started_at TEXT NOT NULL)")
+    recent = database.execute(
+        "SELECT COUNT(*) FROM targeted_attempts WHERE started_at >= ?", (cutoff,)
+    ).fetchone()[0]
+    legacy = database.execute(
+        """SELECT COUNT(*) FROM deliveries d WHERE status='applied'
+        AND event_name IN (?,?,?,?,?) AND received_at >= ?
+        AND NOT EXISTS (SELECT 1 FROM targeted_attempts a WHERE a.delivery_id=d.delivery_id)""",
         (*sorted(COLLECT_EVENTS), cutoff),
-    ).fetchone()
-    return int(row[0] or 0) * TARGETED_REQUESTS_PER_EVENT
+    ).fetchone()[0]
+    return (recent + legacy) * TARGETED_REQUESTS_PER_EVENT
+
+
+def reserve_attempt(database: sqlite3.Connection, delivery_id: str, budget: int) -> bool:
+    """Debit the REST estimate durably before launching any network request."""
+    database.commit()
+    with database:
+        database.execute("BEGIN IMMEDIATE")
+        now = datetime.now(timezone.utc).replace(microsecond=0)
+        if targeted_requests_used(database, now) + TARGETED_REQUESTS_PER_EVENT > budget:
+            return False
+        cutoff = (now - timedelta(hours=1)).isoformat().replace("+00:00", "Z")
+        database.execute("DELETE FROM targeted_attempts WHERE started_at < ?", (cutoff,))
+        database.execute("INSERT INTO targeted_attempts VALUES (?,?)",
+                         (delivery_id, now.isoformat().replace("+00:00", "Z")))
+    return True
 
 
 def process(database: sqlite3.Connection, ledger_dir: Path, limit: int, max_targeted_requests_per_hour: int = 100) -> tuple[int, int]:
     tracked = tracked_repositories(ledger_dir)
     token_available = bool(configured_token())
-    requests_used = targeted_requests_used(database)
     rows = database.execute(
         "SELECT delivery_id,event_name,repo,status,attempts FROM deliveries WHERE status='queued' ORDER BY received_at LIMIT ?",
         (limit,),
@@ -80,7 +99,7 @@ def process(database: sqlite3.Connection, ledger_dir: Path, limit: int, max_targ
             )
             failed += 1
             continue
-        if requests_used + TARGETED_REQUESTS_PER_EVENT > max(0, max_targeted_requests_per_hour):
+        if not reserve_attempt(database, delivery_id, max(0, max_targeted_requests_per_hour)):
             break
         command = [sys.executable, str(COLLECTOR), "--ledger", str(ledger_dir / "projects.json"), "--repo", repo, "--write"]
         environment = os.environ.copy()
@@ -100,7 +119,6 @@ def process(database: sqlite3.Connection, ledger_dir: Path, limit: int, max_targ
             "UPDATE deliveries SET status='applied', attempts=attempts+1, last_error=NULL WHERE delivery_id=?",
             (delivery_id,),
         )
-        requests_used += TARGETED_REQUESTS_PER_EVENT
         applied += 1
     database.commit()
     return applied, failed

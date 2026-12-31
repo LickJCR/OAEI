@@ -116,6 +116,31 @@ class RuntimeCatalogTests(unittest.TestCase):
             service.assert_called_once()
             self.assertFalse((self.live / "apply-target.json").exists())
 
+    def test_successful_apply_refreshes_portal_after_removing_pin(self):
+        origin, target = "a" * 40, "b" * 40
+        self.write("active", {"active_revision": origin})
+        self.write("plan", {"status": "update_available", "update_plan": {
+            "from_revision": origin, "to_revision": target, "requires_explicit_approval": True,
+        }})
+        state = self.live / "active.json"
+        argv = ["apply", "--plan", str(self.live / "plan.json"), "--active-state", str(state),
+                "--approve-revision", target, "--execute"]
+        services = []
+
+        def start_service(command, **kwargs):
+            services.append(command[-1])
+            if len(services) == 1:
+                self.assertEqual(self.read("apply-target")["to_revision"], target)
+                self.write("active", {"active_revision": target})
+            else:
+                self.assertFalse((self.live / "apply-target.json").exists())
+
+        with patch.object(automation_apply, "DEFAULT_ACTIVE_STATE", state), \
+                patch.object(automation_apply.sys, "argv", argv), \
+                patch.object(automation_apply.subprocess, "run", side_effect=start_service):
+            self.assertEqual(automation_apply.main(), 0)
+        self.assertEqual(services, ["oaei-agy-pool-sync.service", "oaei-agy-pool-source-watch.service"])
+
     def test_budget_checked_before_collector_starts(self):
         data = self.read("projects")
         for i in range(31):

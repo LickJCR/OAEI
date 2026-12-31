@@ -5,24 +5,90 @@ import hmac
 import json
 import os
 import sqlite3
+import subprocess
+import sys
 import tempfile
 import threading
 import unittest
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
+from research_lab.antigravity_pool.scripts import collect_github
 from research_lab.antigravity_pool.scripts.github_webhook_receiver import (
     WebhookHandler,
     WebhookServer,
     initialize_database,
+    tracked_repositories,
 )
 from research_lab.antigravity_pool.scripts.github_webhook_worker import process, targeted_requests_used
 
 
 class WebhookTests(unittest.TestCase):
+    def test_standalone_component_is_tracked_and_collected_once(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "projects.json").write_text('{"projects":[{"repo":"example/root"}]}')
+            (root / "components.json").write_text(json.dumps({"components": [
+                {"repo": "example/panel"}, {"repo": "example/panel"}, {"repo": "example/root"}
+            ]}))
+            self.assertEqual(tracked_repositories(root), {"example/root", "example/panel"})
+            db = initialize_database(root / "events.sqlite3")
+            self.addCleanup(db.close)
+            db.executemany(
+                """INSERT INTO deliveries (delivery_id,event_name,repo,payload_sha256,received_at,status)
+                   VALUES (?, 'release', ?, 'sha', '2020-01-01T00:00:00Z', 'queued')""",
+                [("rel-1", "example/panel"), ("rel-2", "unknown/panel")],
+            )
+            db.commit()
+            with patch.dict(os.environ, {"GITHUB_TOKEN": "test-token"}), patch("subprocess.run") as run:
+                self.assertEqual(process(db, root, 20), (1, 0))
+            calls = [c.args[0] for c in run.call_args_list if "--repo" in c.args[0]]
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(calls[0][calls[0].index("--repo") + 1], "example/panel")
+            self.assertEqual(dict(db.execute("SELECT delivery_id,status FROM deliveries")),
+                             {"rel-1": "applied", "rel-2": "ignored"})
+            self.assertEqual(targeted_requests_used(db), 5)
+
+    def test_component_only_event_leaves_project_snapshot_untouched(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            projects = root / "projects.json"
+            projects.write_text('{"projects":[{"repo":"example/root"}],"observed_at":"before"}')
+            original = projects.read_bytes()
+            components = root / "components.json"
+            components.write_text('{"components":[{"repo":"example/panel"},{"repo":"example/other"}]}')
+            argv = ["collect_github", "--ledger", str(projects), "--repo", "example/panel", "--write"]
+            with patch.object(sys, "argv", argv), patch.dict(os.environ, {"GITHUB_TOKEN": "test-token"}), \
+                    patch.object(collect_github, "cached_fetcher", return_value=lambda *a, **k: {}), \
+                    patch.object(collect_github, "reconcile_taxonomy") as reconcile:
+                self.assertEqual(collect_github.main(), 0)
+            self.assertEqual(projects.read_bytes(), original)
+            rows = json.loads(components.read_bytes())["components"]
+            self.assertEqual(rows[0]["collection"]["status"], "ok")
+            self.assertEqual(rows[1], {"repo": "example/other"})
+            reconcile.assert_called_once()
+
+    def test_failed_attempt_consumes_budget_until_start_time_expires(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "projects.json").write_text('{"projects":[{"repo":"example/root"}]}')
+            db = initialize_database(root / "events.sqlite3")
+            self.addCleanup(db.close)
+            db.execute("""INSERT INTO deliveries (delivery_id,event_name,repo,payload_sha256,received_at,status)
+                VALUES ('old', 'push', 'example/root', 'sha', '2020-01-01T00:00:00Z', 'queued')""")
+            db.commit()
+            with patch.dict(os.environ, {"GITHUB_TOKEN": "test-token"}), \
+                    patch("subprocess.run", side_effect=subprocess.CalledProcessError(1, ["collector"])) as run:
+                self.assertEqual(process(db, root, 20, 5), (0, 1))
+                self.assertEqual(process(db, root, 20, 5), (0, 0))
+                self.assertEqual(run.call_count, 1)
+            self.assertEqual(targeted_requests_used(db), 5)
+            self.assertEqual(targeted_requests_used(db, datetime.now(timezone.utc) + timedelta(minutes=61)), 0)
+            self.assertEqual(db.execute("SELECT status,attempts FROM deliveries").fetchone(), ("queued", 1))
+
     def test_receiver_validates_signature_and_deduplicates_delivery(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             database_path = Path(directory) / "events.sqlite3"

@@ -430,6 +430,10 @@
     .automation-card p { margin: 12px 0 0; color: var(--ink-muted); font-size: 12px; line-height: 1.5; }
     .automation-command { margin-top: 12px; padding: 9px 10px; border-radius: 7px; color: #52635a; background: #edf0e9; font-family: var(--font-mono); font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
     .automation-note { padding: 14px 16px; border: 1px dashed var(--line-strong); border-radius: 10px; color: var(--ink-muted); background: #f6f5ed; font-size: 12px; }
+    .automation-note[data-update="ready"] { background: #fffaf0; border: 1px solid #ead7ad; }
+    .review-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; align-items: center; }
+    .review-actions a { color: var(--forest); text-decoration: underline; }
+    .review-actions button { border: 0; border-radius: 7px; padding: 9px 14px; font: inherit; color: white; background: var(--forest); cursor: pointer; }
     .deploy-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     .deploy-table th { padding: 0 10px 12px 0; color: var(--ink-muted); text-align: left; font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; }
     .deploy-table td { padding: 13px 10px 13px 0; border-top: 1px solid var(--line); vertical-align: middle; }
@@ -532,9 +536,9 @@
             <p class="section-note">事件先提醒，低成本元数据可以自动采集，高消耗谱系和源码审计只生成计划。一键应用必须经过明确批准并保留回滚点。</p>
           </div>
           <div class="automation-shell">
+            <div class="automation-note" id="automation-note" role="status">自动化策略加载中。</div>
             <div class="automation-summary" id="automation-summary"></div>
             <div class="automation-grid" id="automation-grid"></div>
-            <div class="automation-note" id="automation-note">自动化策略加载中。</div>
           </div>
         </section>
 
@@ -842,8 +846,24 @@
     loadTaxonomy();
     window.setInterval(loadTaxonomy, 60_000);
 
+    function reviewedUpdate(status) {
+      const plan = status?.update_plan;
+      const valid = (sha) => typeof sha === "string" && /^[0-9a-f]{40}$/.test(sha);
+      if (status?.status !== "update_available" || status.branch !== "main" ||
+          status.repository !== "https://github.com/LickJCR/OAEI.git" ||
+          plan?.job_id !== "apply_update" || plan.auto_apply !== false || plan.requires_explicit_approval !== true ||
+          !valid(plan.from_revision) || !valid(plan.to_revision) || plan.from_revision === plan.to_revision ||
+          plan.from_revision !== status.active_revision || plan.to_revision !== status.source_revision) return null;
+      return {
+        compare: "https://github.com/LickJCR/OAEI/compare/" + plan.from_revision + "..." + plan.to_revision,
+        command: "sudo /usr/bin/python3 /opt/oaei-agy-pool/app/scripts/automation_apply.py --approve-revision " + plan.to_revision + " --execute"
+      };
+    }
+
     function renderAutomation(policy, status = null, authStatus = null) {
       const jobs = policy.jobs || [];
+      const update = jobs.some(job => job.id === "apply_update" && job.default_mode === "manual" && job.approval_required === true)
+        ? reviewedUpdate(status) : null;
       const enabled = jobs.filter((job) => job.enabled).length;
       const guarded = jobs.filter((job) => ["prepare_only", "manual"].includes(job.default_mode)).length;
       const disabled = jobs.filter((job) => job.default_mode === "disabled").length;
@@ -861,7 +881,7 @@
         const cardClass = mode === "disabled" ? "is-disabled" : (["prepare_only", "manual"].includes(mode) ? "is-guarded" : "");
         const estimate = job.estimated_api_requests == null ? "不设上限" : `${job.estimated_api_requests} / 轮`;
         const command = job.id === "apply_update"
-          ? "sudo python3 /opt/oaei-agy-pool/app/scripts/automation_apply.py --plan /var/lib/oaei-agy-pool/deploy/update-plan.json --approve-revision <target-revision> --execute"
+          ? (update ? "请在上方核对差异和目标版本" : "暂无可批准的更新计划")
           : `python3 research_lab/antigravity_pool/scripts/automation_plan.py --job ${job.id} --json`;
         return `<article class="automation-card ${cardClass}">
           <div class="automation-card-top"><div><h3>${escapeHtml(job.name)}</h3><div class="automation-id">${escapeHtml(job.id)}</div></div><span class="automation-badge ${badgeClass}">${escapeHtml(automationModeLabels[mode] || mode)}</span></div>
@@ -885,7 +905,32 @@
           : authStatus?.status === "unauthorized"
             ? "PAT 未通过认证"
             : "需回读";
-      automationNote.innerHTML = `策略 ${escapeHtml(policy.policy_id || "未标记")} · 服务器 GitHub 认证 ${liveAuth} · ${escapeHtml(statusText)} 全量递归 Fork 扫描和全局代码搜索保持关闭。当前页面生成维护计划，不直接执行发布。`;
+      automationNote.dataset.update = update ? "ready" : "idle";
+      automationNote.innerHTML = `<strong>${escapeHtml(statusText)}</strong> GitHub ${liveAuth} · 全量递归 Fork 扫描和全局代码搜索保持关闭。`;
+      if (update) {
+        automationNote.insertAdjacentHTML("beforeend", `
+          <div class="review-actions">
+            <a href="${update.compare}" target="_blank" rel="noopener noreferrer">查看版本差异</a>
+            <button type="button">复制应用命令</button>
+            <span>审阅通过后在服务器执行，复制不会发布。</span>
+          </div>
+          <div class="automation-command">${escapeHtml(update.command)}</div>`);
+        const button = automationNote.querySelector("button");
+        button.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(update.command);
+            button.textContent = "已复制应用命令";
+          } catch {
+            const range = document.createRange();
+            range.selectNodeContents(automationNote.querySelector(".automation-command"));
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            button.textContent = "命令已选中，请手动复制";
+          }
+        });
+      } else if (status?.status === "update_available") {
+        automationNote.append(" 版本或审批信息不完整，已暂停应用。");
+      }
       document.documentElement.dataset.automationState = "loaded";
     }
 

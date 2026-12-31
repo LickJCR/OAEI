@@ -296,14 +296,14 @@ def main() -> int:
     if failed and args.write:
         print(f"refusing partial metadata write: {len(failed_projects)} project and {len(failed_components)} component collections failed", file=sys.stderr)
         return 1
-    ledger["observed_at"] = observed_at
     if args.write:
-        write_json_atomic(args.ledger, ledger)
+        if projects:
+            ledger["observed_at"] = observed_at
+            write_json_atomic(args.ledger, ledger)
+            print(f"wrote {args.ledger}")
         if components_ledger is not None and components:
             components_ledger["observed_at"] = observed_at
             write_json_atomic(components_ledger_path, components_ledger)
-        print(f"wrote {args.ledger}")
-        if components_ledger is not None and components:
             print(f"wrote {components_ledger_path}")
         reconcile_taxonomy(args.ledger.parent, observed_at)
         print(f"reconciled {args.ledger.parent / 'research-taxonomy.json'}")

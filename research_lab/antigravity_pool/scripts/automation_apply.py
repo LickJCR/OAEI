@@ -82,6 +82,12 @@ def main() -> int:
         print("apply completed without reaching the approved revision", file=sys.stderr)
         return 1
     print(f"applied {args.approve_revision}")
+    # Refresh the read-only portal immediately. A watch failure must not
+    # misreport a completed release as a failed deployment.
+    try:
+        subprocess.run(["systemctl", "start", "oaei-agy-pool-source-watch.service"], check=True, text=True)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        print(f"release active, portal refresh pending: {exc}", file=sys.stderr)
     return 0
 
 

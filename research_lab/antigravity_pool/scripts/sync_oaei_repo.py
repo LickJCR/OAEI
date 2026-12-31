@@ -435,7 +435,9 @@ def sync() -> int:
         ledger_handle = stack.enter_context(ledger_lock.open("rb"))
         fcntl.flock(ledger_handle.fileno(), fcntl.LOCK_EX)
         runtime_backups = reconcile_runtime_taxonomy(release_dir)
-        refresh_webhook = switching or (RUNTIME_LEDGER_DIR / "projects.json") in runtime_backups
+        refresh_webhook = switching or any(
+            (RUNTIME_LEDGER_DIR / name) in runtime_backups for name in ("projects.json", "components.json")
+        )
         try:
             portal_backups = sync_portal_assets(release_dir)
             if switching:

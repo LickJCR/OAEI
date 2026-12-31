@@ -38,8 +38,15 @@ def read_secret(path: Path) -> bytes:
 
 
 def tracked_repositories(ledger_dir: Path) -> set[str]:
-    data = json.loads((ledger_dir / "projects.json").read_text(encoding="utf-8"))
-    return {str(item["repo"]) for item in data.get("projects", []) if item.get("repo")}
+    """Use the same allowlist for admission and for the worker's second check."""
+    repos: set[str] = set()
+    for key in ("projects", "components"):
+        path = ledger_dir / f"{key}.json"
+        if key == "components" and not path.exists():
+            continue  # Older installations can have a project-only ledger.
+        data = json.loads(path.read_text(encoding="utf-8"))
+        repos.update(str(item["repo"]) for item in data[key] if item.get("repo"))
+    return repos
 
 
 def initialize_database(path: Path) -> sqlite3.Connection:

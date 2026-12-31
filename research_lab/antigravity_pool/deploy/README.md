@@ -20,8 +20,9 @@ The sync timer stays disabled under the quota-aware profile. Review the update p
 sudo systemctl start oaei-agy-pool-source-watch.service
 sudo cat /var/lib/oaei-agy-pool/deploy/update-plan.json
 sudo /usr/bin/python3 /opt/oaei-agy-pool/app/scripts/automation_apply.py --approve-revision "$REVIEWED_COMMIT" --execute
-sudo systemctl start oaei-agy-pool-source-watch.service
 ```
+
+After a successful switch the operator command triggers a fresh source watch. If that check fails, the command reports the active release and a pending portal refresh separately. The portal offers a diff and the pinned operator command only when the active and target revisions match the reviewed plan fields.
 
 The scheduled collector estimates the cost of the actual inventory before network access. If the policy does not allow the run, it exits with code 4. Review the inventory and budget before resuming.
 
@@ -40,7 +41,9 @@ sudo systemctl status oaei-agy-pool-lineage.timer oaei-agy-pool-opencodex-audit.
 
 The webhook receiver is deliberately bound to `127.0.0.1:9010` so it does not alter the existing 101ai Caddy gateway. It validates `X-Hub-Signature-256`, deduplicates `X-GitHub-Delivery` in SQLite, and queues only tracked repositories. The worker runs every 30 seconds and invokes targeted metadata collection for push, release, branch and fork events.
 
-The worker has a local budget of 100 targeted REST requests per rolling hour. A five-request event that would exceed the budget stays queued for the next window. Missing GitHub authentication moves collecting events to `blocked_auth` without making an anonymous request.
+The receiver and worker check the union of project and component repositories. A shared repository triggers a single targeted run covering every matching entry. Component-only events leave the project snapshot unchanged.
+
+The worker reserves five requests in SQLite before each attempt, including retries and delayed deliveries. It allows up to 100 estimated targeted REST requests per rolling hour. Events over budget remain queued. Missing GitHub authentication moves collecting events to `blocked_auth` without making an anonymous request.
 
 ```sh
 sudo systemctl enable --now oaei-agy-pool-webhook.service
