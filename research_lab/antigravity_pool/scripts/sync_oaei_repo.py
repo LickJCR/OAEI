@@ -113,6 +113,7 @@ def validate_candidate(commit: str) -> Path:
         scripts / "automation_watch.py",
         scripts / "github_auth.py",
         scripts / "github_auth_health.py",
+        scripts / "automation_apply.py",
     ]
     missing = [str(path.relative_to(SOURCE_DIR)) for path in expected if not path.is_file()]
     if missing:

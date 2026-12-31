@@ -180,7 +180,8 @@
       "default_mode": "manual",
       "enabled": false,
       "approval_required": true,
-      "action": "validated release, atomic swap, health check and rollback on failure",
+      "action": "run automation_apply.py with an approved revision, then use the validated atomic swap, health check and rollback",
+      "command": "sudo /usr/bin/python3 /opt/oaei-agy-pool/app/scripts/automation_apply.py --plan /var/lib/oaei-agy-pool/deploy/update-plan.json --approve-revision <target-revision> --execute",
       "writes": ["server release and portal assets"],
       "failure_action": "restore previous release",
       "reason_for_guard": "this action changes the running research control plane and may trigger downstream builds"

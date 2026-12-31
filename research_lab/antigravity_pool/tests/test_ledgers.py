@@ -14,6 +14,7 @@ from research_lab.antigravity_pool.scripts.automation_plan import build_plan, cu
 from research_lab.antigravity_pool.scripts.automation_watch import build_status as build_watch_status
 from research_lab.antigravity_pool.scripts.github_auth import configured_token
 from research_lab.antigravity_pool.scripts.github_auth_health import build_status as build_auth_status
+from research_lab.antigravity_pool.scripts.automation_apply import validate_approval
 from research_lab.antigravity_pool.scripts.validate_ledgers import validate
 
 
@@ -87,6 +88,19 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(status["status"], "authenticated")
         self.assertEqual(status["rate_remaining"], 4998)
         self.assertNotIn("must-not-copy", json.dumps(status))
+
+    def test_automation_apply_requires_matching_revision_and_explicit_approval(self) -> None:
+        plan = {
+            "status": "update_available",
+            "update_plan": {
+                "from_revision": "a" * 40,
+                "to_revision": "b" * 40,
+                "requires_explicit_approval": True,
+            },
+        }
+        active = {"active_revision": "a" * 40}
+        self.assertEqual(validate_approval(plan, active, "b" * 40), [])
+        self.assertTrue(validate_approval(plan, {"active_revision": "c" * 40}, "b" * 40))
 
     def test_priority_projects_and_research_candidates_are_recorded(self) -> None:
         projects = json.loads((ROOT / "ledger" / "projects.json").read_text(encoding="utf-8"))["projects"]

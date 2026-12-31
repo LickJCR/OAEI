@@ -52,6 +52,8 @@ OAEI 将维护流程拆成四步。Webhook 和低成本元数据巡检负责发�
 
 OAEI 源码版本巡检由 `automation_watch.py` 执行。它通过 `git ls-remote` 比较远端 `main` 和当前活动 revision，发现变化后写入 `update-plan.json` 与门户状态文件。这个巡检不会切换版本，也不会重启服务。
 
+审阅通过后使用 `automation_apply.py` 执行一次更新。命令必须同时提供计划中的目标 revision 和 `--execute`，否则只做批准校验。应用动作由现有 root 同步服务完成，服务负责验证、原子切换、健康检查和失败回滚。
+
 当前策略位于 `research_lab/antigravity_pool/ledger/automation-policy.json`。按本地台账估算，25 个唯一项目或组件仓库的全量元数据采集约 125 个 REST 请求，Webhook 定向采集约 5 个请求，12 个家族和 19 个已知成员的谱系采集约 43 个请求。谱系任务和 OpenCodex 源码审计保持 `prepare_only`，一键应用保持 `manual`，递归 Fork 扫描和全局代码搜索保持关闭。
 
 ```sh

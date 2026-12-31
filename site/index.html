@@ -840,7 +840,9 @@
         const badgeClass = mode === "disabled" ? "off" : (["prepare_only", "manual"].includes(mode) ? "guard" : "");
         const cardClass = mode === "disabled" ? "is-disabled" : (["prepare_only", "manual"].includes(mode) ? "is-guarded" : "");
         const estimate = job.estimated_api_requests == null ? "不设上限" : `${job.estimated_api_requests} / 轮`;
-        const command = `python3 research_lab/antigravity_pool/scripts/automation_plan.py --job ${job.id} --json`;
+        const command = job.id === "apply_update"
+          ? "sudo python3 /opt/oaei-agy-pool/app/scripts/automation_apply.py --plan /var/lib/oaei-agy-pool/deploy/update-plan.json --approve-revision <target-revision> --execute"
+          : `python3 research_lab/antigravity_pool/scripts/automation_plan.py --job ${job.id} --json`;
         return `<article class="automation-card ${cardClass}">
           <div class="automation-card-top"><div><h3>${escapeHtml(job.name)}</h3><div class="automation-id">${escapeHtml(job.id)}</div></div><span class="automation-badge ${badgeClass}">${escapeHtml(automationModeLabels[mode] || mode)}</span></div>
           <div class="automation-meta"><div><span>额度级别</span><strong>${escapeHtml(automationQuotaLabels[job.quota_class] || job.quota_class || "—")}</strong></div><div><span>网络请求</span><strong>${job.network_required ? escapeHtml(estimate) : "0 / 轮"}</strong></div><div><span>触发方式</span><strong>${escapeHtml(job.trigger || "—")}</strong></div></div>
