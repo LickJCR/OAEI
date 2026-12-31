@@ -12,13 +12,18 @@ After validation, the synchroniser also atomically updates the existing portal r
 
 Collector, lineage and webhook worker writes call `scripts/sync_taxonomy.py`. The reconciler keeps the manual three-layer classification, records component and project observations, folds in branch snapshots and lineage summaries, and publishes the resulting runtime canonical file to the same portal asset path. The page refreshes this asset on load and every 60 seconds. Unknown components stay in `pending_nodes` until a researcher assigns their layer.
 
-The sync timer stays disabled under the quota-aware profile. Generate and review an update plan first, then start `oaei-agy-pool-sync.service` only for an explicitly approved release.
+An approved release stages additions to projects, components, branches and families. Existing observations and local-only entries survive, and conflicting identities stop publication. The staged ledgers are validated together before replacement. Runtime files inherit the ledger directory's owner so the collector and worker can read them after a root-run sync. Rollback restores the previous input files unless a newer writer has changed them.
+
+The sync timer stays disabled under the quota-aware profile. Review the update plan and the Git diff. Pass the reviewed 40-character target to the operator command. The apply command pins both revisions in the deployment directory until the systemd job finishes. A different active revision or fetched commit stops that job before validation. The static portal has no administrative HTTP endpoint.
 
 ```sh
-sudo systemctl disable --now oaei-agy-pool-sync.timer
-sudo systemctl start oaei-agy-pool-sync.service
-sudo systemctl status oaei-agy-pool-sync.service --no-pager
+sudo systemctl start oaei-agy-pool-source-watch.service
+sudo cat /var/lib/oaei-agy-pool/deploy/update-plan.json
+sudo /usr/bin/python3 /opt/oaei-agy-pool/app/scripts/automation_apply.py --approve-revision "$REVIEWED_COMMIT" --execute
+sudo systemctl start oaei-agy-pool-source-watch.service
 ```
+
+The scheduled collector estimates the cost of the actual inventory before network access. If the policy does not allow the run, it exits with code 4. Review the inventory and budget before resuming.
 
 ```sh
 sudo systemctl enable --now oaei-agy-pool-collector.timer
@@ -27,11 +32,9 @@ sudo systemctl status oaei-agy-pool-collector.timer --no-pager
 journalctl -u oaei-agy-pool-collector.service -n 100 --no-pager
 ```
 
-The weekly lineage and OpenCodex audit timers use the same non-login user and state directory.
+The weekly lineage and OpenCodex audit timers stay disabled in the default profile. Inspect their state without enabling them.
 
 ```sh
-sudo systemctl enable --now oaei-agy-pool-lineage.timer
-sudo systemctl enable --now oaei-agy-pool-opencodex-audit.timer
 sudo systemctl status oaei-agy-pool-lineage.timer oaei-agy-pool-opencodex-audit.timer --no-pager
 ```
 

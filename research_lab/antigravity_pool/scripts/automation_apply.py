@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -24,11 +25,15 @@ def validate_approval(plan: dict[str, Any], active: dict[str, Any], approved_rev
     if plan.get("status") != "update_available":
         errors.append(f"plan status is {plan.get('status')}, expected update_available")
     update = plan.get("update_plan") or {}
+    if not re.fullmatch("[0-9a-f]{40}", approved_revision):
+        errors.append("approval requires the complete Git revision")
     if update.get("to_revision") != approved_revision:
         errors.append("approved revision does not match the plan target")
     if update.get("from_revision") != active.get("active_revision"):
         errors.append("active revision changed since the plan was generated")
-    if not update.get("requires_explicit_approval", False):
+    if not update.get("from_revision") or update.get("from_revision") == approved_revision:
+        errors.append("plan must start at a known, distinct revision")
+    if update.get("requires_explicit_approval") is not True or update.get("auto_apply", False):
         errors.append("plan does not require explicit approval")
     return errors
 
@@ -61,8 +66,15 @@ def main() -> int:
         print("dry-run only; add --execute to start the validated synchroniser")
         return 0
     try:
-        subprocess.run(["systemctl", "start", args.sync_unit], check=True, text=True)
-        active_after = read_json(args.active_state)
+        target = DEFAULT_ACTIVE_STATE.with_name("apply-target.json")
+        # Exclusive creation also rejects concurrent operator requests.
+        with target.open("x", encoding="utf-8") as handle:
+            json.dump({"from_revision": active["active_revision"], "to_revision": args.approve_revision}, handle)
+        try:
+            subprocess.run(["systemctl", "start", args.sync_unit], check=True, text=True)
+            active_after = read_json(args.active_state)
+        finally:
+            target.unlink(missing_ok=True)
     except (OSError, subprocess.CalledProcessError, json.JSONDecodeError) as exc:
         print(f"apply failed and rollback remains under the sync service: {exc}", file=sys.stderr)
         return 1

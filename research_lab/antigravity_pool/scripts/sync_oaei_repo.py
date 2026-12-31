@@ -10,6 +10,7 @@ previous target and leaves the failed release available for inspection.
 from __future__ import annotations
 
 import argparse
+from contextlib import ExitStack
 import datetime as dt
 import fcntl
 import json
@@ -18,6 +19,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 
@@ -177,37 +179,102 @@ def _write_portal_bytes(path: Path, content: bytes) -> None:
             pass
 
 
-def reconcile_runtime_taxonomy(release_dir: Path) -> None:
-    """Rebuild mutable taxonomy state from the validated release template."""
-    script = release_dir / "research_lab" / "antigravity_pool" / "scripts" / "sync_taxonomy.py"
-    template = release_dir / "research_lab" / "antigravity_pool" / "ledger" / "research-taxonomy.json"
-    template_lineage = release_dir / "research_lab" / "antigravity_pool" / "ledger" / "lineage.json"
-    if not script.is_file() or not template.is_file():
-        raise SyncError("release is missing taxonomy reconciliation inputs")
-    if template_lineage.is_file():
-        runtime_lineage = RUNTIME_LEDGER_DIR / "lineage.json"
-        template_doc = json.loads(template_lineage.read_text(encoding="utf-8"))
-        runtime_doc = json.loads(runtime_lineage.read_text(encoding="utf-8")) if runtime_lineage.is_file() else {}
-        records = {
-            record.get("id"): record
-            for record in runtime_doc.get("relationship_records", [])
-            if isinstance(record, dict) and record.get("id")
-        }
-        for record in template_doc.get("relationship_records", []):
-            if isinstance(record, dict) and record.get("id"):
-                records[record["id"]] = record
-        if records:
-            runtime_doc["relationship_records"] = list(records.values())
-            write_json(runtime_lineage, runtime_doc)
-    run([
-        sys.executable,
-        str(script),
-        "--ledger-dir",
-        str(RUNTIME_LEDGER_DIR),
-        "--template",
-        str(template),
-        "--write",
-    ])
+def merge_inventory(kind: str, runtime: dict, baseline: dict) -> None:
+    """Extend the approved inventory without downgrading live observations."""
+    key = "relationship_records" if kind == "lineage" else kind
+    rows = runtime.setdefault(key, [])
+    by_id = {row["id"]: row for row in rows}
+    for incoming in baseline.get(key, []):
+        item_id = incoming["id"]
+        if item_id not in by_id:
+            rows.append(incoming)
+            by_id[item_id] = incoming
+            continue
+        current = by_id[item_id]
+        if kind == "lineage":
+            # A manual review can change a relationship, never a fork snapshot.
+            current.clear()
+            current.update(incoming)
+            continue
+        for field in ("repo", "family_id", "root_project_id", "project_id", "ref"):
+            if field in incoming and current.get(field) != incoming[field]:
+                raise SyncError(f"conflicting {kind} identity: {item_id}.{field}")
+        if kind == "families":
+            current["members"] = list(dict.fromkeys(current["members"] + incoming["members"]))
+
+
+def write_runtime_bytes(path: Path, content: bytes) -> None:
+    """Keep private ledgers readable by their non-root service after replace."""
+    owner = path.parent.stat()
+    fd, name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(content)
+            handle.flush()
+            if os.geteuid() == 0:
+                os.fchown(fd, owner.st_uid, owner.st_gid)
+            os.fchmod(fd, 0o664 if path.name == "research-taxonomy.json" else 0o600)
+        os.replace(name, path)
+    finally:
+        Path(name).unlink(missing_ok=True)
+
+
+def restore_runtime(backups: dict[Path, tuple[bytes | None, bytes]]) -> None:
+    for path, (previous, installed) in backups.items():
+        # A newer collector receipt must not be undone on rollback.
+        if not path.is_file() or path.read_bytes() != installed:
+            continue
+        if previous is None:
+            path.unlink()
+        else:
+            write_runtime_bytes(path, previous)
+
+
+def reconcile_runtime_taxonomy(release_dir: Path) -> dict[Path, tuple[bytes | None, bytes]]:
+    """Validate the merged inventory and dynamic taxonomy before publishing."""
+    root = release_dir / "research_lab" / "antigravity_pool"
+    source = root / "ledger"
+    scripts = root / "scripts"
+    kinds = ("families", "projects", "components", "branches", "lineage")
+    names = [f"{kind}.json" for kind in kinds] + ["research-taxonomy.json"]
+    backups: dict[Path, tuple[bytes | None, bytes]] = {}
+    with tempfile.TemporaryDirectory() as directory:
+        staged = Path(directory)
+        previous = {}
+        for name in names + ["combinations.json", "overlays.json"]:
+            path = RUNTIME_LEDGER_DIR / name
+            if path.is_symlink():
+                raise SyncError(f"unexpected ledger symlink: {name}")
+            previous[name] = path.read_bytes() if path.is_file() else None
+            if previous[name] is not None:
+                (staged / name).write_bytes(previous[name])
+        for kind in kinds:
+            name = f"{kind}.json"
+            baseline = json.loads((source / name).read_bytes())
+            if previous[name] is None and kind != "lineage":
+                write_json(staged / name, baseline)
+                continue
+            doc = json.loads(previous[name]) if previous[name] is not None else {"schema_version": "1.0", "families": []}
+            merge_inventory(kind, doc, baseline)
+            if previous[name] is None or doc != json.loads(previous[name]):
+                write_json(staged / name, doc)
+        run([sys.executable, str(scripts / "sync_taxonomy.py"), "--ledger-dir", str(staged),
+             "--template", str(source / "research-taxonomy.json"), "--write"])
+        run([sys.executable, str(scripts / "validate_ledgers.py"), "--ledger-dir", str(staged)])
+        try:
+            for name in names:
+                path = RUNTIME_LEDGER_DIR / name
+                content = (staged / name).read_bytes()
+                if (path.read_bytes() if path.exists() else None) != previous[name]:
+                    raise SyncError(f"ledger changed during reconciliation: {name}")
+                if content == previous[name] and path.stat().st_uid == path.parent.stat().st_uid:
+                    continue
+                write_runtime_bytes(path, content)
+                backups[path] = (previous[name], content)
+        except Exception:
+            restore_runtime(backups)
+            raise
+    return backups
 
 
 def sync_portal_assets(release_dir: Path) -> dict[Path, bytes | None]:
@@ -336,42 +403,47 @@ def prune_releases(active: str, previous: str | None) -> None:
         remove_path(path)
 
 
+def verify_apply_target(current: str | None, candidate: str) -> None:
+    """Reject a moving source or active revision before running candidate code."""
+    approval = DEPLOY_STATE_DIR / "apply-target.json"
+    if approval.exists():
+        target = json.loads(approval.read_bytes())
+        if target != {"from_revision": current, "to_revision": candidate}:
+            raise SyncError("the release no longer matches the approved revision pair")
+
+
 def sync() -> int:
     DEPLOY_STATE_DIR.mkdir(parents=True, exist_ok=True)
-    with LOCK_FILE.open("a+", encoding="utf-8") as lock_handle:
+    with LOCK_FILE.open("a+", encoding="utf-8") as lock_handle, ExitStack() as stack:
         fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX)
         commit = ensure_checkout()
+        current_revision, old_target = active_target()
+        verify_apply_target(current_revision, commit)
         agy_root = validate_candidate(commit)
         release_dir = materialise_release(commit)
-        current_revision, old_target = active_target()
-        if current_revision == commit and ACTIVE_LINK.is_symlink():
-            reconcile_runtime_taxonomy(release_dir)
-            sync_portal_assets(release_dir)
-            install_stable_updater(release_dir)
-            write_json(ACTIVE_STATE, {
-                "repository": REPOSITORY_URL,
-                "branch": BRANCH,
-                "active_revision": commit,
-                "previous_revision": read_previous_revision(),
-                "active_path": str(release_dir / "research_lab" / "antigravity_pool"),
-                "updated_at": utc_now(),
-                "validation": "passed",
-                "source_checkout": str(SOURCE_DIR),
-                "candidate_root": str(agy_root),
-            })
-            print(f"OAEI already active at {commit}")
-            return 0
-
-        previous_revision = current_revision
+        switching = current_revision != commit
+        previous_revision = current_revision if switching else read_previous_revision()
         legacy_target = None
+        link_changed = False
         was_active = service_active(WEBHOOK_UNIT)
         portal_backups: dict[Path, bytes | None] | None = None
+        # Share the publication lock with the collector, lineage and webhook worker.
+        # Reconciliation uses a separate staging directory and its own lock.
+        ledger_lock = RUNTIME_LEDGER_DIR / ".research-taxonomy.lock"
+        if not ledger_lock.exists():
+            write_runtime_bytes(ledger_lock, b"")
+        ledger_handle = stack.enter_context(ledger_lock.open("rb"))
+        fcntl.flock(ledger_handle.fileno(), fcntl.LOCK_EX)
+        runtime_backups = reconcile_runtime_taxonomy(release_dir)
+        refresh_webhook = switching or (RUNTIME_LEDGER_DIR / "projects.json") in runtime_backups
         try:
-            reconcile_runtime_taxonomy(release_dir)
             portal_backups = sync_portal_assets(release_dir)
-            legacy_target = move_legacy_app()
-            atomic_link(release_dir / "research_lab" / "antigravity_pool")
-            restart_webhook_if_needed(was_active)
+            if switching:
+                legacy_target = move_legacy_app()
+                atomic_link(release_dir / "research_lab" / "antigravity_pool")
+                link_changed = True
+            if refresh_webhook:
+                restart_webhook_if_needed(was_active)
             install_stable_updater(release_dir)
             write_json(ACTIVE_STATE, {
                 "repository": REPOSITORY_URL,
@@ -387,11 +459,15 @@ def sync() -> int:
         except Exception as error:
             if portal_backups is not None:
                 restore_portal_assets(portal_backups)
-            rollback_app(old_target, legacy_target, was_active)
+            restore_runtime(runtime_backups)
+            if link_changed or legacy_target is not None:
+                rollback_app(old_target, legacy_target, was_active)
+            elif not switching and was_active and refresh_webhook:
+                restart_webhook_if_needed(True)
             write_json(LAST_FAILURE, {
                 "repository": REPOSITORY_URL,
                 "candidate_revision": commit,
-                "active_revision": previous_revision,
+                "active_revision": current_revision,
                 "failed_at": utc_now(),
                 "error": str(error),
                 "rollback": "completed",

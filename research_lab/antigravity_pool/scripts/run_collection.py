@@ -9,8 +9,10 @@ import sys
 from pathlib import Path
 
 try:
+    from research_lab.antigravity_pool.scripts.automation_plan import DEFAULT_POLICY, build_plan, current_inventory, read_json
     from research_lab.antigravity_pool.scripts.github_auth import require_token
 except ModuleNotFoundError:
+    from automation_plan import DEFAULT_POLICY, build_plan, current_inventory, read_json
     from github_auth import require_token
 
 
@@ -36,6 +38,12 @@ def main() -> int:
     ledger_dir = args.ledger_dir.resolve()
     project_ledger = ledger_dir / "projects.json"
     run([sys.executable, str(VALIDATOR), "--ledger-dir", str(ledger_dir)])
+    plan = build_plan(read_json(DEFAULT_POLICY), current_inventory(ledger_dir), "github_metadata_6h")
+    job = plan["jobs"][0]
+    if job["decision"] != "allow":
+        print(f"collector paused before network: {job['estimated_api_requests']} estimated requests, "
+              f"decision={job['decision']}", file=sys.stderr)
+        return 4
     components_ledger = ledger_dir / "components.json"
     collect_command = [
         sys.executable,
