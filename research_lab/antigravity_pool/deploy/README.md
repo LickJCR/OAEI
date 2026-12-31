@@ -37,6 +37,8 @@ sudo systemctl status oaei-agy-pool-lineage.timer oaei-agy-pool-opencodex-audit.
 
 The webhook receiver is deliberately bound to `127.0.0.1:9010` so it does not alter the existing 101ai Caddy gateway. It validates `X-Hub-Signature-256`, deduplicates `X-GitHub-Delivery` in SQLite, and queues only tracked repositories. The worker runs every 30 seconds and invokes targeted metadata collection for push, release, branch and fork events.
 
+The worker has a local budget of 100 targeted REST requests per rolling hour. A five-request event that would exceed the budget stays queued for the next window. Missing GitHub authentication moves collecting events to `blocked_auth` without making an anonymous request.
+
 ```sh
 sudo systemctl enable --now oaei-agy-pool-webhook.service
 sudo systemctl enable --now oaei-agy-pool-webhook-worker.timer
