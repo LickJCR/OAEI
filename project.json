@@ -13,10 +13,12 @@
     "status": "active",
     "combination_catalog": {
       "path": "research_lab/antigravity_pool/ledger/combinations.json",
-      "first_batch_size": 20,
+      "first_batch_size": 6,
       "deployed_count": 1,
-      "candidate_count": 18,
-      "hold_count": 1
+      "candidate_count": 4,
+      "hold_count": 1,
+      "overlay_count": 5,
+      "normalization_map": "research_lab/antigravity_pool/ledger/combination-normalization.json"
     }
   },
   "source_migration": {

@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "observed_at": "2026-12-30T20:17:19Z",
+  "definition": "An overlay adds capability or an operator-side companion to a top-level combination. It does not create a new gateway-manager combination.",
+  "overlays": [
+    {
+      "id": "overlay-antigravity-priority",
+      "name": "antigravity-priority",
+      "component_id": "antigravity-priority",
+      "kind": "scheduler_plugin",
+      "applies_to": ["stack-cpa-native", "stack-cpamp", "stack-cpa-dashboard", "stack-cpa-home-hmc"],
+      "status": "candidate",
+      "notes": "Antigravity 配额探测和优先级调度插件。"
+    },
+    {
+      "id": "overlay-key-billing",
+      "name": "cpa-plugin-key-billing",
+      "component_id": "cpa-plugin-key-billing",
+      "kind": "key_policy_plugin",
+      "applies_to": ["stack-cpa-native", "stack-cpamp"],
+      "status": "candidate",
+      "notes": "客户端 API key 的限额、用量和访问控制。"
+    },
+    {
+      "id": "overlay-credential-converter",
+      "name": "antigravity-cpa-converter",
+      "component_id": "antigravity-cpa-converter",
+      "kind": "credential_utility",
+      "applies_to": ["stack-cpa-native", "stack-cpamp"],
+      "status": "candidate",
+      "notes": "凭据格式转换工具，不能作为账号调度管理器。"
+    },
+    {
+      "id": "companion-zero-limit",
+      "name": "ZeroLimit",
+      "component_id": "zero-limit",
+      "kind": "desktop_companion",
+      "applies_to": ["stack-cpa-native", "stack-cpamp", "stack-cpa-dashboard"],
+      "status": "candidate",
+      "notes": "桌面配额观察和本地代理控制，不改变服务器组合。"
+    },
+    {
+      "id": "companion-quotio",
+      "name": "Quotio",
+      "component_id": "quotio",
+      "kind": "desktop_companion",
+      "applies_to": ["stack-cpa-native", "stack-cpamp", "stack-cpa-dashboard"],
+      "status": "candidate",
+      "notes": "本地配额、账号和 CLIProxyAPI 运维入口，不创建新的 CPA 核心。"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 The first deployment target is the SSH alias `thinklog-claude-test`.
 
-The combination catalog is broader than the first container wave. `ledger/combinations.json` contains 20 manager and scheduling combinations. The current compose stack materializes only the combination marked `c01-cpa-native-panel` as deployed, together with the separate official project containers documented by the navigation page. Candidate combinations are research records and are not started automatically.
+The combination catalog keeps six distinct gateway and management stacks. `ledger/overlays.json` records plugins and desktop companions, while Home database choices and CPAMP modes stay under each combination's variants. The current compose stack materializes only `stack-cpa-native` as deployed, together with the separate official project containers documented by the navigation page. Candidate combinations are research records and are not started automatically.
 
 The deployment keeps the OAEI checkout under `/opt/oaei-agy-pool/source/OAEI`, immutable validated releases under `/opt/oaei-agy-pool/releases/<commit>`, and an atomic `/opt/oaei-agy-pool/app` link to the active `research_lab/antigravity_pool` tree. Writable ledger state remains under `/var/lib/oaei-agy-pool/ledger`. The collector, lineage, audit and webhook services run as the non-login `oaei` system user.
 

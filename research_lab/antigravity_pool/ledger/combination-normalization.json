@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "observed_at": "2026-12-30T20:17:19Z",
+  "source_batch": "first-20-expanded",
+  "target_batch": "normalized-first-wave",
+  "rules": [
+    "同一核心和同一管理器只保留一个顶层组合。",
+    "panel mode 与 Manager Server mode 是管理器变体。",
+    "插件、凭据工具和桌面伴侣进入 overlays.json。",
+    "Home 的 HMC 包装方式和数据库类型进入部署变体。"
+  ],
+  "mapping": [
+    {"source_ids": ["c01-cpa-native-panel", "c07-cpa-priority-native", "c10-cpa-key-billing-native", "c15-cpa-converter-native"], "target_id": "stack-cpa-native"},
+    {"source_ids": ["c02-cpa-legacy-manager"], "target_id": "stack-cpa-manager-legacy"},
+    {"source_ids": ["c03-cpa-cpamp-panel", "c04-cpa-cpamp-manager-server", "c08-cpa-priority-cpamp", "c11-cpa-key-billing-cpamp", "c16-cpa-converter-cpamp"], "target_id": "stack-cpamp"},
+    {"source_ids": ["c05-cpa-dashboard", "c09-cpa-priority-dashboard"], "target_id": "stack-cpa-dashboard"},
+    {"source_ids": ["c06-cpa-core-lts-panel-lts"], "target_id": "stack-cpa-lts"},
+    {"source_ids": ["c17-home-embedded-hmc", "c18-home-separate-hmc", "c19-home-hmc-cluster-sqlite", "c20-home-hmc-cluster-postgres"], "target_id": "stack-cpa-home-hmc"},
+    {"source_ids": ["c12-cpa-zero-limit"], "target_id": "companion-zero-limit"},
+    {"source_ids": ["c13-cpa-quotio", "c14-cpa-quotio-priority"], "target_id": "companion-quotio"}
+  ]
+}

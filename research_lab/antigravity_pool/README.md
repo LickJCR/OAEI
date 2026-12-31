@@ -15,13 +15,15 @@
 
 风险等级是研究室内部相对标签。它不表示 provider 的统计封禁概率。直接 OAuth、Cloud Code HTTP 网关和跨用户订阅池默认为高风险。官方 CLI relay 也需要单独遵守账号所有权和共享限制。
 
-## 首批 20 个组合
+## 首批 6 个独立组合
 
-项目台账记录“项目是什么”，组合台账记录“核心、管理器和插件如何组成一个可部署或可测试单元”。同一个 CPA 核心搭配不同管理器时，必须建立不同的组合 ID。`CPA Home + HMC`、`CPA + CPA Manager Plus`、`CPA + CPA-Dashboard` 和带 `antigravity-priority` 的变体不会合并成一条记录。
+项目台账记录“项目是什么”，组合台账记录独立的“核心 + 管理器”控制面。上一版把插件、桌面伴侣、数据库类型和 CPAMP 两种运行模式都算成了顶层组合，造成重复。现在只保留 6 个真正不同的控制面。
 
-首批组合定义在 `ledger/combinations.json`，组件来源定义在 `ledger/components.json`。组合状态分为 `deployed`、`candidate`、`hold` 和 `deferred`。只有 `deployed` 组合进入 GHELP 容器栈，候选组合先经过源码、许可证、兼容性和沙箱回归。
+首批组合定义在 `ledger/combinations.json`，插件和桌面伴侣定义在 `ledger/overlays.json`，组件来源定义在 `ledger/components.json`。CPAMP 的 panel mode 和 Manager Server mode 进入同一组合的 `variants`。Home 的 HMC 包装方式和数据库类型也进入 `variants`。
 
-当前首批 20 个组合中只有 `c01-cpa-native-panel` 已在 GHELP 技术部署。其余组合已经进入持续研究台账，后续按照管理器边界单独建镜像、单独做账号授权和单独记录回滚点。
+`antigravity-priority`、`cpa-plugin-key-billing` 和 `antigravity-cpa-converter` 是能力扩展。ZeroLimit 和 Quotio 是桌面伴侣。它们不会再创建新的顶层组合。`ledger/combination-normalization.json` 保存上一版 20 条记录到 6 个组合和 5 个扩展的归并关系。
+
+当前 6 个独立组合中只有 `stack-cpa-native` 已在 GHELP 技术部署。其余组合先经过源码、许可证、兼容性和沙箱回归。
 
 ## 研究边界
 
@@ -33,7 +35,7 @@
 
 ## 台账文件
 
-`ledger/projects.json` 是项目台账。`ledger/components.json` 是核心、管理器、插件、监控器和工具的组件台账。`ledger/combinations.json` 是首批 20 个组合台账。`ledger/families.json` 记录 upstream、fork 和插件家族。`ledger/branches.json` 记录分支、派生实现和管理面。`ledger/lineage.json` 保存 GitHub fork、parent、source 和许可证复核快照。`ledger/audits/opencodex-account-pool.json` 保存 OpenCodex 固定提交的源码和公开 issue 复核。`ledger/audits/opencodex-bun-synthetic.json` 保存 Bun 合成测试摘要和日志哈希。`ledger/audits/github-webhook-smoke.json` 保存本地签名、去重和 worker 回归摘要。`ledger/audits/github-webhook-targeted-collector.json` 保存配额恢复后 push、release 定向 collector 的真实 GitHub REST metadata 回归。`ledger/schedules.json` 记录持续采集、Webhook 入队和复核周期。`schemas/project-ledger.schema.json` 与 `schemas/combination-ledger.schema.json` 描述机器可读字段。
+`ledger/projects.json` 是项目台账。`ledger/components.json` 是核心、管理器、插件、监控器和工具的组件台账。`ledger/combinations.json` 是 6 个独立组合台账。`ledger/overlays.json` 是 5 个能力扩展和桌面伴侣。`ledger/combination-normalization.json` 保存归并证据。`ledger/families.json` 记录 upstream、fork 和插件家族。`ledger/branches.json` 记录分支、派生实现和管理面。`ledger/lineage.json` 保存 GitHub fork、parent、source 和许可证复核快照。`ledger/audits/opencodex-account-pool.json` 保存 OpenCodex 固定提交的源码和公开 issue 复核。`ledger/audits/opencodex-bun-synthetic.json` 保存 Bun 合成测试摘要和日志哈希。`ledger/audits/github-webhook-smoke.json` 保存本地签名、去重和 worker 回归摘要。`ledger/audits/github-webhook-targeted-collector.json` 保存配额恢复后 push、release 定向 collector 的真实 GitHub REST metadata 回归。`ledger/schedules.json` 记录持续采集、Webhook 入队和复核周期。`schemas/project-ledger.schema.json` 与 `schemas/combination-ledger.schema.json` 描述机器可读字段。
 
 OpenCodex 当前结论是 `source_verified_conditional`。源码已经覆盖 `google-antigravity` 的两账号以上 OAuth failover、账号选择、refresh、401、403、429、单次 5xx 轮换和聚合健康状态。固定提交 `f6d25d1c56fa7a0d53c8cff2de36871c5be891d0` 在服务器 Bun 1.5.0 下完成 6 个本地合成测试文件，共 258 项通过。测试没有使用真实账号、provider 请求或凭据，provider 接受仍保持 `unknown`。
 

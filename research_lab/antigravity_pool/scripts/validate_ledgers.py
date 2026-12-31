@@ -116,7 +116,8 @@ def validate(ledger_dir: Path = LEDGER) -> list[str]:
 
     components_path = ledger_dir / "components.json"
     combinations_path = ledger_dir / "combinations.json"
-    if components_path.exists() or combinations_path.exists():
+    overlays_path = ledger_dir / "overlays.json"
+    if components_path.exists() or combinations_path.exists() or overlays_path.exists():
         if not components_path.exists():
             errors.append("components.json is required when combinations.json exists")
         if not combinations_path.exists():
@@ -160,7 +161,7 @@ def validate(ledger_dir: Path = LEDGER) -> list[str]:
                 if combination_id in combination_ids:
                     errors.append(f"duplicate combination id: {combination_id}")
                 combination_ids.add(combination_id)
-                for field in ("sequence", "name", "core", "manager", "extensions", "topology", "deployment_state", "tracking_state", "risk_tier"):
+                for field in ("sequence", "name", "core", "manager", "variants", "deployment_state", "tracking_state", "risk_tier"):
                     if field not in combination:
                         errors.append(f"{combination_id} missing {field}")
                 sequence = combination.get("sequence")
@@ -176,16 +177,47 @@ def validate(ledger_dir: Path = LEDGER) -> list[str]:
                     errors.append(f"{combination_id} must have at least one core component")
                 if not isinstance(combination.get("manager"), list) or not combination.get("manager"):
                     errors.append(f"{combination_id} must have at least one manager component")
-                for field in ("core", "manager", "extensions"):
+                if not isinstance(combination.get("variants"), list) or not combination.get("variants"):
+                    errors.append(f"{combination_id} must have at least one deployment variant")
+                for field in ("core", "manager"):
                     for component_id in combination.get(field, []):
                         if component_id not in component_ids:
                             errors.append(f"{combination_id} references unknown component {component_id}")
+                for variant in combination.get("variants", []):
+                    if not isinstance(variant, dict) or not variant.get("id") or not variant.get("label"):
+                        errors.append(f"{combination_id} has invalid deployment variant")
+                    elif variant.get("status") not in ALLOWED_COMBINATION_DEPLOYMENT_STATES:
+                        errors.append(f"{combination_id} variant {variant.get('id')} has invalid status")
                 for forbidden_path in credential_field_paths(combination):
                     errors.append(f"{combination_id} contains forbidden credential material field {forbidden_path}")
-            if len(combinations) != 20:
-                errors.append(f"first combination batch must contain 20 records, found {len(combinations)}")
+            if len(combinations) != 6:
+                errors.append(f"normalized combination batch must contain 6 records, found {len(combinations)}")
             if sorted(sequences) != list(range(1, len(sequences) + 1)):
                 errors.append("combination sequence values must be contiguous and start at 1")
+
+            if overlays_path.exists():
+                overlays = read_json(overlays_path).get("overlays")
+                if not isinstance(overlays, list) or not overlays:
+                    errors.append("overlays.json must contain a non-empty overlays list")
+                else:
+                    combination_id_set = {item.get("id") for item in combinations if isinstance(item, dict)}
+                    for overlay in overlays:
+                        if not isinstance(overlay, dict):
+                            errors.append("each overlay must be an object")
+                            continue
+                        overlay_id = overlay.get("id") or "<unknown>"
+                        for field in ("id", "name", "component_id", "kind", "applies_to", "status"):
+                            if field not in overlay:
+                                errors.append(f"{overlay_id} missing {field}")
+                        if overlay.get("component_id") not in component_ids:
+                            errors.append(f"{overlay_id} references unknown component {overlay.get('component_id')}")
+                        if overlay.get("status") not in ALLOWED_COMBINATION_DEPLOYMENT_STATES:
+                            errors.append(f"{overlay_id} has invalid status")
+                        for combination_id in overlay.get("applies_to", []):
+                            if combination_id not in combination_id_set:
+                                errors.append(f"{overlay_id} references unknown combination {combination_id}")
+                        for forbidden_path in credential_field_paths(overlay):
+                            errors.append(f"{overlay_id} contains forbidden credential material field {forbidden_path}")
     return errors
 
 

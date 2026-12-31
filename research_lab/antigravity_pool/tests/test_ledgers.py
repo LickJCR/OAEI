@@ -25,15 +25,21 @@ class LedgerTests(unittest.TestCase):
             {"cliproxyapi", "sub2api", "antigravity_claude_proxy", "opencodex", "omniroute", "ebi_agent_chat_relay"},
         )
 
-    def test_first_combination_batch_contains_twenty_manager_variants(self) -> None:
+    def test_normalized_combination_batch_contains_six_distinct_stacks(self) -> None:
         ledger = json.loads((ROOT / "ledger" / "combinations.json").read_text(encoding="utf-8"))
         combinations = ledger["combinations"]
-        self.assertEqual(len(combinations), 20)
-        self.assertEqual([item["sequence"] for item in combinations], list(range(1, 21)))
+        self.assertEqual(len(combinations), 6)
+        self.assertEqual([item["sequence"] for item in combinations], list(range(1, 7)))
         self.assertEqual(combinations[0]["deployment_state"], "deployed")
         self.assertEqual(combinations[-1]["manager"], ["home-management-center"])
-        self.assertTrue(any(item["manager"] == ["cpamp-manager-server"] for item in combinations))
-        self.assertTrue(any(item["manager"] == ["home-management-center"] for item in combinations))
+        self.assertTrue(any(item["id"] == "stack-cpamp" and len(item["variants"]) == 2 for item in combinations))
+        self.assertTrue(any(item["id"] == "stack-cpa-home-hmc" and len(item["variants"]) == 4 for item in combinations))
+
+    def test_plugins_and_companions_are_overlays(self) -> None:
+        overlays = json.loads((ROOT / "ledger" / "overlays.json").read_text(encoding="utf-8"))["overlays"]
+        self.assertEqual(len(overlays), 5)
+        self.assertTrue(any(item["id"] == "overlay-antigravity-priority" for item in overlays))
+        self.assertTrue(any(item["id"] == "companion-quotio" for item in overlays))
 
     def test_collector_updates_observed_metadata_without_credentials(self) -> None:
         project = {"repo": "example/project", "activity": {"grade": "B"}}
