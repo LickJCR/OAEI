@@ -354,11 +354,11 @@
     .taxonomy-table { min-width: 1120px; }
     .taxonomy-table th { padding-bottom: 14px; }
     .taxonomy-table td { padding: 14px 12px 14px 0; vertical-align: top; }
-    .taxonomy-table td:nth-child(1) { width: 92px; }
-    .taxonomy-table td:nth-child(2) { width: 220px; color: var(--forest); font-weight: 600; }
-    .taxonomy-table td:nth-child(3) { width: 260px; color: #3e584b; }
-    .taxonomy-table td:nth-child(4) { min-width: 265px; }
-    .taxonomy-table td:nth-child(5) { min-width: 285px; color: var(--ink-muted); }
+    .taxonomy-table td:nth-child(1) { width: 270px; color: var(--forest); font-weight: 600; }
+    .taxonomy-table td:nth-child(2) { width: 270px; color: #72531f; font-weight: 600; }
+    .taxonomy-table td:nth-child(3) { width: 285px; color: #3e584b; }
+    .taxonomy-table td:nth-child(4) { min-width: 265px; color: var(--ink-muted); }
+    .taxonomy-table td:nth-child(5) { min-width: 150px; }
     .taxonomy-level {
       display: inline-flex;
       align-items: center;
@@ -382,6 +382,10 @@
     .taxonomy-parent.manager { color: #72531f; border-color: #ead7ad; background: #fffaf0; }
     .taxonomy-arrow { color: var(--amber); font-family: var(--font-mono); font-size: 11px; }
     .taxonomy-effect { line-height: 1.55; }
+    .taxonomy-empty { color: var(--ink-muted); font-family: var(--font-mono); font-size: 12px; }
+    .taxonomy-node { min-width: 0; }
+    .taxonomy-node .taxonomy-name { overflow-wrap: anywhere; }
+    .taxonomy-relation { display: block; margin-top: 7px; color: var(--ink-muted); font-family: var(--font-mono); font-size: 10px; line-height: 1.45; }
     .taxonomy-status { display: inline-flex; padding: 4px 7px; border-radius: 6px; color: #45634f; background: #e5f0e8; font-family: var(--font-mono); font-size: 10px; }
     .taxonomy-status.watch, .taxonomy-status.pending { color: #805b21; background: #f6edd8; }
     .taxonomy-status.hold { color: #7b4e58; background: #f4e1e4; }
@@ -391,7 +395,7 @@
     .taxonomy-dynamic { margin-top: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: #f7f8f3; }
     .taxonomy-dynamic h3 { margin: 0 0 10px; color: var(--forest); font-size: 15px; letter-spacing: -.025em; }
     .taxonomy-dynamic p { margin: 0 0 12px; color: var(--ink-muted); font-size: 11px; }
-    .taxonomy-dynamic-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .taxonomy-dynamic-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
     .taxonomy-dynamic-card { padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
     .taxonomy-dynamic-card strong { display: block; color: var(--forest); font-size: 20px; }
     .taxonomy-dynamic-card span { color: var(--ink-muted); font-size: 11px; }
@@ -533,7 +537,7 @@
           </div>
           <div class="taxonomy-shell">
             <table class="deploy-table taxonomy-table">
-              <thead><tr><th>层级</th><th>第一层 · CPA 核心</th><th>第二层 · 管理器或控制面</th><th>当前研究对象</th><th>运行行为和状态</th></tr></thead>
+              <thead><tr><th>第一层</th><th>第二层</th><th>第三层</th><th>运行行为</th><th>状态</th></tr></thead>
               <tbody id="taxonomy-table-body"></tbody>
             </table>
             <div class="taxonomy-pending" id="taxonomy-pending"></div>
@@ -640,46 +644,91 @@
       return (ledger.levels || []).flatMap((level) => (level.nodes || []).map((node) => ({ ...node, level: level.id })));
     }
 
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[character]));
+    }
+
+    function nodeMarkup(node, kind) {
+      if (!node) return `<span class="taxonomy-empty">—</span>`;
+      const repo = node.repo_url
+        ? `<span class="taxonomy-repo"><a href="${escapeHtml(node.repo_url)}" target="_blank" rel="noreferrer">${escapeHtml(node.repo || node.repo_url)}</a></span>`
+        : "";
+      const relation = node.relation_type ? `<span class="taxonomy-relation">${escapeHtml(node.relation_type)}</span>` : "";
+      return `<div class="taxonomy-node" data-node-id="${escapeHtml(node.id)}" data-node-level="${escapeHtml(node.level || kind)}"><span class="taxonomy-name">${escapeHtml(node.name)}</span>${repo}${relation}</div>`;
+    }
+
+    function appendTaxonomyCell(row, markup, className, rowSpan, nodeId) {
+      const cell = document.createElement("td");
+      if (className) cell.className = className;
+      if (rowSpan > 1) cell.rowSpan = rowSpan;
+      if (nodeId) cell.dataset.nodeId = nodeId;
+      cell.innerHTML = markup;
+      row.appendChild(cell);
+    }
+
     function renderTaxonomy(ledger) {
       const taxonomyNodes = taxonomyNodesFromLedger(ledger);
       const taxonomyById = Object.fromEntries(taxonomyNodes.map((node) => [node.id, node]));
+      const cores = taxonomyNodes.filter((node) => node.level === "L1");
+      const managersByCore = Object.groupBy
+        ? Object.groupBy(taxonomyNodes.filter((node) => node.level === "L2"), (node) => node.parent_id)
+        : taxonomyNodes.filter((node) => node.level === "L2").reduce((groups, node) => ({ ...groups, [node.parent_id]: [...(groups[node.parent_id] || []), node] }), {});
+      const variantsByManager = Object.groupBy
+        ? Object.groupBy(taxonomyNodes.filter((node) => node.level === "L3"), (node) => node.parent_id)
+        : taxonomyNodes.filter((node) => node.level === "L3").reduce((groups, node) => ({ ...groups, [node.parent_id]: [...(groups[node.parent_id] || []), node] }), {});
       taxonomyTableBody.replaceChildren();
-      taxonomyNodes.forEach((node) => {
-        const core = node.level === "L1" ? null : taxonomyById[node.level === "L2" ? node.parent_id : taxonomyById[node.parent_id]?.parent_id];
-        const manager = node.level === "L3" ? taxonomyById[node.parent_id] : null;
-        const row = document.createElement("tr");
-        const coreCell = core ? `<span class="taxonomy-parent core">${core.name}</span>` : `<span class="taxonomy-parent core">OAEI · AGY-Pool</span>`;
-        const managerCell = manager ? `<span class="taxonomy-parent manager">${manager.name}</span>` : (node.level === "L2" ? `<span class="taxonomy-parent manager">本行即第二层对象</span>` : `<span class="taxonomy-parent">—</span>`);
-        const repo = node.repo_url ? `<span class="taxonomy-repo"><a href="${node.repo_url}" target="_blank" rel="noreferrer">${node.repo || node.repo_url}</a></span>` : "";
-        const statusClass = { watch: "watch", maintenance_hold: "hold", repo_identity_pending: "pending" }[node.status] || "";
-        const statusLabel = taxonomyStatusLabels[node.status] || node.status || "未标记";
-        const alsoNames = (node.also_applies_to || []).map((id) => taxonomyById[id]?.name || id);
-        const alsoApplies = alsoNames.length ? `<span class="taxonomy-also">另适用于 · ${alsoNames.join(" · ")}</span>` : "";
-        row.innerHTML = `<td><span class="taxonomy-level ${node.level.toLowerCase()}">${node.level} · ${taxonomyLevelLabels[node.level] || node.level}</span></td><td>${coreCell}</td><td>${managerCell}</td><td><span class="taxonomy-name">${node.name}</span>${repo}</td><td><span class="taxonomy-effect">${node.runtime_effect || ""}</span><br><span class="taxonomy-status ${statusClass}">${statusLabel}</span>${alsoApplies}</td>`;
-        taxonomyTableBody.appendChild(row);
+
+      cores.forEach((core) => {
+        const managers = managersByCore[core.id] || [];
+        const coreRows = managers.length
+          ? managers.flatMap((manager) => {
+            const variants = variantsByManager[manager.id] || [];
+            return variants.length ? variants.map((variant, index) => ({ core, manager, variant, showManager: index === 0, managerRowSpan: variants.length })) : [{ core, manager, variant: null, showManager: true, managerRowSpan: 1 }];
+          })
+          : [{ core, manager: null, variant: null, showManager: false, managerRowSpan: 1 }];
+
+        coreRows.forEach((item, index) => {
+          const effectiveNode = item.variant || item.manager || item.core;
+          const row = document.createElement("tr");
+          row.dataset.taxonomyRow = "true";
+          row.dataset.effectiveNodeId = effectiveNode.id;
+          if (index === 0) appendTaxonomyCell(row, nodeMarkup(item.core, "L1"), "taxonomy-core-cell", coreRows.length, item.core.id);
+          if (item.manager && item.showManager) appendTaxonomyCell(row, nodeMarkup(item.manager, "L2"), "taxonomy-manager-cell", item.managerRowSpan, item.manager.id);
+          appendTaxonomyCell(row, nodeMarkup(item.variant, "L3"), "taxonomy-variant-cell", 1, item.variant?.id);
+          appendTaxonomyCell(row, `<span class="taxonomy-effect">${escapeHtml(effectiveNode.runtime_effect || "")}</span>`, "taxonomy-runtime-cell", 1);
+          const statusClass = { watch: "watch", maintenance_hold: "hold", repo_identity_pending: "pending", historical: "watch" }[effectiveNode.status] || "";
+          const statusLabel = taxonomyStatusLabels[effectiveNode.status] || ({ historical: "历史前身", repo_identity_pending: "待核验" }[effectiveNode.status] || effectiveNode.status || "未标记");
+          const alsoNames = (effectiveNode.also_applies_to || []).map((id) => taxonomyById[id]?.name || id);
+          const alsoApplies = alsoNames.length ? `<span class="taxonomy-also">另适用于 · ${alsoNames.map(escapeHtml).join(" · ")}</span>` : "";
+          appendTaxonomyCell(row, `<span class="taxonomy-status ${statusClass}">${escapeHtml(statusLabel)}</span>${alsoApplies}`, "taxonomy-state-cell", 1);
+          taxonomyTableBody.appendChild(row);
+        });
       });
 
       const pendingNodes = ledger.pending_nodes || [];
       taxonomyPending.innerHTML = pendingNodes.length
-        ? `<strong>待核验节点</strong>　${pendingNodes.map((node) => `${node.name}。${node.reason || ""}`).join("　")}`
+        ? `<strong>待核验节点</strong>　${pendingNodes.map((node) => `${escapeHtml(node.name)}。${escapeHtml(node.reason || "")}`).join("　")}`
         : "";
       const dynamic = ledger.dynamic_updates || {};
       const projects = dynamic.projects || [];
       const components = dynamic.components || [];
       const branches = dynamic.branches || [];
       const lineage = dynamic.lineage || [];
-      const branchPreview = branches.slice(-8).map((branch) => `${branch.repo || branch.project_id} · ${branch.ref} · ${branch.revision || "unresolved"}`).join("<br>") || "暂无分支回读";
-      const lineagePreview = lineage.slice(-5).map((item) => `${item.family_id} · forks ${item.fork_count_observed ?? "unknown"}`).join("<br>") || "暂无 lineage 回读";
+      const relationships = dynamic.relationship_records || [];
+      const branchPreview = branches.slice(-8).map((branch) => `${escapeHtml(branch.repo || branch.project_id)} · ${escapeHtml(branch.ref)} · ${escapeHtml(branch.revision || "unresolved")}`).join("<br>") || "暂无分支回读";
+      const lineagePreview = lineage.slice(-5).map((item) => `${escapeHtml(item.family_id)} · forks ${escapeHtml(item.fork_count_observed ?? "unknown")}`).join("<br>") || "暂无 lineage 回读";
+      const relationshipPreview = relationships.slice(-6).map((item) => `${escapeHtml(item.relation_type)} · ${escapeHtml(item.from_repo || "unknown")} → ${escapeHtml(item.to_repo || "unknown")} · ${escapeHtml(item.status || "unknown")}`).join("<br>") || "暂无人工关系回读";
       taxonomyDynamic.innerHTML = `
-        <h3>自动采集回读</h3>
-        <p>该区域来自 collector、lineage 和 webhook worker 写入的 canonical JSON。页面每分钟重新读取一次。</p>
+        <h3>自动采集和人工关系回读</h3>
+        <p>该区域来自 canonical JSON 的动态采集摘要和持久化关系记录。页面每分钟重新读取一次。</p>
         <div class="taxonomy-dynamic-grid">
           <div class="taxonomy-dynamic-card"><strong>${projects.length}</strong><span>项目动态记录</span></div>
           <div class="taxonomy-dynamic-card"><strong>${branches.length}</strong><span>分支动态记录</span></div>
           <div class="taxonomy-dynamic-card"><strong>${lineage.length}</strong><span>谱系动态记录</span></div>
           <div class="taxonomy-dynamic-card"><strong>${components.length}</strong><span>组件动态记录</span></div>
+          <div class="taxonomy-dynamic-card"><strong>${relationships.length}</strong><span>人工关系记录</span></div>
         </div>
-        <div class="taxonomy-dynamic-list"><strong>最近分支</strong><br>${branchPreview}<br><br><strong>最近谱系</strong><br>${lineagePreview}</div>
+        <div class="taxonomy-dynamic-list"><strong>最近分支</strong><br>${branchPreview}<br><br><strong>最近谱系</strong><br>${lineagePreview}<br><br><strong>最近人工关系</strong><br>${relationshipPreview}</div>
       `;
       document.documentElement.dataset.taxonomyState = "loaded";
     }

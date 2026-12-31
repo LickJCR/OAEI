@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "observed_at": "2026-12-30T07:02:13Z",
+  "observed_at": "2026-12-31T05:21:19Z",
   "projects": [
     {
       "id": "cliproxyapi",
@@ -21,13 +21,13 @@
         "evidence_url": "https://github.com/router-for-me/CLIProxyAPI/blob/main/LICENSE"
       },
       "activity": {
-        "stars": 61524,
-        "forks": 9410,
-        "open_issues": 320,
-        "last_push_at": "2026-12-30T02:25:34Z",
+        "stars": 61559,
+        "forks": 9415,
+        "open_issues": 332,
+        "last_push_at": "2026-12-30T13:04:52Z",
         "latest_release": "v8.1.41",
         "grade": "S",
-        "observed_at": "2026-12-30T07:02:13Z",
+        "observed_at": "2026-12-31T05:21:19Z",
         "source": "GitHub REST API",
         "observed_default_branch": "main",
         "head_commit": "ca3da71e2d62c4a08c41539b24cbb854a0c85db5",
@@ -140,13 +140,13 @@
         "evidence_url": "https://github.com/Wei-Shaw/sub2api/blob/main/LICENSE"
       },
       "activity": {
-        "stars": 48370,
-        "forks": 10569,
-        "open_issues": 4166,
-        "last_push_at": "2026-12-30T03:13:05Z",
+        "stars": 48416,
+        "forks": 10577,
+        "open_issues": 4159,
+        "last_push_at": "2026-12-31T04:08:01Z",
         "latest_release": "v0.2.33",
         "grade": "S",
-        "observed_at": "2026-12-30T06:00:03Z",
+        "observed_at": "2026-12-31T05:21:19Z",
         "source": "GitHub REST API",
         "observed_default_branch": "main",
         "head_commit": "bc026cca91877a4a5d252628797b412952cbc54d",
@@ -1169,13 +1169,13 @@
         "evidence_url": "https://github.com/cheaper-inference/OmniRoute/blob/release/v3.8.57/LICENSE"
       },
       "activity": {
-        "stars": 97791,
-        "forks": 15712,
-        "open_issues": 491,
-        "last_push_at": "2026-12-30T02:25:33Z",
+        "stars": 98145,
+        "forks": 15772,
+        "open_issues": 457,
+        "last_push_at": "2026-12-31T05:08:43Z",
         "latest_release": "v3.8.56",
         "grade": "S",
-        "observed_at": "2026-12-30T06:00:03Z",
+        "observed_at": "2026-12-31T05:21:19Z",
         "source": "GitHub REST API",
         "notes": "Stars and release were observed. Fork and push values remain pending exact API capture.",
         "observed_default_branch": "release/v3.8.57",
@@ -2259,6 +2259,586 @@
         "last_attempt_at": "2026-12-30T06:00:03Z",
         "errors": [],
         "status": "ok"
+      }
+    },
+    {
+      "id": "router9",
+      "name": "9router",
+      "repo": "decolua/9router",
+      "repo_url": "https://github.com/decolua/9router",
+      "family_id": "router9",
+      "artifact_kind": "upstream_root",
+      "default_branch": "master",
+      "revision": {
+        "type": "branch",
+        "value": "master",
+        "pin_status": "unresolved"
+      },
+      "license": {
+        "spdx": "MIT",
+        "status": "confirmed",
+        "evidence_url": "https://github.com/decolua/9router/blob/master/LICENSE"
+      },
+      "activity": {
+        "stars": 33798,
+        "forks": 6597,
+        "open_issues": 3196,
+        "last_push_at": "2026-12-22T04:16:15Z",
+        "latest_release": null,
+        "grade": "A+",
+        "observed_at": "2026-12-31T05:21:19Z",
+        "source": "GitHub REST API",
+        "observed_default_branch": "master",
+        "head_commit": null,
+        "head_commit_at": null,
+        "latest_release_at": null,
+        "metadata_score": null,
+        "metadata_score_note": "public metadata snapshot only; branch and commit pin remain unresolved"
+      },
+      "risk": {
+        "tier": "R4",
+        "flags": [
+          "raw_proxy",
+          "shared_entitlement_risk"
+        ]
+      },
+      "maturity": {
+        "tier": "A+",
+        "source_audit": "targeted_readme_api",
+        "provider_acceptance": "unknown",
+        "tracking_state": "source_found"
+      },
+      "source_features": {
+        "role": "AI router",
+        "routing": [
+          "auto_fallback",
+          "multi_provider"
+        ],
+        "readme_relation": "OmniRoute is described as a full-featured TypeScript fork"
+      },
+      "evidence_urls": [
+        "https://github.com/decolua/9router",
+        "https://github.com/decolua/9router/blob/master/README.md"
+      ],
+      "license_observed_spdx": "MIT",
+      "license_observed": {
+        "spdx": "MIT",
+        "path": "LICENSE",
+        "sha": null,
+        "source": "GitHub REST API repository metadata"
+      },
+      "branch_snapshot": [],
+      "collection": {
+        "last_attempt_at": "2026-12-31T05:21:19Z",
+        "errors": [],
+        "status": "research_snapshot"
+      },
+      "research_classification": {
+        "suggested_layer": "L1",
+        "relation_type": "independent_core_candidate",
+        "status": "candidate",
+        "notes": "独立 AI router 候选。README 明确把 OmniRoute 描述为 full-featured TypeScript fork，作为 OmniRoute 的 lineage anchor。"
+      }
+    },
+    {
+      "id": "magpie",
+      "name": "magpie",
+      "repo": "yetone/magpie",
+      "repo_url": "https://github.com/yetone/magpie",
+      "family_id": "magpie",
+      "artifact_kind": "upstream_root",
+      "default_branch": "main",
+      "revision": {
+        "type": "branch",
+        "value": "main",
+        "pin_status": "unresolved"
+      },
+      "license": {
+        "spdx": "MIT",
+        "status": "confirmed",
+        "evidence_url": "https://github.com/yetone/magpie/blob/main/LICENSE"
+      },
+      "activity": {
+        "stars": 53792,
+        "forks": 5167,
+        "open_issues": 7984,
+        "last_push_at": "2026-12-31T03:45:39Z",
+        "latest_release": null,
+        "grade": "S",
+        "observed_at": "2026-12-31T05:21:19Z",
+        "source": "GitHub REST API",
+        "observed_default_branch": "main",
+        "head_commit": null,
+        "head_commit_at": null,
+        "latest_release_at": null,
+        "metadata_score": null,
+        "metadata_score_note": "public metadata snapshot only; branch and commit pin remain unresolved"
+      },
+      "risk": {
+        "tier": "R4",
+        "flags": [
+          "subscription_pool",
+          "shared_entitlement_risk"
+        ]
+      },
+      "maturity": {
+        "tier": "S",
+        "source_audit": "targeted_readme_api",
+        "provider_acceptance": "unknown",
+        "tracking_state": "lineage_pending"
+      },
+      "source_features": {
+        "role": "subscription pool and gateway",
+        "routing": [
+          "quota_fallback",
+          "plan_pool"
+        ],
+        "identity_assumption": "用户提供的 magpie 暂按 yetone/magpie"
+      },
+      "evidence_urls": [
+        "https://github.com/yetone/magpie",
+        "https://github.com/yetone/magpie/blob/main/README.md"
+      ],
+      "license_observed_spdx": "MIT",
+      "license_observed": {
+        "spdx": "MIT",
+        "path": "LICENSE",
+        "sha": null,
+        "source": "GitHub REST API repository metadata"
+      },
+      "branch_snapshot": [],
+      "collection": {
+        "last_attempt_at": "2026-12-31T05:21:19Z",
+        "errors": [],
+        "status": "research_snapshot"
+      },
+      "research_classification": {
+        "suggested_layer": "L1",
+        "relation_type": "independent_core_candidate_identity_assumed",
+        "status": "pending",
+        "notes": "项目身份按 yetone/magpie 暂存。README 显示本地 gateway、订阅池、配额和路由组，尚未核实与 CPA、9router 或 OmniRoute 的上游关系。"
+      },
+      "identity": {
+        "status": "assumed",
+        "assumed_repo": "yetone/magpie",
+        "reason": "用户仅提供项目名，GitHub API/README 研究采用该候选仓库"
+      }
+    },
+    {
+      "id": "antigravity_manager",
+      "name": "Antigravity-Manager",
+      "repo": "lbjlaq/Antigravity-Manager",
+      "repo_url": "https://github.com/lbjlaq/Antigravity-Manager",
+      "family_id": "antigravity_manager",
+      "artifact_kind": "upstream_root",
+      "default_branch": "main",
+      "revision": {
+        "type": "branch",
+        "value": "main",
+        "pin_status": "unresolved"
+      },
+      "license": {
+        "spdx": null,
+        "status": "pending",
+        "evidence_url": "https://github.com/lbjlaq/Antigravity-Manager/blob/main/LICENSE",
+        "review_note": "README 同时描述桌面管理器和 API gateway。GitHub API license 返回 NOASSERTION，许可证名称保持待核验。没有源码证据证明它属于 CLIProxyAPI 管理器层。"
+      },
+      "activity": {
+        "stars": 35964,
+        "forks": 3728,
+        "open_issues": 1465,
+        "last_push_at": "2026-12-31T03:03:36Z",
+        "latest_release": null,
+        "grade": "A+",
+        "observed_at": "2026-12-31T05:21:19Z",
+        "source": "GitHub REST API",
+        "observed_default_branch": "main",
+        "head_commit": null,
+        "head_commit_at": null,
+        "latest_release_at": null,
+        "metadata_score": null,
+        "metadata_score_note": "public metadata snapshot only; branch and commit pin remain unresolved"
+      },
+      "risk": {
+        "tier": "R4",
+        "flags": [
+          "direct_oauth",
+          "local_gateway",
+          "shared_entitlement_risk"
+        ]
+      },
+      "maturity": {
+        "tier": "A+",
+        "source_audit": "targeted_readme_api",
+        "provider_acceptance": "unknown",
+        "tracking_state": "source_found"
+      },
+      "source_features": {
+        "role": "desktop account manager and API gateway",
+        "routing": [
+          "quota_aware",
+          "fallback"
+        ],
+        "variants": [
+          "desktop",
+          "headless",
+          "Docker",
+          "Termux"
+        ]
+      },
+      "evidence_urls": [
+        "https://github.com/lbjlaq/Antigravity-Manager",
+        "https://github.com/lbjlaq/Antigravity-Manager/blob/main/README.md",
+        "https://github.com/lbjlaq/Antigravity-Manager/blob/main/LICENSE"
+      ],
+      "license_observed_spdx": "NOASSERTION",
+      "license_observed": {
+        "spdx": "NOASSERTION",
+        "path": "LICENSE",
+        "sha": null,
+        "source": "GitHub REST API repository metadata"
+      },
+      "branch_snapshot": [],
+      "collection": {
+        "last_attempt_at": "2026-12-31T05:21:19Z",
+        "errors": [],
+        "status": "research_snapshot"
+      },
+      "research_classification": {
+        "suggested_layer": "L1",
+        "relation_type": "independent_core_candidate",
+        "status": "candidate",
+        "notes": "README 同时描述桌面管理器和 API gateway。GitHub API license 返回 NOASSERTION，许可证名称保持待核验。没有源码证据证明它属于 CLIProxyAPI 管理器层。"
+      }
+    },
+    {
+      "id": "cockpit_tools",
+      "name": "cockpit-tools",
+      "repo": "jlcodes99/cockpit-tools",
+      "repo_url": "https://github.com/jlcodes99/cockpit-tools",
+      "family_id": "cockpit_tools",
+      "artifact_kind": "control_plane",
+      "default_branch": "main",
+      "revision": {
+        "type": "branch",
+        "value": "main",
+        "pin_status": "unresolved"
+      },
+      "license": {
+        "spdx": "CC-BY-NC-SA-4.0",
+        "status": "source_available",
+        "evidence_url": "https://github.com/jlcodes99/cockpit-tools/blob/main/README.md",
+        "review_note": "README 明确引用 CLIProxyAPI 和 Antigravity-Manager，并描述账号、配额和多开控制。主仓库 API 没有 SPDX，许可证记录只采用 README 的 CC BY-NC-SA 4.0 声明。"
+      },
+      "activity": {
+        "stars": 23076,
+        "forks": 2131,
+        "open_issues": 104,
+        "last_push_at": "2026-12-30T11:50:58Z",
+        "latest_release": null,
+        "grade": "A",
+        "observed_at": "2026-12-31T05:21:19Z",
+        "source": "GitHub REST API",
+        "observed_default_branch": "main",
+        "head_commit": null,
+        "head_commit_at": null,
+        "latest_release_at": null,
+        "metadata_score": null,
+        "metadata_score_note": "public metadata snapshot only; branch and commit pin remain unresolved"
+      },
+      "risk": {
+        "tier": "R3",
+        "flags": [
+          "account_control",
+          "quota_control",
+          "license_review_pending"
+        ]
+      },
+      "maturity": {
+        "tier": "A",
+        "source_audit": "targeted_readme_api",
+        "provider_acceptance": "unknown",
+        "tracking_state": "source_found"
+      },
+      "source_features": {
+        "role": "multi-account control plane",
+        "behaviors": [
+          "account_switching",
+          "quota_monitoring",
+          "wake_up",
+          "multi_instance"
+        ],
+        "readme_references": [
+          "CLIProxyAPI",
+          "Antigravity-Manager"
+        ]
+      },
+      "evidence_urls": [
+        "https://github.com/jlcodes99/cockpit-tools",
+        "https://github.com/jlcodes99/cockpit-tools/blob/main/README.md"
+      ],
+      "license_observed_spdx": null,
+      "license_observed": {
+        "spdx": null,
+        "path": null,
+        "sha": null,
+        "source": "GitHub REST API repository metadata"
+      },
+      "branch_snapshot": [],
+      "collection": {
+        "last_attempt_at": "2026-12-31T05:21:19Z",
+        "errors": [],
+        "status": "research_snapshot"
+      },
+      "research_classification": {
+        "suggested_layer": "L2",
+        "relation_type": "control_plane_candidate",
+        "status": "candidate",
+        "notes": "README 明确引用 CLIProxyAPI 和 Antigravity-Manager，并描述账号、配额和多开控制。主仓库 API 没有 SPDX，许可证记录只采用 README 的 CC BY-NC-SA 4.0 声明。"
+      }
+    },
+    {
+      "id": "claude_relay_service",
+      "name": "claude-relay-service",
+      "repo": "Wei-Shaw/claude-relay-service",
+      "repo_url": "https://github.com/Wei-Shaw/claude-relay-service",
+      "family_id": "sub2api",
+      "artifact_kind": "historical",
+      "default_branch": "main",
+      "revision": {
+        "type": "branch",
+        "value": "main",
+        "pin_status": "unresolved"
+      },
+      "license": {
+        "spdx": "MIT",
+        "status": "confirmed",
+        "evidence_url": "https://github.com/Wei-Shaw/claude-relay-service/blob/main/LICENSE"
+      },
+      "activity": {
+        "stars": 12889,
+        "forks": 1885,
+        "open_issues": 386,
+        "last_push_at": "2026-12-31T04:44:06Z",
+        "latest_release": null,
+        "grade": "A",
+        "observed_at": "2026-12-31T05:21:19Z",
+        "source": "GitHub REST API",
+        "observed_default_branch": "main",
+        "head_commit": null,
+        "head_commit_at": null,
+        "latest_release_at": null,
+        "metadata_score": null,
+        "metadata_score_note": "public metadata snapshot only; branch and commit pin remain unresolved"
+      },
+      "risk": {
+        "tier": "R4",
+        "flags": [
+          "historical_gateway",
+          "shared_entitlement_risk"
+        ]
+      },
+      "maturity": {
+        "tier": "A",
+        "source_audit": "targeted_readme_api",
+        "provider_acceptance": "unknown",
+        "tracking_state": "lineage_pending"
+      },
+      "source_features": {
+        "role": "historical relay gateway",
+        "readme_relation": "README directs users to CRS 2.0, sub2api"
+      },
+      "evidence_urls": [
+        "https://github.com/Wei-Shaw/claude-relay-service",
+        "https://github.com/Wei-Shaw/claude-relay-service/blob/main/README.md",
+        "https://github.com/Wei-Shaw/sub2api"
+      ],
+      "license_observed_spdx": "MIT",
+      "license_observed": {
+        "spdx": "MIT",
+        "path": "LICENSE",
+        "sha": null,
+        "source": "GitHub REST API repository metadata"
+      },
+      "branch_snapshot": [],
+      "collection": {
+        "last_attempt_at": "2026-12-31T05:21:19Z",
+        "errors": [],
+        "status": "research_snapshot"
+      },
+      "research_classification": {
+        "suggested_layer": "L1",
+        "relation_type": "historical_predecessor",
+        "status": "pending",
+        "notes": "README 把 Sub2API 称为新一代 CRS 2.0。作为 Sub2API/CRS 维护谱系的历史前身保留，不按独立新架构重复计数。"
+      }
+    },
+    {
+      "id": "opencode_antigravity_auth",
+      "name": "opencode-antigravity-auth",
+      "repo": "NoeFabris/opencode-antigravity-auth",
+      "repo_url": "https://github.com/NoeFabris/opencode-antigravity-auth",
+      "family_id": "opencode_antigravity_auth",
+      "artifact_kind": "plugin",
+      "default_branch": "main",
+      "revision": {
+        "type": "branch",
+        "value": "main",
+        "pin_status": "unresolved"
+      },
+      "license": {
+        "spdx": "MIT",
+        "status": "confirmed",
+        "evidence_url": "https://github.com/NoeFabris/opencode-antigravity-auth/blob/main/LICENSE"
+      },
+      "activity": {
+        "stars": 11197,
+        "forks": 155,
+        "open_issues": 24,
+        "last_push_at": "2026-11-13T21:54:53Z",
+        "latest_release": null,
+        "grade": "A",
+        "observed_at": "2026-12-31T05:21:19Z",
+        "source": "GitHub REST API",
+        "observed_default_branch": "main",
+        "head_commit": null,
+        "head_commit_at": null,
+        "latest_release_at": null,
+        "metadata_score": null,
+        "metadata_score_note": "public metadata snapshot only; branch and commit pin remain unresolved"
+      },
+      "risk": {
+        "tier": "R3",
+        "flags": [
+          "oauth_plugin",
+          "parent_unresolved"
+        ]
+      },
+      "maturity": {
+        "tier": "A",
+        "source_audit": "targeted_readme_api",
+        "provider_acceptance": "unknown",
+        "tracking_state": "lineage_pending"
+      },
+      "source_features": {
+        "role": "OpenCode Antigravity OAuth plugin",
+        "behaviors": [
+          "account_rotation",
+          "quota_awareness",
+          "model_listing"
+        ],
+        "identity_assumption": "用户提供的 opencode-antigravity-auth 暂按 NoeFabris/opencode-antigravity-auth"
+      },
+      "evidence_urls": [
+        "https://github.com/NoeFabris/opencode-antigravity-auth",
+        "https://github.com/NoeFabris/opencode-antigravity-auth/blob/main/README.md",
+        "https://github.com/cortexkit/antigravity-auth"
+      ],
+      "license_observed_spdx": "MIT",
+      "license_observed": {
+        "spdx": "MIT",
+        "path": "LICENSE",
+        "sha": null,
+        "source": "GitHub REST API repository metadata"
+      },
+      "branch_snapshot": [],
+      "collection": {
+        "last_attempt_at": "2026-12-31T05:21:19Z",
+        "errors": [],
+        "status": "research_snapshot"
+      },
+      "research_classification": {
+        "suggested_layer": "L2",
+        "relation_type": "plugin_candidate_parent_unresolved",
+        "status": "pending",
+        "notes": "项目身份按 NoeFabris/opencode-antigravity-auth 暂存。另有 cortexkit/antigravity-auth 相关包，当前没有证据确认合并、转移或 fork 关系，父级 L1 也未确定。"
+      },
+      "identity": {
+        "status": "assumed",
+        "assumed_repo": "NoeFabris/opencode-antigravity-auth",
+        "alternate_repo": "cortexkit/antigravity-auth",
+        "reason": "用户仅提供项目名，采用字面同名仓库作为研究候选"
+      }
+    },
+    {
+      "id": "aiclient2api",
+      "name": "AIClient2API",
+      "repo": "justlovemaki/AIClient2API",
+      "repo_url": "https://github.com/justlovemaki/AIClient2API",
+      "family_id": "aiclient2api",
+      "artifact_kind": "upstream_root",
+      "default_branch": "main",
+      "revision": {
+        "type": "branch",
+        "value": "main",
+        "pin_status": "unresolved"
+      },
+      "license": {
+        "spdx": "GPL-3.0",
+        "status": "confirmed",
+        "evidence_url": "https://github.com/justlovemaki/AIClient2API/blob/main/LICENSE"
+      },
+      "activity": {
+        "stars": 9067,
+        "forks": 1406,
+        "open_issues": 8,
+        "last_push_at": "2026-12-26T11:16:58Z",
+        "latest_release": null,
+        "grade": "A",
+        "observed_at": "2026-12-31T05:21:19Z",
+        "source": "GitHub REST API",
+        "observed_default_branch": "main",
+        "head_commit": null,
+        "head_commit_at": null,
+        "latest_release_at": null,
+        "metadata_score": null,
+        "metadata_score_note": "public metadata snapshot only; branch and commit pin remain unresolved"
+      },
+      "risk": {
+        "tier": "R5",
+        "flags": [
+          "raw_proxy",
+          "provider_policy_required",
+          "fingerprint_bypass_boundary"
+        ]
+      },
+      "maturity": {
+        "tier": "A",
+        "source_audit": "targeted_readme_api",
+        "provider_acceptance": "unknown",
+        "tracking_state": "source_found"
+      },
+      "source_features": {
+        "role": "multi-protocol API proxy",
+        "routing": [
+          "provider_pool",
+          "smart_routing",
+          "automatic_failover"
+        ],
+        "boundary_review": "README fingerprint bypass claims remain outside deployable OAEI scope"
+      },
+      "evidence_urls": [
+        "https://github.com/justlovemaki/AIClient2API",
+        "https://github.com/justlovemaki/AIClient2API/blob/main/README.md"
+      ],
+      "license_observed_spdx": "GPL-3.0",
+      "license_observed": {
+        "spdx": "GPL-3.0",
+        "path": "LICENSE",
+        "sha": null,
+        "source": "GitHub REST API repository metadata"
+      },
+      "branch_snapshot": [],
+      "collection": {
+        "last_attempt_at": "2026-12-31T05:21:19Z",
+        "errors": [],
+        "status": "research_snapshot"
+      },
+      "research_classification": {
+        "suggested_layer": "L1",
+        "relation_type": "independent_core_candidate_boundary_review",
+        "status": "candidate",
+        "notes": "README 支持 provider pools、smart routing 和 automatic failover，作为独立核心候选。README 中 TLS fingerprint bypass 等内容保持安全边界标记，不进入可部署研究。"
       }
     }
   ]

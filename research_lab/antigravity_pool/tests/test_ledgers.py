@@ -20,11 +20,16 @@ class LedgerTests(unittest.TestCase):
     def test_seed_ledgers_are_valid(self) -> None:
         self.assertEqual(validate(), [])
 
-    def test_first_batch_contains_six_priority_projects(self) -> None:
+    def test_priority_projects_and_research_candidates_are_recorded(self) -> None:
         projects = json.loads((ROOT / "ledger" / "projects.json").read_text(encoding="utf-8"))["projects"]
-        self.assertEqual(
-            {project["id"] for project in projects},
-            {"cliproxyapi", "sub2api", "antigravity_claude_proxy", "opencodex", "omniroute", "ebi_agent_chat_relay"},
+        project_ids = {project["id"] for project in projects}
+        self.assertTrue(
+            {"cliproxyapi", "sub2api", "antigravity_claude_proxy", "opencodex", "omniroute", "ebi_agent_chat_relay"}
+            <= project_ids
+        )
+        self.assertTrue(
+            {"router9", "magpie", "antigravity_manager", "cockpit_tools", "claude_relay_service", "opencode_antigravity_auth", "aiclient2api"}
+            <= project_ids
         )
 
     def test_normalized_combination_batch_contains_six_distinct_stacks(self) -> None:
@@ -99,11 +104,16 @@ class LedgerTests(unittest.TestCase):
             (ledger / "lineage.json").write_text(json.dumps({"families": [{
                 "family_id": "cliproxyapi", "root_repo": "router-for-me/CLIProxyAPI", "fork_count_observed": 2,
                 "fork_count_total_reported": 5, "top_forks": [{"full_name": "example/fork"}], "errors": []
+            }], "relationship_records": [{
+                "id": "rel-test", "relation_type": "derived_from", "status": "observed",
+                "from_repo": "example/new-cpa", "to_repo": "router-for-me/CLIProxyAPI", "notes": "test relation"
             }]}), encoding="utf-8")
             output = reconcile_taxonomy(ledger, taxonomy_path=taxonomy_path, template_path=template, observed_at="2026-12-31T00:00:00Z")
             self.assertTrue(any(item["project_id"] == "new-cpa" for item in output["dynamic_updates"]["projects"]))
             self.assertTrue(any(item["project_id"] == "new-cpa" and item["ref"] == "main" for item in output["dynamic_updates"]["branches"]))
             self.assertTrue(any(item["family_id"] == "cliproxyapi" for item in output["dynamic_updates"]["lineage"]))
+            self.assertEqual(output["dynamic_updates"]["relationship_summary"]["total"], 1)
+            self.assertEqual(output["dynamic_updates"]["relationship_records"][0]["relationship_id"], "rel-test")
             self.assertTrue(any(item["id"] == "pending-component-new-plugin" for item in output["pending_nodes"]))
 
     def test_collector_updates_observed_metadata_without_credentials(self) -> None:
@@ -224,6 +234,35 @@ class LedgerTests(unittest.TestCase):
             self.assertEqual(fork["source_full_name"], "example/root")
             self.assertEqual(fork["license_review"]["status"], "match")
             self.assertEqual(member["license_review"]["status"], "mismatch")
+
+    def test_lineage_preserves_manual_relationship_records(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory)
+            (ledger / "projects.json").write_text(json.dumps({"projects": [{
+                "id": "root", "repo": "example/root", "license": {"spdx": "MIT"}
+            }]}), encoding="utf-8")
+            (ledger / "families.json").write_text(json.dumps({"families": [{
+                "id": "root", "root_project_id": "root", "members": []
+            }]}), encoding="utf-8")
+            manual = [{
+                "id": "rel-manual", "relation_type": "references", "status": "pending",
+                "from_repo": "example/root", "to_repo": "example/other", "notes": "retain me"
+            }]
+            (ledger / "lineage.json").write_text(json.dumps({"relationship_records": manual}), encoding="utf-8")
+
+            responses = {
+                "https://api.test/repos/example/root": {
+                    "full_name": "example/root", "fork": False, "forks_count": 0,
+                    "license": {"spdx_id": "MIT"}
+                },
+                "https://api.test/repos/example/root/forks?per_page=100&sort=stargazers": [],
+            }
+
+            def fake_fetch(url: str, **_: object):
+                return responses[url]
+
+            output = collect_lineage(ledger, "https://api.test", None, 1.0, "2026-12-31T00:00:00Z", fetcher=fake_fetch)
+            self.assertEqual(output["relationship_records"], manual)
 
     def test_lineage_surfaces_fetch_failure_for_fail_closed_write(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

@@ -157,6 +157,26 @@ def lineage_records(lineage_doc: dict[str, Any], observed_at: str) -> list[dict[
     return records
 
 
+def relationship_records(lineage_doc: dict[str, Any], observed_at: str) -> list[dict[str, Any]]:
+    """Expose manually reviewed lineage relations in the dynamic readback."""
+    records: list[dict[str, Any]] = []
+    for record in lineage_doc.get("relationship_records", []):
+        if not isinstance(record, dict) or not record.get("id"):
+            continue
+        records.append({
+            "relationship_id": record.get("id"),
+            "relation_type": record.get("relation_type"),
+            "status": record.get("status"),
+            "from_project_id": record.get("from_project_id"),
+            "from_repo": record.get("from_repo"),
+            "to_project_id": record.get("to_project_id"),
+            "to_repo": record.get("to_repo"),
+            "observed_at": record.get("observed_at") or observed_at,
+            "notes": record.get("notes"),
+        })
+    return records
+
+
 def pending_component_node(component: dict[str, Any], observed_at: str) -> dict[str, Any]:
     kind = str(component.get("kind") or "unknown")
     if kind in {"core", "core_fork"}:
@@ -257,6 +277,14 @@ def _reconcile_taxonomy_unlocked(
 
     dynamic["branches"] = branch_records(projects_doc.get("projects", []), branches_doc, observed_at)
     dynamic["lineage"] = lineage_records(lineage_doc, observed_at)
+    dynamic["relationship_records"] = relationship_records(lineage_doc, observed_at)
+    dynamic["relationship_summary"] = {
+        "total": len(dynamic["relationship_records"]),
+        "observed": sum(1 for item in dynamic["relationship_records"] if item.get("status") == "observed"),
+        "pending": sum(1 for item in dynamic["relationship_records"] if item.get("status") == "pending"),
+        "source": "lineage.json.relationship_records",
+        "observed_at": observed_at,
+    }
     taxonomy["pending_nodes"] = pending
     taxonomy["observed_at"] = observed_at
     taxonomy["dynamic_updates"] = dynamic

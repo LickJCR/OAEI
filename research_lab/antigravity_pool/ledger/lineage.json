@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "observed_at": "2026-12-30T06:02:19Z",
+  "observed_at": "2026-12-31T05:21:19Z",
   "families": [
     {
       "family_id": "cliproxyapi",
@@ -11777,6 +11777,94 @@
         "observed_spdx": "MIT",
         "status": "match"
       }
+    }
+  ],
+  "relationship_records": [
+    {
+      "id": "rel-omniroute-9router-derived-fork",
+      "relation_type": "derived_from",
+      "status": "observed",
+      "from_project_id": "omniroute",
+      "from_repo": "cheaper-inference/OmniRoute",
+      "to_project_id": "router9",
+      "to_repo": "decolua/9router",
+      "evidence_urls": [
+        "https://github.com/cheaper-inference/OmniRoute/blob/main/README.md",
+        "https://github.com/decolua/9router/blob/master/README.md"
+      ],
+      "observed_at": "2026-12-31T05:21:19Z",
+      "notes": "OmniRoute README describes the project as a fork of 9router. This is a source-lineage relation, separate from GitHub fork metadata."
+    },
+    {
+      "id": "rel-omniroute-cliproxyapi-implementation-source",
+      "relation_type": "implementation_source",
+      "status": "observed",
+      "from_project_id": "omniroute",
+      "from_repo": "cheaper-inference/OmniRoute",
+      "to_project_id": "cliproxyapi",
+      "to_repo": "router-for-me/CLIProxyAPI",
+      "evidence_urls": [
+        "https://github.com/cheaper-inference/OmniRoute/blob/main/README.md"
+      ],
+      "observed_at": "2026-12-31T05:21:19Z",
+      "notes": "OmniRoute README describes a TypeScript port of CLIProxyAPI. This is an implementation-source relation, not a GitHub parent relation."
+    },
+    {
+      "id": "rel-crs-sub2api-historical-predecessor",
+      "relation_type": "historical_predecessor",
+      "status": "observed",
+      "from_project_id": "claude_relay_service",
+      "from_repo": "Wei-Shaw/claude-relay-service",
+      "to_project_id": "sub2api",
+      "to_repo": "Wei-Shaw/sub2api",
+      "evidence_urls": [
+        "https://github.com/Wei-Shaw/claude-relay-service/blob/main/README.md",
+        "https://github.com/Wei-Shaw/sub2api"
+      ],
+      "observed_at": "2026-12-31T05:21:19Z",
+      "notes": "CRS README directs users to the new generation CRS 2.0, sub2api. Keep the predecessor in the Sub2API family and avoid duplicate architecture counts."
+    },
+    {
+      "id": "rel-cockpit-tools-cliproxyapi-reference",
+      "relation_type": "references",
+      "status": "observed",
+      "from_project_id": "cockpit_tools",
+      "from_repo": "jlcodes99/cockpit-tools",
+      "to_project_id": "cliproxyapi",
+      "to_repo": "router-for-me/CLIProxyAPI",
+      "evidence_urls": [
+        "https://github.com/jlcodes99/cockpit-tools/blob/main/README.md"
+      ],
+      "observed_at": "2026-12-31T05:21:19Z",
+      "notes": "cockpit-tools README references CLIProxyAPI. Direct runtime dependency remains pending source verification."
+    },
+    {
+      "id": "rel-cockpit-tools-antigravity-manager-reference",
+      "relation_type": "references",
+      "status": "observed",
+      "from_project_id": "cockpit_tools",
+      "from_repo": "jlcodes99/cockpit-tools",
+      "to_project_id": "antigravity_manager",
+      "to_repo": "lbjlaq/Antigravity-Manager",
+      "evidence_urls": [
+        "https://github.com/jlcodes99/cockpit-tools/blob/main/README.md"
+      ],
+      "observed_at": "2026-12-31T05:21:19Z",
+      "notes": "cockpit-tools README references Antigravity-Manager. This does not establish a parent-child implementation relationship."
+    },
+    {
+      "id": "rel-opencode-auth-identity-assumption",
+      "relation_type": "identity_assumption",
+      "status": "pending",
+      "from_project_id": "opencode_antigravity_auth",
+      "from_repo": "NoeFabris/opencode-antigravity-auth",
+      "to_repo": "cortexkit/antigravity-auth",
+      "evidence_urls": [
+        "https://github.com/NoeFabris/opencode-antigravity-auth",
+        "https://github.com/cortexkit/antigravity-auth"
+      ],
+      "observed_at": "2026-12-31T05:21:19Z",
+      "notes": "The user supplied a project name only. No fork, transfer or merge evidence was found between the assumed NoeFabris repository and the cortexkit package."
     }
   ]
 }

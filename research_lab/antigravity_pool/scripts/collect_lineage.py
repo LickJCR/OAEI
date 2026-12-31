@@ -108,8 +108,21 @@ def collect_lineage(
 ) -> dict[str, Any]:
     projects_doc = json.loads((ledger_dir / "projects.json").read_text(encoding="utf-8"))
     families_doc = json.loads((ledger_dir / "families.json").read_text(encoding="utf-8"))
+    existing_lineage_path = ledger_dir / "lineage.json"
+    existing_lineage = json.loads(existing_lineage_path.read_text(encoding="utf-8")) if existing_lineage_path.is_file() else {}
     projects = {project["id"]: project for project in projects_doc["projects"]}
-    output: dict[str, Any] = {"schema_version": "1.0", "observed_at": observed_at, "families": []}
+    # relationship_records are manually reviewed research relations. They are
+    # intentionally carried through every collector rewrite so a fresh GitHub
+    # fork snapshot cannot erase source-lineage and pending identity evidence.
+    relationship_records = existing_lineage.get("relationship_records", [])
+    if not isinstance(relationship_records, list):
+        relationship_records = []
+    output: dict[str, Any] = {
+        "schema_version": "1.0",
+        "observed_at": observed_at,
+        "families": [],
+        "relationship_records": relationship_records,
+    }
     base = api_base.rstrip("/")
     for family in families_doc["families"]:
         family_id = family["id"]

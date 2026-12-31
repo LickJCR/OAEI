@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "observed_at": "2026-12-31T00:00:00Z",
+  "observed_at": "2026-12-31T05:21:19Z",
   "definition": "三层研究谱系。第一层记录 CPA 核心谱系，第二层记录归属于第一层的管理器和行为控制面，第三层记录归属于第二层的界面、部署变体、策略和运维工具。",
   "relationship_rule": "每个第二层节点必须有 parent_id 指向第一层。每个第三层节点必须有 parent_id 指向第二层。跨多个父节点的扩展使用 also_applies_to 记录附加关系。",
   "levels": [
@@ -32,7 +32,7 @@
               "metadata_score": null
             },
             "collection_status": null,
-            "observed_at": "2026-12-31T00:00:00Z"
+            "observed_at": "2026-12-31T05:21:19Z"
           }
         },
         {
@@ -63,7 +63,7 @@
               "metadata_score": null
             },
             "collection_status": null,
-            "observed_at": "2026-12-31T00:00:00Z"
+            "observed_at": "2026-12-31T05:21:19Z"
           }
         },
         {
@@ -74,6 +74,98 @@
           "status": "watch",
           "evidence": "partial_source_evidence",
           "runtime_effect": "移植核心，Home 模式和 Antigravity 能力仍需完成复核"
+        },
+        {
+          "id": "core-omniroute",
+          "name": "OmniRoute",
+          "repo": "cheaper-inference/OmniRoute",
+          "repo_url": "https://github.com/cheaper-inference/OmniRoute",
+          "status": "candidate",
+          "evidence": "readme_and_github_api",
+          "runtime_effect": "TypeScript gateway fork with quota-aware routing and fallback. README relates it to 9router and CLIProxyAPI.",
+          "relation_type": "derived_from_9router_and_implementation_source_cliproxyapi",
+          "family_id": "router9",
+          "license_status": "confirmed_mit",
+          "observed_at": "2026-12-31T05:21:19Z"
+        },
+        {
+          "id": "core-9router",
+          "name": "9router",
+          "repo": "decolua/9router",
+          "repo_url": "https://github.com/decolua/9router",
+          "status": "candidate",
+          "evidence": "readme_and_github_api",
+          "runtime_effect": "Independent AI router with multi-provider fallback. README identifies OmniRoute as a full-featured TypeScript fork.",
+          "relation_type": "lineage_anchor_for_omniroute",
+          "family_id": "router9",
+          "license_status": "confirmed_mit",
+          "observed_at": "2026-12-31T05:21:19Z"
+        },
+        {
+          "id": "core-sub2api",
+          "name": "Sub2API",
+          "repo": "Wei-Shaw/sub2api",
+          "repo_url": "https://github.com/Wei-Shaw/sub2api",
+          "status": "candidate",
+          "evidence": "readme_and_github_api",
+          "runtime_effect": "Subscription quota distribution gateway with Antigravity endpoints, provider pools and failover.",
+          "relation_type": "independent_core_candidate",
+          "family_id": "sub2api",
+          "license_status": "confirmed_lgpl_3_0",
+          "observed_at": "2026-12-31T05:21:19Z"
+        },
+        {
+          "id": "core-magpie",
+          "name": "magpie",
+          "repo": "yetone/magpie",
+          "repo_url": "https://github.com/yetone/magpie",
+          "status": "candidate",
+          "evidence": "assumed_repo_readme_and_github_api",
+          "runtime_effect": "Subscription pool and local gateway candidate with quota and route-group behavior. Identity is assumed from the project name.",
+          "relation_type": "independent_core_candidate_identity_assumed",
+          "family_id": "magpie",
+          "license_status": "confirmed_mit_assumed_repo",
+          "identity_assumption": "用户项目名暂按 yetone/magpie，待确认",
+          "observed_at": "2026-12-31T05:21:19Z"
+        },
+        {
+          "id": "core-antigravity-manager",
+          "name": "Antigravity-Manager",
+          "repo": "lbjlaq/Antigravity-Manager",
+          "repo_url": "https://github.com/lbjlaq/Antigravity-Manager",
+          "status": "candidate",
+          "evidence": "readme_and_github_api",
+          "runtime_effect": "Desktop account manager and local API gateway with quota-aware routing. Desktop, headless, Docker and Termux boundaries need source review.",
+          "relation_type": "independent_gateway_candidate",
+          "family_id": "antigravity_manager",
+          "license_status": "pending_api_noassertion",
+          "observed_at": "2026-12-31T05:21:19Z"
+        },
+        {
+          "id": "core-aiclient2api",
+          "name": "AIClient2API",
+          "repo": "justlovemaki/AIClient2API",
+          "repo_url": "https://github.com/justlovemaki/AIClient2API",
+          "status": "candidate",
+          "evidence": "readme_and_github_api",
+          "runtime_effect": "Multi-protocol provider-pool proxy with smart routing and automatic failover. Fingerprint-bypass claims stay outside deployable OAEI scope.",
+          "relation_type": "independent_core_candidate_boundary_review",
+          "family_id": "aiclient2api",
+          "license_status": "confirmed_gpl_3_0",
+          "observed_at": "2026-12-31T05:21:19Z"
+        },
+        {
+          "id": "core-claude-relay-service",
+          "name": "claude-relay-service（历史前身）",
+          "repo": "Wei-Shaw/claude-relay-service",
+          "repo_url": "https://github.com/Wei-Shaw/claude-relay-service",
+          "status": "historical",
+          "evidence": "readme_and_github_api",
+          "runtime_effect": "CRS historical gateway predecessor. README directs migration to CRS 2.0, Sub2API, so it remains a family member rather than a new active architecture.",
+          "relation_type": "historical_predecessor_of_core-sub2api",
+          "family_id": "sub2api",
+          "license_status": "confirmed_mit",
+          "observed_at": "2026-12-31T05:21:19Z"
         }
       ]
     },
@@ -106,7 +198,7 @@
               "metadata_score": null
             },
             "collection_status": null,
-            "observed_at": "2026-12-31T00:00:00Z"
+            "observed_at": "2026-12-31T05:21:19Z"
           }
         },
         {
@@ -133,7 +225,7 @@
               "metadata_score": null
             },
             "collection_status": null,
-            "observed_at": "2026-12-31T00:00:00Z"
+            "observed_at": "2026-12-31T05:21:19Z"
           }
         },
         {
@@ -160,7 +252,7 @@
               "metadata_score": null
             },
             "collection_status": null,
-            "observed_at": "2026-12-31T00:00:00Z"
+            "observed_at": "2026-12-31T05:21:19Z"
           }
         },
         {
@@ -187,7 +279,7 @@
               "metadata_score": null
             },
             "collection_status": null,
-            "observed_at": "2026-12-31T00:00:00Z"
+            "observed_at": "2026-12-31T05:21:19Z"
           }
         },
         {
@@ -214,7 +306,7 @@
               "metadata_score": null
             },
             "collection_status": null,
-            "observed_at": "2026-12-31T00:00:00Z"
+            "observed_at": "2026-12-31T05:21:19Z"
           },
           "component_ids": [
             "cliproxyapi-home",
@@ -250,8 +342,24 @@
               "metadata_score": null
             },
             "collection_status": null,
-            "observed_at": "2026-12-31T00:00:00Z"
+            "observed_at": "2026-12-31T05:21:19Z"
           }
+        },
+        {
+          "id": "manager-cockpit-tools",
+          "parent_id": "core-cliproxyapi",
+          "name": "cockpit-tools 控制面候选",
+          "repo": "jlcodes99/cockpit-tools",
+          "repo_url": "https://github.com/jlcodes99/cockpit-tools",
+          "status": "candidate",
+          "evidence": "readme_and_github_api",
+          "runtime_effect": "Multi-account, quota-monitoring, wake-up and multi-instance controls may change authentication and admission behavior. Direct dependency on CLIProxyAPI remains pending.",
+          "also_applies_to": [
+            "core-antigravity-manager"
+          ],
+          "relation_type": "control_plane_candidate",
+          "license_status": "source_declared_cc_by_nc_sa_4_0",
+          "observed_at": "2026-12-31T05:21:19Z"
         }
       ]
     },
@@ -284,7 +392,7 @@
               "metadata_score": null
             },
             "collection_status": null,
-            "observed_at": "2026-12-31T00:00:00Z"
+            "observed_at": "2026-12-31T05:21:19Z"
           }
         },
         {
@@ -364,7 +472,7 @@
               "metadata_score": null
             },
             "collection_status": null,
-            "observed_at": "2026-12-31T00:00:00Z"
+            "observed_at": "2026-12-31T05:21:19Z"
           }
         },
         {
@@ -391,7 +499,7 @@
               "metadata_score": null
             },
             "collection_status": null,
-            "observed_at": "2026-12-31T00:00:00Z"
+            "observed_at": "2026-12-31T05:21:19Z"
           }
         },
         {
@@ -422,7 +530,7 @@
               "metadata_score": null
             },
             "collection_status": null,
-            "observed_at": "2026-12-31T00:00:00Z"
+            "observed_at": "2026-12-31T05:21:19Z"
           }
         },
         {
@@ -453,7 +561,7 @@
               "metadata_score": null
             },
             "collection_status": null,
-            "observed_at": "2026-12-31T00:00:00Z"
+            "observed_at": "2026-12-31T05:21:19Z"
           }
         },
         {
@@ -488,6 +596,20 @@
       "source_url": "https://github.com/router-for-me/CLIProxyAPI/blob/main/README.md",
       "status": "repo_identity_pending",
       "reason": "上游 README 有项目描述，但准确仓库、源码入口和许可证尚未完成复核"
+    },
+    {
+      "id": "pending-opencode-antigravity-auth",
+      "level": "L2",
+      "parent_id": "core-cliproxyapi",
+      "candidate_parent_id": "core-cliproxyapi",
+      "name": "opencode-antigravity-auth",
+      "repo": "NoeFabris/opencode-antigravity-auth",
+      "repo_url": "https://github.com/NoeFabris/opencode-antigravity-auth",
+      "status": "repo_identity_pending",
+      "evidence": "readme_and_github_api",
+      "reason": "项目身份暂按 NoeFabris/opencode-antigravity-auth。它是 OpenCode 的 Antigravity OAuth 插件，但没有证据确认其属于 CLIProxyAPI、Sub2API 或 Antigravity-Manager，parent_id 只是待核验的候选父级，不代表已确认归属。另有 cortexkit/antigravity-auth 相关仓库需要区分。",
+      "identity_assumption": "用户项目名暂按 NoeFabris/opencode-antigravity-auth，待确认",
+      "observed_at": "2026-12-31T05:21:19Z"
     }
   ],
   "dynamic_updates": {
@@ -500,10 +622,10 @@
         "artifact_kind": "upstream_root",
         "default_branch": "main",
         "head_commit": "ca3da71e2d62c4a08c41539b24cbb854a0c85db5",
-        "last_push_at": "2026-12-30T02:25:34Z",
+        "last_push_at": "2026-12-30T13:04:52Z",
         "branch_count": 5,
         "collection_status": "ok",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "project_id": "sub2api",
@@ -513,10 +635,10 @@
         "artifact_kind": "upstream_root",
         "default_branch": "main",
         "head_commit": "bc026cca91877a4a5d252628797b412952cbc54d",
-        "last_push_at": "2026-12-30T03:13:05Z",
+        "last_push_at": "2026-12-31T04:08:01Z",
         "branch_count": 82,
         "collection_status": "ok",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "project_id": "antigravity_claude_proxy",
@@ -529,7 +651,7 @@
         "last_push_at": "2026-12-25T17:44:25Z",
         "branch_count": 11,
         "collection_status": "ok",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "project_id": "opencodex",
@@ -542,7 +664,7 @@
         "last_push_at": "2026-12-30T06:53:36Z",
         "branch_count": 49,
         "collection_status": "ok",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "project_id": "omniroute",
@@ -552,10 +674,10 @@
         "artifact_kind": "upstream_root",
         "default_branch": "release/v3.8.57",
         "head_commit": "21bf25c331b4bf53229404cc59e594d4954bfe8f",
-        "last_push_at": "2026-12-30T02:25:33Z",
+        "last_push_at": "2026-12-31T05:08:43Z",
         "branch_count": 100,
         "collection_status": "ok",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "project_id": "ebi_agent_chat_relay",
@@ -568,7 +690,98 @@
         "last_push_at": "2026-12-30T04:07:35Z",
         "branch_count": 83,
         "collection_status": "ok",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
+      },
+      {
+        "project_id": "router9",
+        "name": "9router",
+        "repo": "decolua/9router",
+        "family_id": "router9",
+        "artifact_kind": "upstream_root",
+        "default_branch": "master",
+        "head_commit": null,
+        "last_push_at": "2026-12-22T04:16:15Z",
+        "branch_count": 0,
+        "collection_status": "research_snapshot",
+        "observed_at": "2026-12-31T05:21:19Z"
+      },
+      {
+        "project_id": "magpie",
+        "name": "magpie",
+        "repo": "yetone/magpie",
+        "family_id": "magpie",
+        "artifact_kind": "upstream_root",
+        "default_branch": "main",
+        "head_commit": null,
+        "last_push_at": "2026-12-31T03:45:39Z",
+        "branch_count": 0,
+        "collection_status": "research_snapshot",
+        "observed_at": "2026-12-31T05:21:19Z"
+      },
+      {
+        "project_id": "antigravity_manager",
+        "name": "Antigravity-Manager",
+        "repo": "lbjlaq/Antigravity-Manager",
+        "family_id": "antigravity_manager",
+        "artifact_kind": "upstream_root",
+        "default_branch": "main",
+        "head_commit": null,
+        "last_push_at": "2026-12-31T03:03:36Z",
+        "branch_count": 0,
+        "collection_status": "research_snapshot",
+        "observed_at": "2026-12-31T05:21:19Z"
+      },
+      {
+        "project_id": "cockpit_tools",
+        "name": "cockpit-tools",
+        "repo": "jlcodes99/cockpit-tools",
+        "family_id": "cockpit_tools",
+        "artifact_kind": "control_plane",
+        "default_branch": "main",
+        "head_commit": null,
+        "last_push_at": "2026-12-30T11:50:58Z",
+        "branch_count": 0,
+        "collection_status": "research_snapshot",
+        "observed_at": "2026-12-31T05:21:19Z"
+      },
+      {
+        "project_id": "claude_relay_service",
+        "name": "claude-relay-service",
+        "repo": "Wei-Shaw/claude-relay-service",
+        "family_id": "sub2api",
+        "artifact_kind": "historical",
+        "default_branch": "main",
+        "head_commit": null,
+        "last_push_at": "2026-12-31T04:44:06Z",
+        "branch_count": 0,
+        "collection_status": "research_snapshot",
+        "observed_at": "2026-12-31T05:21:19Z"
+      },
+      {
+        "project_id": "opencode_antigravity_auth",
+        "name": "opencode-antigravity-auth",
+        "repo": "NoeFabris/opencode-antigravity-auth",
+        "family_id": "opencode_antigravity_auth",
+        "artifact_kind": "plugin",
+        "default_branch": "main",
+        "head_commit": null,
+        "last_push_at": "2026-11-13T21:54:53Z",
+        "branch_count": 0,
+        "collection_status": "research_snapshot",
+        "observed_at": "2026-12-31T05:21:19Z"
+      },
+      {
+        "project_id": "aiclient2api",
+        "name": "AIClient2API",
+        "repo": "justlovemaki/AIClient2API",
+        "family_id": "aiclient2api",
+        "artifact_kind": "upstream_root",
+        "default_branch": "main",
+        "head_commit": null,
+        "last_push_at": "2026-12-26T11:16:58Z",
+        "branch_count": 0,
+        "collection_status": "research_snapshot",
+        "observed_at": "2026-12-31T05:21:19Z"
       }
     ],
     "components": [
@@ -586,7 +799,7 @@
           "metadata_score": null
         },
         "collection_status": null,
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "component_id": "cliproxyapi-native-panel",
@@ -602,7 +815,7 @@
           "metadata_score": null
         },
         "collection_status": null,
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "component_id": "cpa-manager-legacy",
@@ -618,7 +831,7 @@
           "metadata_score": null
         },
         "collection_status": null,
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "component_id": "cpamp-panel-mode",
@@ -634,7 +847,7 @@
           "metadata_score": null
         },
         "collection_status": null,
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "component_id": "cpamp-manager-server",
@@ -650,7 +863,7 @@
           "metadata_score": null
         },
         "collection_status": null,
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "component_id": "cpa-dashboard",
@@ -666,7 +879,7 @@
           "metadata_score": null
         },
         "collection_status": null,
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "component_id": "cpa-core-lts",
@@ -682,7 +895,7 @@
           "metadata_score": null
         },
         "collection_status": null,
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "component_id": "cpa-panel-lts",
@@ -698,7 +911,7 @@
           "metadata_score": null
         },
         "collection_status": null,
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "component_id": "antigravity-priority",
@@ -714,7 +927,7 @@
           "metadata_score": null
         },
         "collection_status": null,
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "component_id": "cpa-plugin-key-billing",
@@ -730,7 +943,7 @@
           "metadata_score": null
         },
         "collection_status": null,
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "component_id": "zero-limit",
@@ -746,7 +959,7 @@
           "metadata_score": null
         },
         "collection_status": null,
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "component_id": "quotio",
@@ -762,7 +975,7 @@
           "metadata_score": null
         },
         "collection_status": null,
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "component_id": "antigravity-cpa-converter",
@@ -778,7 +991,7 @@
           "metadata_score": null
         },
         "collection_status": null,
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "component_id": "cliproxyapi-home",
@@ -794,7 +1007,7 @@
           "metadata_score": null
         },
         "collection_status": null,
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "component_id": "home-management-center",
@@ -810,7 +1023,7 @@
           "metadata_score": null
         },
         "collection_status": null,
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       }
     ],
     "branches": [
@@ -823,7 +1036,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "antigravity_claude_proxy:claude/project-thread-pzt4cf",
@@ -834,7 +1047,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "antigravity_claude_proxy:claude/project-thread-t7piel",
@@ -845,7 +1058,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "antigravity_claude_proxy:claude/project-thread-ui5zsm",
@@ -856,7 +1069,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "antigravity_claude_proxy:claude/project-thread-vm7odn",
@@ -867,7 +1080,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "antigravity-claude-proxy-forks",
@@ -879,7 +1092,7 @@
         "status": "catalogued",
         "kind": "derived_fork_set",
         "source": "branches.json",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "antigravity_claude_proxy:docs/add-github-sponsors",
@@ -890,7 +1103,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "antigravity_claude_proxy:fix/337-https-proxy",
@@ -901,7 +1114,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "antigravity_claude_proxy:fix/issue-368-nested-array-items",
@@ -912,7 +1125,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "antigravity_claude_proxy:main",
@@ -923,7 +1136,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "antigravity-claude-proxy-main",
@@ -935,7 +1148,7 @@
         "status": "pinned",
         "kind": "upstream_branch",
         "source": "branches.json",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "antigravity_claude_proxy:revert-362-feat/gpt-oss-family",
@@ -946,7 +1159,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "antigravity_claude_proxy:test/agy-acp",
@@ -957,7 +1170,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "cliproxyapi:dev",
@@ -968,7 +1181,7 @@
         "protected": true,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "cliproxyapi:feat/typesafe-triage",
@@ -979,7 +1192,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "cliproxyapi:fix/interactions-chat-tool-signatures",
@@ -990,7 +1203,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "cliproxyapi:legacy",
@@ -1001,7 +1214,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "cliproxyapi:main",
@@ -1012,7 +1225,7 @@
         "protected": true,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "cliproxyapi-main",
@@ -1024,7 +1237,7 @@
         "status": "pinned",
         "kind": "upstream_branch",
         "source": "branches.json",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "cliproxyapi-rs-derived",
@@ -1036,7 +1249,7 @@
         "status": "catalogued",
         "kind": "derived_fork",
         "source": "branches.json",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:auto/bump-v5.2.14",
@@ -1047,7 +1260,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:auto/bump-v5.4.20",
@@ -1058,7 +1271,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:auto/bump-v5.4.28",
@@ -1069,7 +1282,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:auto/bump-v5.4.29",
@@ -1080,7 +1293,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:auto/bump-v5.4.31",
@@ -1091,7 +1304,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:auto/bump-v5.4.32",
@@ -1102,7 +1315,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:auto/bump-v5.4.33",
@@ -1113,7 +1326,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:auto/bump-v5.4.35",
@@ -1124,7 +1337,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:auto/bump-v6.0.32",
@@ -1135,7 +1348,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:dependabot/github_actions/github-actions-674967a53d",
@@ -1146,7 +1359,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:dependabot/uv/python-deps-1d8d9b7b9f",
@@ -1157,7 +1370,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:docs-sync-fix",
@@ -1168,7 +1381,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:docs-sync/20260303-164838",
@@ -1179,7 +1392,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:docs-sync/20261016-101509",
@@ -1190,7 +1403,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:docs-sync/20261207-213642",
@@ -1201,7 +1414,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:docs-sync/20261212-193710",
@@ -1212,7 +1425,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:docs-sync/20261213-113754",
@@ -1223,7 +1436,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:docs-sync/20261214-190936",
@@ -1234,7 +1447,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:docs-sync/20261217-113233",
@@ -1245,7 +1458,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:docs-sync/20261217-124208",
@@ -1256,7 +1469,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:docs-sync/20261217-133842",
@@ -1267,7 +1480,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:docs-sync/20261218-104614",
@@ -1278,7 +1491,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:docs-sync/20261218-180926",
@@ -1289,7 +1502,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:docs-sync/20261219-103813",
@@ -1300,7 +1513,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:docs-sync/20261219-114325",
@@ -1311,7 +1524,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:docs-sync/20261219-120930",
@@ -1322,7 +1535,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:docs-sync/20261219-135150",
@@ -1333,7 +1546,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:docs-sync/translations-20261222090631",
@@ -1344,7 +1557,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:feat/auto-upgrade-without-discord",
@@ -1355,7 +1568,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:feat/issue-2592-anonymizing-relay",
@@ -1366,7 +1579,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:feat/issue-2593-anonymize-per-context",
@@ -1377,7 +1590,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:feat/issue-2751-schedules-screen",
@@ -1388,7 +1601,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:feature/5964526126723899879-recent-speed",
@@ -1399,7 +1612,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:fix/console-settle-spin",
@@ -1410,7 +1623,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:fix/issue-1866-allowed-users",
@@ -1421,7 +1634,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:land/pr-2706",
@@ -1432,7 +1645,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:land/pr-2727",
@@ -1443,7 +1656,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:land/pr-2731",
@@ -1454,7 +1667,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:main",
@@ -1465,7 +1678,7 @@
         "protected": true,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi-main",
@@ -1477,7 +1690,7 @@
         "status": "pinned",
         "kind": "upstream_branch",
         "source": "branches.json",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:pr-assets/issue-1675",
@@ -1488,7 +1701,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:pr-assets/issue-1686",
@@ -1499,7 +1712,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:pr-assets/issue-1759",
@@ -1510,7 +1723,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:pr-assets/issue-1760",
@@ -1521,7 +1734,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:refactor/task-api-module",
@@ -1532,7 +1745,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:release/3.4.0",
@@ -1543,7 +1756,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:release/4.1.0",
@@ -1554,7 +1767,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:release/v1.4.1",
@@ -1565,7 +1778,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:release/v1.5.0",
@@ -1576,7 +1789,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:release/v1.6.0",
@@ -1587,7 +1800,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:release/v1.7.5",
@@ -1598,7 +1811,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:release/v1.8.0",
@@ -1609,7 +1822,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:release/v1.8.0-retry",
@@ -1620,7 +1833,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:release/v1.9.0",
@@ -1631,7 +1844,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:release/v2.1.0",
@@ -1642,7 +1855,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:release/v2.1.24",
@@ -1653,7 +1866,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:release/v2.2.0",
@@ -1664,7 +1877,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:release/v3.1.0",
@@ -1675,7 +1888,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:release/v3.2.0",
@@ -1686,7 +1899,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/1061493862367221729",
@@ -1697,7 +1910,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/136312953121404187",
@@ -1708,7 +1921,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/1531950456803430601",
@@ -1719,7 +1932,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/1536337652117409873",
@@ -1730,7 +1943,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/1990131839426112167",
@@ -1741,7 +1954,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/2002990503505875324",
@@ -1752,7 +1965,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/2903777029409504027",
@@ -1763,7 +1976,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/2947177672725253460",
@@ -1774,7 +1987,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/329619455644378338",
@@ -1785,7 +1998,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/3329180752722399407",
@@ -1796,7 +2009,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/3701567464151064618",
@@ -1807,7 +2020,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/4220858150143849378",
@@ -1818,7 +2031,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/5113733394293226741",
@@ -1829,7 +2042,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/5639473217692221098",
@@ -1840,7 +2053,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/5880006845881495612",
@@ -1851,7 +2064,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/6224518775325885663",
@@ -1862,7 +2075,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/662295123223430340",
@@ -1873,7 +2086,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/6992716595990869450",
@@ -1884,7 +2097,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/7271447075861516794",
@@ -1895,7 +2108,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/7657012050070928352",
@@ -1906,7 +2119,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/7662532021348971720",
@@ -1917,7 +2130,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/7796483833992716623",
@@ -1928,7 +2141,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/786795170587257316",
@@ -1939,7 +2152,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/8784911568234766610",
@@ -1950,7 +2163,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "ebi_agent_chat_relay:session/9208285529040466170",
@@ -1961,7 +2174,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:aj/22970",
@@ -1972,7 +2185,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:chore/build-scope-ceiling-24000",
@@ -1983,7 +2196,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:chore/ci-dashboard-without-sonarqube",
@@ -1994,7 +2207,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:chore/ci-lint-two-ref-fetch",
@@ -2005,7 +2218,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:chore/ci-sonar-main-push",
@@ -2016,7 +2229,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:chore/derived-readme-design-a-20261116",
@@ -2027,7 +2240,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:chore/derived-refresh",
@@ -2038,7 +2251,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:chore/derived-refresh-protected",
@@ -2049,7 +2262,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:chore/derived-refresh-qg-v3855-facts-20261121",
@@ -2060,7 +2273,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:chore/docs-repo-links-cheaper-inference-part2",
@@ -2071,7 +2284,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:chore/i18n-mirror-refresh",
@@ -2082,7 +2295,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:chore/i18n-mt-prose-v3855",
@@ -2093,7 +2306,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:chore/omni-queue-upgrade-train-3",
@@ -2104,7 +2317,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:chore/qg-codeql-candidate-evidence-20261120",
@@ -2115,7 +2328,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:chore/qg-codeql-sarif-diagnostic-20261111",
@@ -2126,7 +2339,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:chore/qg-v3855-restore-codeql-ceiling-20261120",
@@ -2137,7 +2350,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:chore/remove-unused-deps",
@@ -2148,7 +2361,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:chore/skill-templates-fix-commit-authorship",
@@ -2159,7 +2372,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:chore/ui-kit-0-0-105-1109",
@@ -2170,7 +2383,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:chore/ui-kit-sync-latest",
@@ -2181,7 +2394,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:ci/vitest-coverage-sonar-22863",
@@ -2192,7 +2405,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:codex/cheaper-inference-live-pricing-23032",
@@ -2203,7 +2416,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:dependabot/docker/oven/bun-1.5.0-slim",
@@ -2214,7 +2427,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:dependabot/github_actions/actions/setup-node-7.1.0",
@@ -2225,7 +2438,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:dependabot/github_actions/trunk-io/analytics-uploader-2.1.7",
@@ -2236,7 +2449,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:dependabot/github_actions/trunk-io/analytics-uploader-3.0.0",
@@ -2247,7 +2460,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:dependabot/npm_and_yarn/development-1c5b2b3525",
@@ -2258,7 +2471,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:dependabot/npm_and_yarn/electron/npm_and_yarn-eecaf74772",
@@ -2269,7 +2482,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:dependabot/npm_and_yarn/grpc/grpc-js-1.14.7",
@@ -2280,7 +2493,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:dependabot/npm_and_yarn/mongoose-9.14.1",
@@ -2291,7 +2504,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:dependabot/npm_and_yarn/multi-cc927a1de1",
@@ -2302,7 +2515,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:dependabot/npm_and_yarn/omniroute/opencode-plugin-v2/npm_and_yarn-eecaf74772",
@@ -2313,7 +2526,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:dependabot/npm_and_yarn/omniroute/opencode-plugin-v2/opencode/plugin-2.4.1",
@@ -2324,7 +2537,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:dependabot/npm_and_yarn/omniroute/opencode-plugin-v2/typescript-7.0.2",
@@ -2335,7 +2548,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:dependabot/npm_and_yarn/omniroute/opencode-plugin/opencode-ai/plugin-1.19.6",
@@ -2346,7 +2559,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:dependabot/npm_and_yarn/omniroute/opencode-plugin/tsx-4.23.15",
@@ -2357,7 +2570,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:dependabot/npm_and_yarn/omniroute/opencode-plugin/types/node-26.6.6",
@@ -2368,7 +2581,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:dependabot/npm_and_yarn/omniroute/opencode-plugin/typescript-7.0.2",
@@ -2379,7 +2592,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:dependabot/npm_and_yarn/omniroute/opencode-provider/tsx-4.23.15",
@@ -2390,7 +2603,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:dependabot/npm_and_yarn/omniroute/opencode-provider/types/node-26.6.11",
@@ -2401,7 +2614,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:dependabot/npm_and_yarn/omniroute/opencode-provider/types/node-26.6.6",
@@ -2412,7 +2625,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:dependabot/npm_and_yarn/production-402f85bde4",
@@ -2423,7 +2636,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:docs/agents-md-approval-by-class-v2",
@@ -2434,7 +2647,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:docs/i18n-cli-resilience-weight-20261121",
@@ -2445,7 +2658,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:docs/i18n-qg-marketplace-20261121",
@@ -2456,7 +2669,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:docs/i18n-readme-v3857",
@@ -2467,7 +2680,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:docs/i18n-wave-1224-v3856-readme",
@@ -2478,7 +2691,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:docs/install-first-steps",
@@ -2489,7 +2702,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:docs/kea-10838-no-think-prefix",
@@ -2500,7 +2713,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:docs/qg-sync-merge-skill-contracts-20261121",
@@ -2511,7 +2724,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:docs/reduce-ai-costs",
@@ -2522,7 +2735,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:feat/22417-hyperagent-openai-models",
@@ -2533,7 +2746,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:feat/cheaper-inference-usage-savings",
@@ -2544,7 +2757,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:feat/cli-config-disconnect-reconnect",
@@ -2555,7 +2768,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:feat/cooldown-wait-env-defaults",
@@ -2566,7 +2779,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:feat/docker-hardened-dhi-variant",
@@ -2577,7 +2790,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:feat/freeai-provider",
@@ -2588,7 +2801,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:feat/gateways-chat-pi-ggo-lz",
@@ -2599,7 +2812,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:feat/kea-10332-cache-passthrough-form",
@@ -2610,7 +2823,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:feat/kea-9162-pressure-env-thresholds",
@@ -2621,7 +2834,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:feat/kea-9162-pressure-raw-signals",
@@ -2632,7 +2845,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:feat/kea-9162-priority-shedding",
@@ -2643,7 +2856,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:feat/omni-queue-p1b-park-and-continue",
@@ -2654,7 +2867,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:feat/provider-nace-w20b",
@@ -2665,7 +2878,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:feat/provider-scaledown-w20c",
@@ -2676,7 +2889,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:feat/providers-free-coverage-c2",
@@ -2687,7 +2900,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:feat/report-ai-content-link",
@@ -2698,7 +2911,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/auto-combo-assumed-latency",
@@ -2709,7 +2922,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/bare-model-maker-preference",
@@ -2720,7 +2933,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/catalog-skip-second-build",
@@ -2731,7 +2944,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/chatgpt-plan-limit-early-stream",
@@ -2742,7 +2955,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/chatgpt-plan-limit-followups",
@@ -2753,7 +2966,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/ci-no-default-thinking",
@@ -2764,7 +2977,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/ci-plugin-autobump-published-githead",
@@ -2775,7 +2988,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/cinf-claude-native-unlisted",
@@ -2786,7 +2999,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/claude-1m-suffix-beta",
@@ -2797,7 +3010,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/claude-pause-needs-session-reading",
@@ -2808,7 +3021,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/cli-long-answer-timeout",
@@ -2819,7 +3032,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/cli-no-local-fallback-for-other-servers",
@@ -2830,7 +3043,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/cli-reports-read-live-data",
@@ -2841,7 +3054,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/cli-setup-update-messages",
@@ -2852,7 +3065,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/cline-sunset-notice",
@@ -2863,7 +3076,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/codeql-1515-oidc-issuer-trailing-slashes",
@@ -2874,7 +3087,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/command-code-go-plan-refusal",
@@ -2885,7 +3098,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/dashboard-alias-r2",
@@ -2896,7 +3109,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/dashboard-alias-routing",
@@ -2907,7 +3120,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/default-executor-unknown-provider",
@@ -2918,7 +3131,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/dsml-numeric-nonce",
@@ -2929,7 +3142,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/gemini-flash-january-prices",
@@ -2940,7 +3153,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/gitleaks-allowlist-22014-fixture",
@@ -2951,7 +3164,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/hotfix-3854-org-mirror",
@@ -2962,7 +3175,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/i18n-empty-translation",
@@ -2973,7 +3186,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/kea-10306-cinf-anthropic-beta",
@@ -2984,7 +3197,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/kea-10332-cache-marker-drop-warning",
@@ -2995,7 +3208,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/kea-10839-decision-strategy-replay",
@@ -3006,7 +3219,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/kea-10840-version-header-errors",
@@ -3017,7 +3230,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/kea-10841-ollama-nonstream-body",
@@ -3028,7 +3241,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/kea-9162-selfhop-inner-gate",
@@ -3039,7 +3252,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/kea-9368-async-cli-probes",
@@ -3050,7 +3263,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute:fix/kea-9953-cinf-claude-messages-lane",
@@ -3061,7 +3274,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "omniroute-release-3-8-57",
@@ -3073,7 +3286,7 @@
         "status": "release_pinned",
         "kind": "release_branch",
         "source": "branches.json",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:carry/9154-bundled-skill",
@@ -3084,7 +3297,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:chore/debloat-wave3-l1-dead-assets-and-durations",
@@ -3095,7 +3308,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:ci/macos-shard-timeout-30",
@@ -3106,7 +3319,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:codex/diag-overflow-phase-20261107",
@@ -3117,7 +3330,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:codex/route-to-device-sync-8274",
@@ -3128,7 +3341,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:codex/skydive-engine",
@@ -3139,7 +3352,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:dev",
@@ -3150,7 +3363,7 @@
         "protected": true,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex-dev",
@@ -3162,7 +3375,7 @@
         "status": "needs_commit_pin",
         "kind": "upstream_branch",
         "source": "branches.json",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:docs/8329-release-recovery-history",
@@ -3173,7 +3386,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:docs/model-feed-design",
@@ -3184,7 +3397,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:feat/model-feed-2b",
@@ -3195,7 +3408,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:feat/model-feed-format",
@@ -3206,7 +3419,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:feat/model-feed-own-refresh",
@@ -3217,7 +3430,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:feat/model-feed-signed-file",
@@ -3228,7 +3441,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:feat/safety-u08a-boot-probation",
@@ -3239,7 +3452,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:fix/8183-pnpm-global-store-verifier",
@@ -3250,7 +3463,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:fix/copilot-auto-switch-renegotiate",
@@ -3261,7 +3474,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:fix/dev-red-windows-l4-2",
@@ -3272,7 +3485,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:fix/dev-red3-route-intent-timeouts",
@@ -3283,7 +3496,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:fix/dev-red3-stop-teardown-windows-3",
@@ -3294,7 +3507,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:fix/dev-red4-connect-recovery-mock",
@@ -3305,7 +3518,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:fix/l3-quota-topology-restart",
@@ -3316,7 +3529,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:fix/link-identity-file-windows-test",
@@ -3327,7 +3540,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:fix/macos-sidecar-unique-uuid",
@@ -3338,7 +3551,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:fix/rel2-l3-codex-quota",
@@ -3349,7 +3562,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:fix/rel2-l3-followup",
@@ -3360,7 +3573,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:fix/rel2-l3-hub-link",
@@ -3371,7 +3584,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:fix/rel2-l3-hub-search",
@@ -3382,7 +3595,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:fix/rel2-l3-misc",
@@ -3393,7 +3606,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:fix/rel2-l3-passthrough-keepalive",
@@ -3404,7 +3617,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:fix/rel2-l3-responses-wire",
@@ -3415,7 +3628,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:fix/rel2-l3-stream-keepalive",
@@ -3426,7 +3639,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:fix/rel2-l5-7720",
@@ -3437,7 +3650,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:fix/rel2-l5-9674",
@@ -3448,7 +3661,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:fix/rel2-l5-win-update-2",
@@ -3459,7 +3672,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:l4/carry-8904",
@@ -3470,7 +3683,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:l4/carry-9056",
@@ -3481,7 +3694,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:l4/carry-9887",
@@ -3492,7 +3705,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:lane/d-conflicts-issues",
@@ -3503,7 +3716,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:lane/r2-phase040a",
@@ -3514,7 +3727,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:pr-assets",
@@ -3525,7 +3738,7 @@
         "protected": true,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:refactor/debloat-wave3-l4-dead-exports",
@@ -3536,7 +3749,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:refactor/debloat-wave3-l5-structure-unpin",
@@ -3547,7 +3760,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:refactor/debloat-wave4-l1-declarative-management-router",
@@ -3558,7 +3771,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:refactor/debloat-wave4-l3a-wire-encoders",
@@ -3569,7 +3782,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:refactor/debloat-wave4-l3b-sidecar-tool-loop",
@@ -3580,7 +3793,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:refactor/debloat-wave4-l4c-codex-catalog-monoliths",
@@ -3591,7 +3804,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:refactor/debloat-wave4-l5b-session-advisor-delegation",
@@ -3602,7 +3815,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:test/8342-claim-diagnostics",
@@ -3613,7 +3826,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "opencodex:triage/r5-platform-tests-bounds",
@@ -3624,7 +3837,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:cla-signatures",
@@ -3635,7 +3848,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:dev",
@@ -3646,7 +3859,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:docs/security-policy",
@@ -3657,7 +3870,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:feat/apikey-client-identity-spoofing",
@@ -3668,7 +3881,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:feat/codex-fingerprint-convergence",
@@ -3679,7 +3892,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:feat/email-domain-quota-switch",
@@ -3690,7 +3903,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:feat/group-force-openai-ultrafast",
@@ -3701,7 +3914,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:feat/header-override-identity-variables",
@@ -3712,7 +3925,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:feat/hostservice-account-metadata",
@@ -3723,7 +3936,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:feat/moderation-proxy-and-smtp-starttls",
@@ -3734,7 +3947,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:feat/oauth-transport-plugin-system",
@@ -3745,7 +3958,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:feat/openai-apikey-ignore-default-tier-downgrade",
@@ -3756,7 +3969,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:feat/openai-apikey-video-read-relay",
@@ -3767,7 +3980,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:feat/openai-gpt-6.3-astra",
@@ -3778,7 +3991,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:feat/openai-video-read-bridge",
@@ -3789,7 +4002,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:feat/openai-video-read-bridge-ui-and-scheduler-fix",
@@ -3800,7 +4013,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:feat/plugin-host-services-status-bridge",
@@ -3811,7 +4024,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:feat/process-level-blue-green-reload",
@@ -3822,7 +4035,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:feat/risk-control-upstream-refusals-ban-policy",
@@ -3833,7 +4046,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:feat/risk-control-upstream-safety-and-claude-safeguard",
@@ -3844,7 +4057,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/5394-moderation-fail-closed-scope",
@@ -3855,7 +4068,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/7268-openai-http2-keepalive",
@@ -3866,7 +4079,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/8907-channel-ultrafast-multiplier",
@@ -3877,7 +4090,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/9156-gpt-image-26-unified-generations",
@@ -3888,7 +4101,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/9183-capacity-shed-long-retry-after",
@@ -3899,7 +4112,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/adaptive-request-body-budget",
@@ -3910,7 +4123,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/api-key-create-limits",
@@ -3921,7 +4134,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/async-image-download-policy",
@@ -3932,7 +4145,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/bugfix-batch-20261223",
@@ -3943,7 +4156,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/channel-pricing-cn-platforms",
@@ -3954,7 +4167,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/cn-provider-group-entry-and-correctness",
@@ -3965,7 +4178,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/codex-identity-enforcement",
@@ -3976,7 +4189,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/codex-oauth-preserve-max-output-tokens",
@@ -3987,7 +4200,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/codex-originator-load-shed",
@@ -3998,7 +4211,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/codex-tui-default-identity",
@@ -4009,7 +4222,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/codex-turn-state-and-fingerprint-optin",
@@ -4020,7 +4233,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/composite-oauth-ambiguous-misroute",
@@ -4031,7 +4244,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/easypay-query-confirm",
@@ -4042,7 +4255,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/gemini-compat-pdf-responses-grounding",
@@ -4053,7 +4266,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/gpt61-sol-subscription-long-context",
@@ -4064,7 +4277,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/gpt63-persistent-reasoning-usage-log",
@@ -4075,7 +4288,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/grok-upstream-user-agent",
@@ -4086,7 +4299,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/group-model-allowlist-schema-repair",
@@ -4097,7 +4310,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/group-model-pricing-ui",
@@ -4108,7 +4321,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/issue-5148-stream-partial-usage-billing",
@@ -4119,7 +4332,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/issue-5152-classifier-multi-system-entries",
@@ -4130,7 +4343,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/issue-7850-admin-bootstrap-hardening",
@@ -4141,7 +4354,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/issue-8118-responses-created-at",
@@ -4152,7 +4365,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/issue-8519-cyber-transcript-overflow",
@@ -4163,7 +4376,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/issue-8992-image-safety-risk-control",
@@ -4174,7 +4387,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/moderation-anthropic-url-image",
@@ -4185,7 +4398,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/openai-alpha-search-403-account-penalty",
@@ -4196,7 +4409,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/openai-capacity-shed-stream-recovery",
@@ -4207,7 +4420,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/openai-oauth-429-quota-scheduling",
@@ -4218,7 +4431,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/openai-proxy-stream-circuit-fail-open",
@@ -4229,7 +4442,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/openai-spark-model-429-rate-limit",
@@ -4240,7 +4453,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/openai-stream-idle-failover-budget",
@@ -4251,7 +4464,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/openai-stream-usage-limit",
@@ -4262,7 +4475,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/openai-ttft-setting-ui",
@@ -4273,7 +4486,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/openai-upstream-endpoint-observability",
@@ -4284,7 +4497,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/openai-video-read-dynamic-plan-probe",
@@ -4295,7 +4508,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/openai-ws-passthrough-close-frame-race",
@@ -4306,7 +4519,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/payment-order-type-refund-hold",
@@ -4317,7 +4530,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/pending-oauth-captcha-submit-gate",
@@ -4328,7 +4541,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/pr7114-p0-p1-regressions",
@@ -4339,7 +4552,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/pre-release-high-audit-fixes",
@@ -4350,7 +4563,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/proxy-selector-account-count",
@@ -4361,7 +4574,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/release-version-before-tag",
@@ -4372,7 +4585,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/setup-test-errcheck-close",
@@ -4383,7 +4596,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/subscription-daily-midnight-reset",
@@ -4394,7 +4607,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/tencent-captcha-region-csp",
@@ -4405,7 +4618,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/upstream-url-path-segment-validation",
@@ -4416,7 +4629,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/usage-billing-deleted-key",
@@ -4427,7 +4640,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/vue-i18n-ghsa-9qc3-h48f-7h96",
@@ -4438,7 +4651,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:fix/ws-bridge-reconcile-8302",
@@ -4449,7 +4662,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:main",
@@ -4460,7 +4673,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api-main",
@@ -4472,7 +4685,7 @@
         "status": "pinned",
         "kind": "upstream_branch",
         "source": "branches.json",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api-hot-forks",
@@ -4484,7 +4697,7 @@
         "status": "catalogued",
         "kind": "derived_fork_set",
         "source": "branches.json",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:perf/gateway-json-span-rewrites",
@@ -4495,7 +4708,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:preview",
@@ -4506,7 +4719,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:preview-dev",
@@ -4517,7 +4730,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:revert-5394-fix/issue-5388-risk-control-fail-closed",
@@ -4528,7 +4741,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:revert-7110-codex/bug-batch-image-access-session",
@@ -4539,7 +4752,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "branch_key": "sub2api:revert/inline-account-filters",
@@ -4550,7 +4763,7 @@
         "protected": false,
         "status": "observed",
         "source": "projects.json.branch_snapshot",
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       }
     ],
     "lineage": [
@@ -4572,7 +4785,7 @@
           "steipete/CLIProxyAPI"
         ],
         "errors": [],
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "family_id": "sub2api",
@@ -4592,7 +4805,7 @@
           "Tinghecui/sub2api"
         ],
         "errors": [],
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "family_id": "antigravity_claude_proxy",
@@ -4612,7 +4825,7 @@
           "ruwiss/antigravity-kiro-claude-proxy"
         ],
         "errors": [],
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "family_id": "opencodex",
@@ -4632,7 +4845,7 @@
           "AaronZ345/opencodex"
         ],
         "errors": [],
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "family_id": "omniroute",
@@ -4652,7 +4865,7 @@
           "funcodingdev/omniroute"
         ],
         "errors": [],
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       },
       {
         "family_id": "ebi_agent_chat_relay",
@@ -4672,7 +4885,7 @@
           "celestialeye/ebi-agent-chat-relay"
         ],
         "errors": [],
-        "observed_at": "2026-12-31T00:00:00Z"
+        "observed_at": "2026-12-31T05:21:19Z"
       }
     ],
     "source_ledgers": [
@@ -4681,6 +4894,81 @@
       "branches.json",
       "lineage.json"
     ],
-    "last_reconciled_at": "2026-12-31T00:00:00Z"
+    "last_reconciled_at": "2026-12-31T05:21:19Z",
+    "relationship_records": [
+      {
+        "relationship_id": "rel-omniroute-9router-derived-fork",
+        "relation_type": "derived_from",
+        "status": "observed",
+        "from_project_id": "omniroute",
+        "from_repo": "cheaper-inference/OmniRoute",
+        "to_project_id": "router9",
+        "to_repo": "decolua/9router",
+        "observed_at": "2026-12-31T05:21:19Z",
+        "notes": "OmniRoute README describes the project as a fork of 9router. This is a source-lineage relation, separate from GitHub fork metadata."
+      },
+      {
+        "relationship_id": "rel-omniroute-cliproxyapi-implementation-source",
+        "relation_type": "implementation_source",
+        "status": "observed",
+        "from_project_id": "omniroute",
+        "from_repo": "cheaper-inference/OmniRoute",
+        "to_project_id": "cliproxyapi",
+        "to_repo": "router-for-me/CLIProxyAPI",
+        "observed_at": "2026-12-31T05:21:19Z",
+        "notes": "OmniRoute README describes a TypeScript port of CLIProxyAPI. This is an implementation-source relation, not a GitHub parent relation."
+      },
+      {
+        "relationship_id": "rel-crs-sub2api-historical-predecessor",
+        "relation_type": "historical_predecessor",
+        "status": "observed",
+        "from_project_id": "claude_relay_service",
+        "from_repo": "Wei-Shaw/claude-relay-service",
+        "to_project_id": "sub2api",
+        "to_repo": "Wei-Shaw/sub2api",
+        "observed_at": "2026-12-31T05:21:19Z",
+        "notes": "CRS README directs users to the new generation CRS 2.0, sub2api. Keep the predecessor in the Sub2API family and avoid duplicate architecture counts."
+      },
+      {
+        "relationship_id": "rel-cockpit-tools-cliproxyapi-reference",
+        "relation_type": "references",
+        "status": "observed",
+        "from_project_id": "cockpit_tools",
+        "from_repo": "jlcodes99/cockpit-tools",
+        "to_project_id": "cliproxyapi",
+        "to_repo": "router-for-me/CLIProxyAPI",
+        "observed_at": "2026-12-31T05:21:19Z",
+        "notes": "cockpit-tools README references CLIProxyAPI. Direct runtime dependency remains pending source verification."
+      },
+      {
+        "relationship_id": "rel-cockpit-tools-antigravity-manager-reference",
+        "relation_type": "references",
+        "status": "observed",
+        "from_project_id": "cockpit_tools",
+        "from_repo": "jlcodes99/cockpit-tools",
+        "to_project_id": "antigravity_manager",
+        "to_repo": "lbjlaq/Antigravity-Manager",
+        "observed_at": "2026-12-31T05:21:19Z",
+        "notes": "cockpit-tools README references Antigravity-Manager. This does not establish a parent-child implementation relationship."
+      },
+      {
+        "relationship_id": "rel-opencode-auth-identity-assumption",
+        "relation_type": "identity_assumption",
+        "status": "pending",
+        "from_project_id": "opencode_antigravity_auth",
+        "from_repo": "NoeFabris/opencode-antigravity-auth",
+        "to_project_id": null,
+        "to_repo": "cortexkit/antigravity-auth",
+        "observed_at": "2026-12-31T05:21:19Z",
+        "notes": "The user supplied a project name only. No fork, transfer or merge evidence was found between the assumed NoeFabris repository and the cortexkit package."
+      }
+    ],
+    "relationship_summary": {
+      "total": 6,
+      "observed": 5,
+      "pending": 1,
+      "source": "lineage.json.relationship_records",
+      "observed_at": "2026-12-31T05:21:19Z"
+    }
   }
 }
