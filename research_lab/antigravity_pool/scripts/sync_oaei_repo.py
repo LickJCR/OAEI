@@ -33,7 +33,7 @@ ACTIVE_STATE = DEPLOY_STATE_DIR / "active.json"
 LAST_FAILURE = DEPLOY_STATE_DIR / "last_failure.json"
 LOCK_FILE = DEPLOY_STATE_DIR / "sync.lock"
 WEBHOOK_UNIT = "oaei-agy-pool-webhook.service"
-PORTAL_SITE_DIR = INSTALL_ROOT / "portal" / "site"
+PORTAL_SITE_DIR = Path(os.environ.get("OAEI_PORTAL_SITE_DIR", "/data/oaei-agy-pool/first-wave/portal/site"))
 PORTAL_ASSETS = {
     "index.html": Path("site/index.html"),
     "research-taxonomy.json": Path("research_lab/antigravity_pool/ledger/research-taxonomy.json"),
