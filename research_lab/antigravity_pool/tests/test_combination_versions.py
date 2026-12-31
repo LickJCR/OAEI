@@ -203,6 +203,7 @@ class OperatorTests(unittest.TestCase):
         self.assertEqual(self.send("POST",operator.API,headers,{**body,"command":"x"})[0],400)
         self.assertEqual(self.send("POST",operator.API,headers,{**body,"action":"seed"})[0],400)
         self.assertEqual(self.transport.call_count,1)
+        self.transport.return_value = {"report": {"generation": 2, "request": body}, "assets": {}}
         self.assertEqual(self.send("POST",operator.API,headers,body)[0],200)
         self.transport.assert_called_with(body)
         self.app.verify=lambda *args:False
@@ -218,3 +219,41 @@ class OperatorTests(unittest.TestCase):
             operator.exchange({"action":"update", "keys":["shell text"]})
             self.assertNotIn("shell text", " ".join(run.call_args.args[0]))
             self.assertIn(b"shell text", run.call_args.kwargs["input"])
+
+    def test_local_socket_matches_client_uid_and_direction(self):
+        with patch.object(operator.os, "getuid", return_value=501), patch.object(operator.subprocess, "run") as run:
+            run.return_value.stdout = "p1\nu501\nn127.0.0.1:18401->127.0.0.1:49155\np2\nu502\nn127.0.0.1:49155->127.0.0.1:18401"
+            self.assertFalse(operator.same_user(49155, 18401))
+            run.return_value.stdout = "p2\nu501\nn127.0.0.1:49155->127.0.0.1:18401"
+            self.assertTrue(operator.same_user(49155, 18401))
+            self.assertIn("-b", run.call_args.args[0])
+            run.side_effect = OSError()
+            self.assertFalse(operator.same_user(49155, 18401))
+
+    def test_public_stylesheet_does_not_open_a_session(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.app.site = Path(tmp)
+            (self.app.site / "updates.css").write_text("body {}")
+            self.app.verify = Mock(return_value=False)
+            status, headers = self.send("GET", "/updates.css")
+            self.assertEqual(status, 200)
+            self.assertNotIn("X-OAEI-Intent", headers)
+            self.app.verify.assert_not_called()
+            self.assertEqual(self.send("GET", "/combination-versions.json")[0], 403)
+            self.assertEqual(self.send("GET", operator.API)[0], 403)
+            self.transport.assert_not_called()
+
+    def test_lost_response_reconciles_once_without_repeating_the_mutation(self):
+        body = {"action": "update", "id": "d" * 32, "version": "a" * 64, "keys": ["stack:org/repo"]}
+        self.transport.side_effect = [operator.PanelError(502, "lost"), {"report": {"request": body}, "assets": {}}]
+        self.assertEqual(self.app.execute(body)["report"]["request"], body)
+        self.assertEqual([call.args[0] for call in self.transport.call_args_list], [body, {"action": "status"}])
+
+    def test_unconfirmed_write_and_mismatched_receipt_do_not_report_success(self):
+        body = {"action": "rollback", "id": "f" * 32, "keys": ["stack:org/repo"], "version": "a" * 64}
+        self.transport.side_effect = [operator.PanelError(502, "lost"),
+                                      {"report": {"request": {**body, "keys": []}}, "assets": {}}]
+        with self.assertRaises(operator.PanelError) as error:
+            self.app.execute(body)
+        self.assertEqual(error.exception.code, 502)
+        self.assertEqual([c.args[0]["action"] for c in self.transport.call_args_list], ["rollback", "status"])

@@ -32,8 +32,10 @@ class PanelError(Exception):
 def same_user(peer, port):
     """A loopback socket alone does not identify a user on a shared Mac."""
     try:
-        lines = subprocess.run(["/usr/sbin/lsof", "-nP", "-iTCP:" + str(peer), "-sTCP:ESTABLISHED", "-Fpun"],
-                               capture_output=True, text=True, timeout=4, check=True).stdout.splitlines()
+        # A background LaunchAgent must not wait for mounted network volumes.
+        lines = subprocess.run(["/usr/sbin/lsof", "-nP", "-b", "-w", "-a", "-u", str(os.getuid()),
+                                "-iTCP:" + str(peer), "-sTCP:ESTABLISHED", "-Fpun"],
+                               capture_output=True, text=True, timeout=18, check=True).stdout.splitlines()
     except (OSError, subprocess.SubprocessError):
         return False
     owner = None
@@ -81,10 +83,18 @@ class Operator(ThreadingHTTPServer):
         self.expires = 0
         self.cache = None
 
+    def read_through(self):
+        for attempt in range(2):
+            try:
+                return self.transport({"action": "status"})
+            except PanelError as exc:
+                if exc.code != 502 or attempt:
+                    raise
+
     def status(self, refresh=False):
         with self.guard:
             if refresh or time.monotonic() >= self.expires:
-                self.cache = self.transport({"action": "status"})
+                self.cache = self.read_through()
                 self.expires = time.monotonic() + 15
             return self.cache
 
@@ -92,7 +102,20 @@ class Operator(ThreadingHTTPServer):
         if not self.apply.acquire(blocking=False):
             raise PanelError(409, "已有操作正在执行，请稍后刷新")
         try:
-            result = self.transport(body)
+            try:
+                result = self.transport(body)
+            except PanelError as exc:
+                with self.guard:
+                    self.expires = 0
+                if exc.code != 502:
+                    raise
+                # A disconnected SSH client does not tell us whether the
+                # atomic switch completed. Never retry a write, only reread.
+                result = self.read_through()
+                if result["report"].get("request") != body:
+                    raise PanelError(502, "操作结果待确认，请刷新核对最近记录。未自动重复提交。") from exc
+            if result["report"].get("request") != body:
+                raise PanelError(502, "操作回执与请求不匹配，请核对记录")
             with self.guard:
                 self.cache, self.expires = result, time.monotonic() + 15
             return result
@@ -143,6 +166,14 @@ class Handler(BaseHTTPRequestHandler):
             if route != API or origin not in server.origins:
                 raise PanelError(403, "来源未授权")
             return self.reply(204)
+        # Public static assets contain no session material. Protect every live
+        # ledger, intent response and mutation with a fresh local owner check.
+        if self.command == "GET":
+            name = route.removeprefix("/") or "index.html"
+            if name in STATIC:
+                return self.reply(200, (server.site / name).read_bytes(), STATIC[name])
+            if name == "favicon.ico":
+                return self.reply(204)
         if not server.verify(self.client_address[1], server.server_port):
             raise PanelError(403, "请使用当前 Mac 登录用户打开面板")
         if self.command == "POST":
@@ -165,10 +196,6 @@ class Handler(BaseHTTPRequestHandler):
         if route == API:
             return self.reply(200, server.status(target.query == "refresh=1")["report"], nonce=True)
         name = route.removeprefix("/") or "index.html"
-        if name in STATIC:
-            return self.reply(200, (server.site / name).read_bytes(), STATIC[name])
-        if name == "favicon.ico":
-            return self.reply(204)
         prefix = "research_lab/antigravity_pool/ledger/"
         if name.startswith(prefix):
             name = name[len(prefix):]

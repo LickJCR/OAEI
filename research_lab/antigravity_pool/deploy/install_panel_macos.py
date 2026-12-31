@@ -65,16 +65,16 @@ def main():
     python = "/opt/homebrew/bin/python3" if Path("/opt/homebrew/bin/python3").is_file() else sys.executable
     config = {"Label": LABEL, "ProgramArguments": [python, "-I", "-B", str(release / "panel_operator.py"),
               "--site", str(release)], "RunAtLoad": True, "KeepAlive": True, "ThrottleInterval": 10,
-              "ProcessType": "Background", "WorkingDirectory": str(release), "Umask": 0o077}
+              "ProcessType": "Adaptive", "WorkingDirectory": str(release), "Umask": 0o077}
     if live:
         ctl("bootout", SERVICE)
     try:
         replace(plistlib.dumps(config))
         ctl("bootstrap", DOMAIN, str(AGENT))
         opener = build_opener(ProxyHandler({}))
-        for _ in range(24):
+        for _ in range(60):
             try:
-                with opener.open("http://127.0.0.1:18401/updates.js", timeout=5) as response:
+                with opener.open("http://127.0.0.1:18401/updates.js", timeout=10) as response:
                     if response.read() == (release / "updates.js").read_bytes():
                         print("Operator ready at http://127.0.0.1:18401/#updates")
                         return
