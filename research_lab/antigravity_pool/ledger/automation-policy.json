@@ -57,6 +57,7 @@
       "enabled": true,
       "approval_required": false,
       "action": "GET /user and GET /rate_limit",
+      "systemd_unit": "oaei-agy-pool-auth-health.timer",
       "writes": ["runtime status only"],
       "failure_action": "mark_auth_pending_and_skip_network_jobs"
     },

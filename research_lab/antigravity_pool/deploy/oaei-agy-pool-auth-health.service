@@ -1,0 +1,22 @@
+[Unit]
+Description=Check OAEI GitHub authentication and rate limit
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/opt/oaei-agy-pool/app/scripts/github_auth_health.py
+
+[Service]
+Type=oneshot
+User=oaei
+Group=oaei
+WorkingDirectory=/opt/oaei-agy-pool/app
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-/etc/oaei-agy-pool/github.env
+ExecStart=/usr/bin/python3 /opt/oaei-agy-pool/app/scripts/github_auth_health.py --output /var/lib/oaei-agy-pool/deploy/github-auth-status.json --portal-output /data/oaei-agy-pool/first-wave/portal/site/github-auth-status.json
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/oaei-agy-pool/deploy /data/oaei-agy-pool/first-wave/portal/site
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+TimeoutStartSec=60s

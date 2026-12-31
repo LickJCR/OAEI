@@ -36,6 +36,22 @@
       "credential_source": "GITHUB_TOKEN environment variable only"
     },
     {
+      "id": "github_auth_health",
+      "cadence": "every 6 hours",
+      "systemd_unit": "oaei-agy-pool-auth-health.timer",
+      "command": "/usr/bin/python3 /opt/oaei-agy-pool/app/scripts/github_auth_health.py --output /var/lib/oaei-agy-pool/deploy/github-auth-status.json --portal-output /data/oaei-agy-pool/first-wave/portal/site/github-auth-status.json",
+      "network_required": true,
+      "automation_mode": "automatic",
+      "quota_class": "low",
+      "enabled": true,
+      "estimated_api_requests": 2,
+      "writes": [
+        "/var/lib/oaei-agy-pool/deploy/github-auth-status.json",
+        "/data/oaei-agy-pool/first-wave/portal/site/github-auth-status.json"
+      ],
+      "credential_source": "GITHUB_TOKEN environment variable only"
+    },
+    {
       "id": "github_webhook_worker",
       "cadence": "every 30 seconds",
       "systemd_unit": "oaei-agy-pool-webhook-worker.timer",

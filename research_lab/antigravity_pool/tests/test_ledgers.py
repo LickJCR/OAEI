@@ -11,8 +11,9 @@ from research_lab.antigravity_pool.scripts.collect_lineage import collect_lineag
 from research_lab.antigravity_pool.scripts import sync_oaei_repo
 from research_lab.antigravity_pool.scripts.sync_taxonomy import reconcile_taxonomy
 from research_lab.antigravity_pool.scripts.automation_plan import build_plan, current_inventory
-from research_lab.antigravity_pool.scripts.automation_watch import build_status
+from research_lab.antigravity_pool.scripts.automation_watch import build_status as build_watch_status
 from research_lab.antigravity_pool.scripts.github_auth import configured_token
+from research_lab.antigravity_pool.scripts.github_auth_health import build_status as build_auth_status
 from research_lab.antigravity_pool.scripts.validate_ledgers import validate
 
 
@@ -45,7 +46,7 @@ class LedgerTests(unittest.TestCase):
         self.assertFalse(plan["apply"]["allowed"])
 
     def test_automation_watch_only_prepares_update_and_never_auto_applies(self) -> None:
-        unchanged = build_status(
+        unchanged = build_watch_status(
             "a" * 40,
             "a" * 40,
             checked_at="2026-12-31T00:00:00Z",
@@ -54,7 +55,7 @@ class LedgerTests(unittest.TestCase):
         )
         self.assertEqual(unchanged["status"], "unchanged")
         self.assertFalse(unchanged["update_plan"]["auto_apply"])
-        changed = build_status(
+        changed = build_watch_status(
             "b" * 40,
             "a" * 40,
             checked_at="2026-12-31T00:00:00Z",
@@ -68,6 +69,24 @@ class LedgerTests(unittest.TestCase):
         self.assertIsNone(configured_token("REPLACE_WITH_FINE_GRAINED_PAT"))
         self.assertIsNone(configured_token("  "))
         self.assertEqual(configured_token("ghp_example_value"), "ghp_example_value")
+
+    def test_github_auth_health_is_zero_request_when_token_is_missing(self) -> None:
+        status = build_auth_status(checked_at="2026-12-31T00:00:00Z", token_configured=False)
+        self.assertEqual(status["status"], "not_configured")
+        self.assertEqual(status["requests_made"], 0)
+
+    def test_github_auth_health_keeps_only_non_secret_rate_fields(self) -> None:
+        status = build_auth_status(
+            checked_at="2026-12-31T00:00:00Z",
+            token_configured=True,
+            user_http=200,
+            user={"login": "LickJCR", "token": "must-not-copy"},
+            rate_http=200,
+            rate={"resources": {"core": {"limit": 5000, "remaining": 4998, "used": 2, "reset": 123}}},
+        )
+        self.assertEqual(status["status"], "authenticated")
+        self.assertEqual(status["rate_remaining"], 4998)
+        self.assertNotIn("must-not-copy", json.dumps(status))
 
     def test_priority_projects_and_research_candidates_are_recorded(self) -> None:
         projects = json.loads((ROOT / "ledger" / "projects.json").read_text(encoding="utf-8"))["projects"]

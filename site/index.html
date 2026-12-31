@@ -691,6 +691,7 @@
       "automation-policy.json"
     ];
     const automationStatusCandidates = ["automation-status.json"];
+    const automationAuthStatusCandidates = ["github-auth-status.json"];
     const automationModeLabels = { automatic: "自动", prepare_only: "只生成计划", manual: "人工批准", disabled: "关闭" };
     const automationQuotaLabels = { none: "不消耗 API", low: "低消耗", event_scoped: "按事件", guarded: "受控", manual: "手动", blocked: "阻断" };
     // Embedded baseline keeps the table visible when index.html is opened directly.
@@ -821,7 +822,7 @@
     loadTaxonomy();
     window.setInterval(loadTaxonomy, 60_000);
 
-    function renderAutomation(policy, status = null) {
+    function renderAutomation(policy, status = null, authStatus = null) {
       const jobs = policy.jobs || [];
       const enabled = jobs.filter((job) => job.enabled).length;
       const guarded = jobs.filter((job) => ["prepare_only", "manual"].includes(job.default_mode)).length;
@@ -855,7 +856,14 @@
           : status?.status === "unavailable"
             ? "OAEI 源码版本巡检暂不可用，保留当前版本。"
             : "OAEI 源码版本状态等待服务器回读。";
-      automationNote.textContent = `策略 ${policy.policy_id || "未标记"} · 服务器 GitHub 认证 ${auth.server_auth_status === "configured" ? "已配置" : "需回读"} · ${statusText} 全量递归 Fork 扫描和全局代码搜索保持关闭。当前页面生成维护计划，不直接执行发布。`;
+      const liveAuth = authStatus?.status === "authenticated"
+        ? `已认证 ${escapeHtml(authStatus.login || "") } · 剩余 ${escapeHtml(authStatus.rate_remaining ?? "unknown")}`
+        : authStatus?.status === "not_configured"
+          ? "未配置 PAT"
+          : authStatus?.status === "unauthorized"
+            ? "PAT 未通过认证"
+            : "需回读";
+      automationNote.innerHTML = `策略 ${escapeHtml(policy.policy_id || "未标记")} · 服务器 GitHub 认证 ${liveAuth} · ${escapeHtml(statusText)} 全量递归 Fork 扫描和全局代码搜索保持关闭。当前页面生成维护计划，不直接执行发布。`;
       document.documentElement.dataset.automationState = "loaded";
     }
 
@@ -878,7 +886,19 @@
               // A missing status file is expected on a fresh local checkout.
             }
           }
-          renderAutomation(policy, status);
+          let authStatus = null;
+          for (const authSource of automationAuthStatusCandidates) {
+            try {
+              const authResponse = await fetch(authSource, { cache: "no-store" });
+              if (authResponse.ok) {
+                authStatus = await authResponse.json();
+                break;
+              }
+            } catch (_error) {
+              // A missing auth status is expected before the first server check.
+            }
+          }
+          renderAutomation(policy, status, authStatus);
           return;
         } catch (error) {
           errors.push(`${source}: ${error.message}`);

@@ -1,0 +1,11 @@
+[Unit]
+Description=Check OAEI GitHub authentication every six hours
+
+[Timer]
+OnCalendar=*-*-* 00/6:10:00 UTC
+RandomizedDelaySec=90s
+Persistent=true
+Unit=oaei-agy-pool-auth-health.service
+
+[Install]
+WantedBy=timers.target
