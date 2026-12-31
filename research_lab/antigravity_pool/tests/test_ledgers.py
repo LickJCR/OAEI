@@ -148,6 +148,26 @@ class LedgerTests(unittest.TestCase):
             else:
                 self.assertEqual(nodes[node["parent_id"]][0], "L2", node_id)
 
+    def test_l2_test_groups_matrix_covers_each_second_layer_once(self) -> None:
+        taxonomy = json.loads((ROOT / "ledger" / "research-taxonomy.json").read_text(encoding="utf-8"))
+        matrix = json.loads((ROOT / "ledger" / "test-groups.json").read_text(encoding="utf-8"))
+        levels = {level["id"]: level["nodes"] for level in taxonomy["levels"]}
+        l1_ids = {node["id"] for node in levels["L1"]}
+        l2_by_id = {node["id"]: node for node in levels["L2"]}
+        l3_by_id = {node["id"]: node for node in levels["L3"]}
+        groups = matrix["groups"]
+        self.assertEqual(len(groups), 16)
+        self.assertEqual({group["l2_id"] for group in groups}, set(l2_by_id))
+        self.assertEqual(len({group["group_id"] for group in groups}), 16)
+        self.assertEqual(len({group["credential_slot"] for group in groups}), 16)
+        for group in groups:
+            self.assertIn(group["l1_id"], l1_ids)
+            self.assertEqual(l2_by_id[group["l2_id"]]["parent_id"], group["l1_id"])
+            self.assertTrue(group["test_metrics"])
+            for variant in group["l3_variants"]:
+                self.assertIn(variant["id"], l3_by_id)
+                self.assertEqual(l3_by_id[variant["id"]]["parent_id"], group["l2_id"])
+
     def test_portal_assets_follow_validated_release_and_restore(self) -> None:
         original_portal_dir = sync_oaei_repo.PORTAL_SITE_DIR
         with tempfile.TemporaryDirectory() as directory:

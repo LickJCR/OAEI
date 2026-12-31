@@ -1,0 +1,581 @@
+{
+  "schema_version": "1.0",
+  "matrix_id": "agy-pool-l2-test-groups-v1",
+  "observed_at": "2026-12-31T06:58:19Z",
+  "definition": "按三层 taxonomy 的 16 个第二层节点建立独立测试组。每组固定第一层核心、第二层管理或控制面、第三层变体集合和凭据槽位，使用统一指标进行横向比较。",
+  "group_count": 16,
+  "credential_policy": {
+    "real_credentials_in_repository": false,
+    "credential_slot_is_reference_only": true,
+    "credential_status_default": "pending_provisioning",
+    "isolation_rule": "每个测试组使用独立工作目录、运行配置、结果目录和凭据引用。真实 token、OAuth refresh token、cookie 或账号 JSON 不写入仓库。",
+    "shared_token_exception": "如果上游只允许复用同一 provider credential，仍保留独立 credential_slot，并在运行结果中标记共享凭据，避免把凭据共享误认为行为一致。"
+  },
+  "metric_set_id": "default-gateway-comparison-v1",
+  "metric_definitions": [
+    {
+      "id": "success_rate",
+      "label": "请求成功率",
+      "unit": "ratio",
+      "applicability": "common",
+      "definition": "固定请求集中的成功请求数除以总请求数。"
+    },
+    {
+      "id": "latency_p50_p95_ms",
+      "label": "延迟 p50/p95",
+      "unit": "ms",
+      "applicability": "common",
+      "definition": "从入口收到请求到返回最终响应的 p50 和 p95 延迟。"
+    },
+    {
+      "id": "auth_recovery_rate",
+      "label": "认证恢复率",
+      "unit": "ratio",
+      "applicability": "conditional",
+      "definition": "出现 401、OAuth 过期或账号失效后，自动刷新、切换或重试恢复成功的比例。"
+    },
+    {
+      "id": "rate_limit_recovery",
+      "label": "限流恢复表现",
+      "unit": "events",
+      "applicability": "conditional",
+      "definition": "429 或配额耗尽后的退避、切换、重试次数和最终结果。"
+    },
+    {
+      "id": "fallback_success_rate",
+      "label": "故障转移成功率",
+      "unit": "ratio",
+      "applicability": "conditional",
+      "definition": "主上游失败后，备用账号、备用 provider 或备用 route 成功接管的比例。"
+    },
+    {
+      "id": "quota_consumption",
+      "label": "配额消耗",
+      "unit": "provider_units",
+      "applicability": "conditional",
+      "definition": "请求前后配额变化、账号分配和剩余额度。"
+    },
+    {
+      "id": "error_class_distribution",
+      "label": "错误分类分布",
+      "unit": "count_by_class",
+      "applicability": "common",
+      "definition": "按认证、限流、上游、网关、超时和数据错误分类统计。"
+    },
+    {
+      "id": "concurrency_stability",
+      "label": "并发稳定性",
+      "unit": "ratio_and_ms",
+      "applicability": "common",
+      "definition": "固定并发阶梯下的成功率、排队时间、p95 延迟和错误增长。"
+    },
+    {
+      "id": "restart_recovery_time",
+      "label": "重启恢复时间",
+      "unit": "seconds",
+      "applicability": "common",
+      "definition": "进程或容器重启后恢复健康、恢复账号池和接受首个成功请求所需时间。"
+    },
+    {
+      "id": "isolation_integrity",
+      "label": "隔离完整性",
+      "unit": "pass_fail",
+      "applicability": "common",
+      "definition": "凭据、账号选择、缓存、配额和结果不会跨测试组串用。"
+    }
+  ],
+  "groups": [
+    {
+      "sequence": 1,
+      "group_id": "test-manager-native",
+      "l1_id": "core-cliproxyapi",
+      "l1_name": "CLIProxyAPI",
+      "l2_id": "manager-native",
+      "l2_name": "CPA 内置管理面",
+      "l2_status": "control",
+      "l3_variants": [
+        {
+          "id": "overlay-key-billing",
+          "parent_id": "manager-native",
+          "name": "cpa-plugin-key-billing",
+          "status": "overlay"
+        },
+        {
+          "id": "overlay-credential-converter",
+          "parent_id": "manager-native",
+          "name": "antigravity-cpa-converter",
+          "status": "overlay"
+        },
+        {
+          "id": "overlay-usage-keeper",
+          "parent_id": "manager-native",
+          "name": "cpa-usage-keeper",
+          "status": "overlay"
+        }
+      ],
+      "credential_slot": "credential-slot-001",
+      "credential_status": "pending_provisioning",
+      "test_metrics": [
+        "success_rate",
+        "latency_p50_p95_ms",
+        "auth_recovery_rate",
+        "rate_limit_recovery",
+        "fallback_success_rate",
+        "quota_consumption",
+        "error_class_distribution",
+        "concurrency_stability",
+        "restart_recovery_time",
+        "isolation_integrity"
+      ],
+      "readiness": "baseline_deployed",
+      "notes": "现有 CPA 内置管理面基线。"
+    },
+    {
+      "sequence": 2,
+      "group_id": "test-manager-legacy",
+      "l1_id": "core-cliproxyapi",
+      "l1_name": "CLIProxyAPI",
+      "l2_id": "manager-legacy",
+      "l2_name": "CPA-Manager Legacy",
+      "l2_status": "maintenance_hold",
+      "l3_variants": [],
+      "credential_slot": "credential-slot-002",
+      "credential_status": "pending_provisioning",
+      "test_metrics": [
+        "success_rate",
+        "latency_p50_p95_ms",
+        "auth_recovery_rate",
+        "rate_limit_recovery",
+        "fallback_success_rate",
+        "quota_consumption",
+        "error_class_distribution",
+        "concurrency_stability",
+        "restart_recovery_time",
+        "isolation_integrity"
+      ],
+      "readiness": "hold",
+      "notes": "历史管理器处于维护冻结，先保留对照组。"
+    },
+    {
+      "sequence": 3,
+      "group_id": "test-manager-cpamp-server",
+      "l1_id": "core-cliproxyapi",
+      "l1_name": "CLIProxyAPI",
+      "l2_id": "manager-cpamp-server",
+      "l2_name": "CPA Manager Plus Manager Server",
+      "l2_status": "candidate",
+      "l3_variants": [
+        {
+          "id": "variant-cpamp-panel",
+          "parent_id": "manager-cpamp-server",
+          "name": "CPA Manager Plus Panel Mode",
+          "status": "variant"
+        }
+      ],
+      "credential_slot": "credential-slot-003",
+      "credential_status": "pending_provisioning",
+      "test_metrics": [
+        "success_rate",
+        "latency_p50_p95_ms",
+        "auth_recovery_rate",
+        "rate_limit_recovery",
+        "fallback_success_rate",
+        "quota_consumption",
+        "error_class_distribution",
+        "concurrency_stability",
+        "restart_recovery_time",
+        "isolation_integrity"
+      ],
+      "readiness": "candidate",
+      "notes": "CPAMP Manager Server 候选，需完成运行边界验证。"
+    },
+    {
+      "sequence": 4,
+      "group_id": "test-manager-dashboard",
+      "l1_id": "core-cliproxyapi",
+      "l1_name": "CLIProxyAPI",
+      "l2_id": "manager-dashboard",
+      "l2_name": "CPA-Dashboard",
+      "l2_status": "candidate",
+      "l3_variants": [
+        {
+          "id": "companion-zero-limit",
+          "parent_id": "manager-dashboard",
+          "name": "ZeroLimit",
+          "status": "companion"
+        },
+        {
+          "id": "companion-quotio",
+          "parent_id": "manager-dashboard",
+          "name": "Quotio",
+          "status": "companion"
+        },
+        {
+          "id": "overlay-balance-monitor",
+          "parent_id": "manager-dashboard",
+          "name": "dsh-balance-monitor",
+          "status": "overlay"
+        }
+      ],
+      "credential_slot": "credential-slot-004",
+      "credential_status": "pending_provisioning",
+      "test_metrics": [
+        "success_rate",
+        "latency_p50_p95_ms",
+        "auth_recovery_rate",
+        "rate_limit_recovery",
+        "fallback_success_rate",
+        "quota_consumption",
+        "error_class_distribution",
+        "concurrency_stability",
+        "restart_recovery_time",
+        "isolation_integrity"
+      ],
+      "readiness": "candidate",
+      "notes": "CPA-Dashboard 候选，需完成管理入口和账号控制验证。"
+    },
+    {
+      "sequence": 5,
+      "group_id": "test-manager-home-hmc",
+      "l1_id": "core-cliproxyapi",
+      "l1_name": "CLIProxyAPI",
+      "l2_id": "manager-home-hmc",
+      "l2_name": "CPA Home + HMC",
+      "l2_status": "candidate",
+      "l3_variants": [
+        {
+          "id": "variant-home-embedded-hmc",
+          "parent_id": "manager-home-hmc",
+          "name": "Home 内嵌 HMC",
+          "status": "variant"
+        },
+        {
+          "id": "variant-home-separate-hmc",
+          "parent_id": "manager-home-hmc",
+          "name": "Home 独立 HMC",
+          "status": "variant"
+        },
+        {
+          "id": "variant-home-sqlite",
+          "parent_id": "manager-home-hmc",
+          "name": "Home local SQLite",
+          "status": "variant"
+        },
+        {
+          "id": "variant-home-sqlite-cluster",
+          "parent_id": "manager-home-hmc",
+          "name": "Home SQLite cluster",
+          "status": "variant"
+        },
+        {
+          "id": "variant-home-postgres-cluster",
+          "parent_id": "manager-home-hmc",
+          "name": "Home PostgreSQL cluster",
+          "status": "variant"
+        }
+      ],
+      "credential_slot": "credential-slot-005",
+      "credential_status": "pending_provisioning",
+      "test_metrics": [
+        "success_rate",
+        "latency_p50_p95_ms",
+        "auth_recovery_rate",
+        "rate_limit_recovery",
+        "fallback_success_rate",
+        "quota_consumption",
+        "error_class_distribution",
+        "concurrency_stability",
+        "restart_recovery_time",
+        "isolation_integrity"
+      ],
+      "readiness": "candidate",
+      "notes": "Home + HMC 候选，第三层包含包装和存储变体。"
+    },
+    {
+      "sequence": 6,
+      "group_id": "test-manager-antigravity-priority",
+      "l1_id": "core-cliproxyapi",
+      "l1_name": "CLIProxyAPI",
+      "l2_id": "manager-antigravity-priority",
+      "l2_name": "antigravity-priority 调度扩展",
+      "l2_status": "candidate",
+      "l3_variants": [],
+      "credential_slot": "credential-slot-006",
+      "credential_status": "pending_provisioning",
+      "test_metrics": [
+        "success_rate",
+        "latency_p50_p95_ms",
+        "auth_recovery_rate",
+        "rate_limit_recovery",
+        "fallback_success_rate",
+        "quota_consumption",
+        "error_class_distribution",
+        "concurrency_stability",
+        "restart_recovery_time",
+        "isolation_integrity"
+      ],
+      "readiness": "overlay_candidate",
+      "notes": "调度扩展需要挂接到一个父管理器后执行。"
+    },
+    {
+      "sequence": 7,
+      "group_id": "test-manager-cockpit-tools",
+      "l1_id": "core-cliproxyapi",
+      "l1_name": "CLIProxyAPI",
+      "l2_id": "manager-cockpit-tools",
+      "l2_name": "cockpit-tools 控制面候选",
+      "l2_status": "candidate",
+      "l3_variants": [],
+      "credential_slot": "credential-slot-007",
+      "credential_status": "pending_provisioning",
+      "test_metrics": [
+        "success_rate",
+        "latency_p50_p95_ms",
+        "auth_recovery_rate",
+        "rate_limit_recovery",
+        "fallback_success_rate",
+        "quota_consumption",
+        "error_class_distribution",
+        "concurrency_stability",
+        "restart_recovery_time",
+        "isolation_integrity"
+      ],
+      "readiness": "candidate_source_boundary_pending",
+      "notes": "控制面候选，直接依赖关系仍需源码核验。"
+    },
+    {
+      "sequence": 8,
+      "group_id": "test-native-core-cpa-lts",
+      "l1_id": "core-cpa-lts",
+      "l1_name": "CPA Core LTS + CPA Panel LTS",
+      "l2_id": "native-core-cpa-lts",
+      "l2_name": "CPA Core LTS + CPA Panel LTS 原生",
+      "l2_status": "native",
+      "l3_variants": [],
+      "credential_slot": "credential-slot-008",
+      "credential_status": "pending_provisioning",
+      "test_metrics": [
+        "success_rate",
+        "latency_p50_p95_ms",
+        "auth_recovery_rate",
+        "rate_limit_recovery",
+        "fallback_success_rate",
+        "quota_consumption",
+        "error_class_distribution",
+        "concurrency_stability",
+        "restart_recovery_time",
+        "isolation_integrity"
+      ],
+      "readiness": "candidate",
+      "notes": "独立核心 fork 和匹配面板候选。"
+    },
+    {
+      "sequence": 9,
+      "group_id": "test-native-core-cliproxy-rs-watch",
+      "l1_id": "core-cliproxy-rs-watch",
+      "l1_name": "cliproxy-rs Rust 移植线",
+      "l2_id": "native-core-cliproxy-rs-watch",
+      "l2_name": "cliproxy-rs Rust 移植线 原生",
+      "l2_status": "native",
+      "l3_variants": [],
+      "credential_slot": "credential-slot-009",
+      "credential_status": "pending_provisioning",
+      "test_metrics": [
+        "success_rate",
+        "latency_p50_p95_ms",
+        "auth_recovery_rate",
+        "rate_limit_recovery",
+        "fallback_success_rate",
+        "quota_consumption",
+        "error_class_distribution",
+        "concurrency_stability",
+        "restart_recovery_time",
+        "isolation_integrity"
+      ],
+      "readiness": "source_review",
+      "notes": "Rust 移植线仍处于观察和源码复核阶段。"
+    },
+    {
+      "sequence": 10,
+      "group_id": "test-native-core-omniroute",
+      "l1_id": "core-omniroute",
+      "l1_name": "OmniRoute",
+      "l2_id": "native-core-omniroute",
+      "l2_name": "OmniRoute 原生",
+      "l2_status": "native",
+      "l3_variants": [],
+      "credential_slot": "credential-slot-010",
+      "credential_status": "pending_provisioning",
+      "test_metrics": [
+        "success_rate",
+        "latency_p50_p95_ms",
+        "auth_recovery_rate",
+        "rate_limit_recovery",
+        "fallback_success_rate",
+        "quota_consumption",
+        "error_class_distribution",
+        "concurrency_stability",
+        "restart_recovery_time",
+        "isolation_integrity"
+      ],
+      "readiness": "candidate",
+      "notes": "独立 gateway 候选，谱系和实现源关系已记录。"
+    },
+    {
+      "sequence": 11,
+      "group_id": "test-native-core-9router",
+      "l1_id": "core-9router",
+      "l1_name": "9router",
+      "l2_id": "native-core-9router",
+      "l2_name": "9router 原生",
+      "l2_status": "native",
+      "l3_variants": [],
+      "credential_slot": "credential-slot-011",
+      "credential_status": "pending_provisioning",
+      "test_metrics": [
+        "success_rate",
+        "latency_p50_p95_ms",
+        "auth_recovery_rate",
+        "rate_limit_recovery",
+        "fallback_success_rate",
+        "quota_consumption",
+        "error_class_distribution",
+        "concurrency_stability",
+        "restart_recovery_time",
+        "isolation_integrity"
+      ],
+      "readiness": "candidate",
+      "notes": "独立 router 候选，作为 OmniRoute 的谱系锚点。"
+    },
+    {
+      "sequence": 12,
+      "group_id": "test-native-core-sub2api",
+      "l1_id": "core-sub2api",
+      "l1_name": "Sub2API",
+      "l2_id": "native-core-sub2api",
+      "l2_name": "Sub2API 原生",
+      "l2_status": "native",
+      "l3_variants": [],
+      "credential_slot": "credential-slot-012",
+      "credential_status": "pending_provisioning",
+      "test_metrics": [
+        "success_rate",
+        "latency_p50_p95_ms",
+        "auth_recovery_rate",
+        "rate_limit_recovery",
+        "fallback_success_rate",
+        "quota_consumption",
+        "error_class_distribution",
+        "concurrency_stability",
+        "restart_recovery_time",
+        "isolation_integrity"
+      ],
+      "readiness": "candidate",
+      "notes": "独立订阅配额 gateway 候选。"
+    },
+    {
+      "sequence": 13,
+      "group_id": "test-native-core-magpie",
+      "l1_id": "core-magpie",
+      "l1_name": "magpie",
+      "l2_id": "native-core-magpie",
+      "l2_name": "magpie 原生",
+      "l2_status": "native",
+      "l3_variants": [],
+      "credential_slot": "credential-slot-013",
+      "credential_status": "pending_provisioning",
+      "test_metrics": [
+        "success_rate",
+        "latency_p50_p95_ms",
+        "auth_recovery_rate",
+        "rate_limit_recovery",
+        "fallback_success_rate",
+        "quota_consumption",
+        "error_class_distribution",
+        "concurrency_stability",
+        "restart_recovery_time",
+        "isolation_integrity"
+      ],
+      "readiness": "candidate_identity_assumed",
+      "notes": "项目身份暂按 yetone/magpie，credential slot 保持待配置。"
+    },
+    {
+      "sequence": 14,
+      "group_id": "test-native-core-antigravity-manager",
+      "l1_id": "core-antigravity-manager",
+      "l1_name": "Antigravity-Manager",
+      "l2_id": "native-core-antigravity-manager",
+      "l2_name": "Antigravity-Manager 原生",
+      "l2_status": "native",
+      "l3_variants": [],
+      "credential_slot": "credential-slot-014",
+      "credential_status": "pending_provisioning",
+      "test_metrics": [
+        "success_rate",
+        "latency_p50_p95_ms",
+        "auth_recovery_rate",
+        "rate_limit_recovery",
+        "fallback_success_rate",
+        "quota_consumption",
+        "error_class_distribution",
+        "concurrency_stability",
+        "restart_recovery_time",
+        "isolation_integrity"
+      ],
+      "readiness": "candidate_license_pending",
+      "notes": "独立 gateway 候选，许可证和运行边界仍待核验。"
+    },
+    {
+      "sequence": 15,
+      "group_id": "test-native-core-aiclient2api",
+      "l1_id": "core-aiclient2api",
+      "l1_name": "AIClient2API",
+      "l2_id": "native-core-aiclient2api",
+      "l2_name": "AIClient2API 原生",
+      "l2_status": "native",
+      "l3_variants": [],
+      "credential_slot": "credential-slot-015",
+      "credential_status": "pending_provisioning",
+      "test_metrics": [
+        "success_rate",
+        "latency_p50_p95_ms",
+        "auth_recovery_rate",
+        "rate_limit_recovery",
+        "fallback_success_rate",
+        "quota_consumption",
+        "error_class_distribution",
+        "concurrency_stability",
+        "restart_recovery_time",
+        "isolation_integrity"
+      ],
+      "readiness": "candidate_boundary_review",
+      "notes": "独立 provider-pool proxy 候选，边界能力需要审计。"
+    },
+    {
+      "sequence": 16,
+      "group_id": "test-native-core-claude-relay-service",
+      "l1_id": "core-claude-relay-service",
+      "l1_name": "claude-relay-service（历史前身）",
+      "l2_id": "native-core-claude-relay-service",
+      "l2_name": "claude-relay-service 原生",
+      "l2_status": "native",
+      "l3_variants": [],
+      "credential_slot": "credential-slot-016",
+      "credential_status": "pending_provisioning",
+      "test_metrics": [
+        "success_rate",
+        "latency_p50_p95_ms",
+        "auth_recovery_rate",
+        "rate_limit_recovery",
+        "fallback_success_rate",
+        "quota_consumption",
+        "error_class_distribution",
+        "concurrency_stability",
+        "restart_recovery_time",
+        "isolation_integrity"
+      ],
+      "readiness": "historical_review",
+      "notes": "历史前身组，作为 Sub2API 迁移对照保留。"
+    }
+  ]
+}

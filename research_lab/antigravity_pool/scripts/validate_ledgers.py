@@ -298,6 +298,74 @@ def validate(ledger_dir: Path = LEDGER) -> list[str]:
                     if field in dynamic and not isinstance(dynamic[field], list):
                         errors.append(f"taxonomy dynamic_updates.{field} must be a list")
 
+    test_groups_path = ledger_dir / "test-groups.json"
+    if test_groups_path.exists():
+        try:
+            test_groups = read_json(test_groups_path)
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append(f"test-groups.json cannot be read: {exc}")
+        else:
+            groups = test_groups.get("groups")
+            if test_groups.get("schema_version") != "1.0":
+                errors.append("test-groups.json must use schema_version 1.0")
+            if not isinstance(groups, list) or len(groups) != 16:
+                errors.append("test-groups.json must contain exactly 16 groups")
+                groups = groups if isinstance(groups, list) else []
+            group_ids: set[str] = set()
+            credential_slots: set[str] = set()
+            taxonomy_nodes: dict[str, dict] = {}
+            taxonomy_levels: dict[str, str] = {}
+            if taxonomy_path.exists():
+                taxonomy = read_json(taxonomy_path)
+                for level in taxonomy.get("levels", []):
+                    if not isinstance(level, dict):
+                        continue
+                    for node in level.get("nodes", []):
+                        if isinstance(node, dict) and node.get("id"):
+                            taxonomy_nodes[node["id"]] = node
+                            taxonomy_levels[node["id"]] = level.get("id")
+            for group in groups:
+                if not isinstance(group, dict):
+                    errors.append("each test group must be an object")
+                    continue
+                group_id = group.get("group_id") or "<unknown>"
+                if group_id in group_ids:
+                    errors.append(f"duplicate test group id: {group_id}")
+                group_ids.add(group_id)
+                for field in ("group_id", "l1_id", "l1_name", "l2_id", "l2_name", "l3_variants", "credential_slot", "test_metrics", "readiness"):
+                    if field not in group:
+                        errors.append(f"test group {group_id} missing {field}")
+                credential_slot = group.get("credential_slot")
+                if credential_slot in credential_slots:
+                    errors.append(f"duplicate credential slot: {credential_slot}")
+                credential_slots.add(credential_slot)
+                l1_id = group.get("l1_id")
+                l2_id = group.get("l2_id")
+                if taxonomy_levels.get(l1_id) != "L1":
+                    errors.append(f"test group {group_id} references non-L1 node {l1_id}")
+                if taxonomy_levels.get(l2_id) != "L2":
+                    errors.append(f"test group {group_id} references non-L2 node {l2_id}")
+                elif taxonomy_nodes[l2_id].get("parent_id") != l1_id:
+                    errors.append(f"test group {group_id} has mismatched L1/L2 parent")
+                metrics = group.get("test_metrics")
+                if not isinstance(metrics, list) or not metrics:
+                    errors.append(f"test group {group_id} must contain test_metrics")
+                for variant in group.get("l3_variants", []):
+                    if not isinstance(variant, dict):
+                        errors.append(f"test group {group_id} contains a non-object L3 variant")
+                        continue
+                    variant_id = variant.get("id") or "<unknown>"
+                    if taxonomy_levels.get(variant_id) != "L3":
+                        errors.append(f"test group {group_id} references non-L3 variant {variant_id}")
+                    elif taxonomy_nodes[variant_id].get("parent_id") != l2_id:
+                        errors.append(f"test group {group_id} has mismatched L2/L3 parent for {variant_id}")
+                for forbidden_path in credential_field_paths(group):
+                    errors.append(f"test group {group_id} contains forbidden credential material field {forbidden_path}")
+            l2_ids = {node_id for node_id, level in taxonomy_levels.items() if level == "L2"}
+            group_l2_ids = {group.get("l2_id") for group in groups if isinstance(group, dict)}
+            if l2_ids != group_l2_ids:
+                errors.append("test-groups.json must cover every taxonomy L2 node exactly once")
+
     automation_path = ledger_dir / "automation-policy.json"
     if automation_path.exists():
         try:
