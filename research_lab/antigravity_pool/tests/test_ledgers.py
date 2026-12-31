@@ -41,6 +41,21 @@ class LedgerTests(unittest.TestCase):
         self.assertTrue(any(item["id"] == "overlay-antigravity-priority" for item in overlays))
         self.assertTrue(any(item["id"] == "companion-quotio" for item in overlays))
 
+    def test_research_taxonomy_keeps_parent_levels_explicit(self) -> None:
+        taxonomy = json.loads((ROOT / "ledger" / "research-taxonomy.json").read_text(encoding="utf-8"))
+        levels = {level["id"]: level["nodes"] for level in taxonomy["levels"]}
+        nodes = {node["id"]: (level_id, node) for level_id, items in levels.items() for node in items}
+        self.assertTrue(levels["L1"])
+        self.assertTrue(levels["L2"])
+        self.assertTrue(levels["L3"])
+        for node_id, (level_id, node) in nodes.items():
+            if level_id == "L1":
+                self.assertNotIn("parent_id", node)
+            elif level_id == "L2":
+                self.assertEqual(nodes[node["parent_id"]][0], "L1", node_id)
+            else:
+                self.assertEqual(nodes[node["parent_id"]][0], "L2", node_id)
+
     def test_collector_updates_observed_metadata_without_credentials(self) -> None:
         project = {"repo": "example/project", "activity": {"grade": "B"}}
         responses = {

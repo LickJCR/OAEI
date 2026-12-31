@@ -218,6 +218,67 @@ def validate(ledger_dir: Path = LEDGER) -> list[str]:
                                 errors.append(f"{overlay_id} references unknown combination {combination_id}")
                         for forbidden_path in credential_field_paths(overlay):
                             errors.append(f"{overlay_id} contains forbidden credential material field {forbidden_path}")
+
+    taxonomy_path = ledger_dir / "research-taxonomy.json"
+    if taxonomy_path.exists():
+        taxonomy = read_json(taxonomy_path)
+        levels = taxonomy.get("levels")
+        if not isinstance(levels, list) or not levels:
+            errors.append("research-taxonomy.json must contain a non-empty levels list")
+        else:
+            level_ids = {level.get("id") for level in levels if isinstance(level, dict)}
+            nodes_by_id: dict[str, dict] = {}
+            node_level: dict[str, str] = {}
+            for level in levels:
+                if not isinstance(level, dict):
+                    errors.append("each taxonomy level must be an object")
+                    continue
+                level_id = level.get("id")
+                if level_id not in {"L1", "L2", "L3"}:
+                    errors.append(f"invalid taxonomy level id: {level_id}")
+                nodes = level.get("nodes")
+                if not isinstance(nodes, list) or not nodes:
+                    errors.append(f"taxonomy level {level_id} must contain a non-empty nodes list")
+                    continue
+                for node in nodes:
+                    if not isinstance(node, dict):
+                        errors.append(f"taxonomy level {level_id} contains a non-object node")
+                        continue
+                    node_id = node.get("id") or "<unknown>"
+                    if node_id in nodes_by_id:
+                        errors.append(f"duplicate taxonomy node id: {node_id}")
+                    nodes_by_id[node_id] = node
+                    node_level[node_id] = level_id
+                    for field in ("id", "name", "status", "evidence", "runtime_effect"):
+                        if field not in node:
+                            errors.append(f"taxonomy node {node_id} missing {field}")
+                    if level_id == "L1" and node.get("parent_id"):
+                        errors.append(f"taxonomy L1 node {node_id} must not have parent_id")
+                    if level_id in {"L2", "L3"} and not node.get("parent_id"):
+                        errors.append(f"taxonomy {level_id} node {node_id} must have parent_id")
+                    for forbidden_path in credential_field_paths(node):
+                        errors.append(f"taxonomy node {node_id} contains forbidden credential material field {forbidden_path}")
+            for node_id, node in nodes_by_id.items():
+                level_id = node_level[node_id]
+                parent_id = node.get("parent_id")
+                if not parent_id:
+                    continue
+                if parent_id not in nodes_by_id:
+                    errors.append(f"taxonomy node {node_id} references unknown parent {parent_id}")
+                    continue
+                expected_parent_level = {"L2": "L1", "L3": "L2"}.get(level_id)
+                if expected_parent_level and node_level[parent_id] != expected_parent_level:
+                    errors.append(f"taxonomy node {node_id} must point to {expected_parent_level}, found {node_level[parent_id]}")
+            for pending in taxonomy.get("pending_nodes", []):
+                if not isinstance(pending, dict):
+                    errors.append("each pending taxonomy node must be an object")
+                    continue
+                pending_id = pending.get("id") or "<unknown>"
+                parent_id = pending.get("parent_id")
+                if parent_id not in nodes_by_id:
+                    errors.append(f"pending taxonomy node {pending_id} references unknown parent {parent_id}")
+                if pending.get("level") not in {"L1", "L2", "L3"}:
+                    errors.append(f"pending taxonomy node {pending_id} has invalid level")
     return errors
 
 

@@ -218,10 +218,11 @@
     .aside-number {
       margin: 18px 0 2px;
       color: var(--forest);
-      font-size: 54px;
-      line-height: .9;
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: .95;
       letter-spacing: -.08em;
       font-weight: 700;
+      white-space: nowrap;
     }
     .aside-text { color: var(--ink-muted); font-size: 13px; }
 
@@ -342,6 +343,51 @@
     .combination-chip { display: inline-flex; padding: 4px 7px; border-radius: 999px; color: #45634f; background: #e5f0e8; font-size: 10px; font-family: var(--font-mono); letter-spacing: .02em; }
     .combination-chip.candidate { color: #815c1d; background: #f6edd8; }
     .combination-chip.hold { color: #7b4e58; background: #f4e1e4; }
+    .taxonomy-shell {
+      overflow-x: auto;
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+    .taxonomy-table { min-width: 1120px; }
+    .taxonomy-table th { padding-bottom: 14px; }
+    .taxonomy-table td { padding: 14px 12px 14px 0; vertical-align: top; }
+    .taxonomy-table td:nth-child(1) { width: 92px; }
+    .taxonomy-table td:nth-child(2) { width: 220px; color: var(--forest); font-weight: 600; }
+    .taxonomy-table td:nth-child(3) { width: 260px; color: #3e584b; }
+    .taxonomy-table td:nth-child(4) { min-width: 265px; }
+    .taxonomy-table td:nth-child(5) { min-width: 285px; color: var(--ink-muted); }
+    .taxonomy-level {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: .04em;
+      white-space: nowrap;
+    }
+    .taxonomy-level.l1 { color: #284c3e; background: #dcebe0; }
+    .taxonomy-level.l2 { color: #6a4f1e; background: #f6ead2; }
+    .taxonomy-level.l3 { color: #4a556a; background: #e2e7f0; }
+    .taxonomy-name { display: block; color: var(--ink); font-size: 14px; font-weight: 700; }
+    .taxonomy-repo { display: block; margin-top: 4px; color: var(--ink-muted); font-family: var(--font-mono); font-size: 10px; word-break: break-word; }
+    .taxonomy-repo a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 2px; }
+    .taxonomy-path { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .taxonomy-parent { display: inline-flex; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font-size: 11px; }
+    .taxonomy-parent.core { color: var(--forest); border-color: #b9d2bf; background: #f0f7f1; }
+    .taxonomy-parent.manager { color: #72531f; border-color: #ead7ad; background: #fffaf0; }
+    .taxonomy-arrow { color: var(--amber); font-family: var(--font-mono); font-size: 11px; }
+    .taxonomy-effect { line-height: 1.55; }
+    .taxonomy-status { display: inline-flex; padding: 4px 7px; border-radius: 6px; color: #45634f; background: #e5f0e8; font-family: var(--font-mono); font-size: 10px; }
+    .taxonomy-status.watch, .taxonomy-status.pending { color: #805b21; background: #f6edd8; }
+    .taxonomy-status.hold { color: #7b4e58; background: #f4e1e4; }
+    .taxonomy-also { display: block; margin-top: 7px; color: var(--ink-muted); font-size: 11px; line-height: 1.45; }
+    .taxonomy-pending { margin-top: 14px; padding: 13px 15px; border: 1px dashed var(--line-strong); border-radius: 10px; color: var(--ink-muted); background: #f6f5ed; font-size: 12px; }
+    .taxonomy-pending strong { color: var(--forest); }
     .deploy-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     .deploy-table th { padding: 0 10px 12px 0; color: var(--ink-muted); text-align: left; font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; }
     .deploy-table td { padding: 13px 10px 13px 0; border-top: 1px solid var(--line); vertical-align: middle; }
@@ -406,9 +452,10 @@
         <nav class="nav-list">
           <a class="nav-link is-active" href="#overview"><span>研究所总览</span><span>01</span></a>
           <a class="nav-link" href="#projects"><span>反重力号池</span><span>02</span></a>
-          <a class="nav-link" href="#combinations"><span>组合台账</span><span>03</span></a>
-          <a class="nav-link" href="#deployment"><span>首波部署</span><span>04</span></a>
-          <a class="nav-link" href="#boundary"><span>研究边界</span><span>05</span></a>
+          <a class="nav-link" href="#taxonomy"><span>三层研究谱系</span><span>03</span></a>
+          <a class="nav-link" href="#combinations"><span>组合台账</span><span>04</span></a>
+          <a class="nav-link" href="#deployment"><span>首波部署</span><span>05</span></a>
+          <a class="nav-link" href="#boundary"><span>研究边界</span><span>06</span></a>
         </nav>
       </div>
       <div class="rail-footer">AGY-POOL / INTERNAL NAV<br>Ledger snapshot · 2026-12-30</div>
@@ -428,9 +475,9 @@
             <p class="hero-copy">以 OAEI 研究所为主目录，聚合首批官方上游项目、运行入口和 GHELP 服务器控制面。页面负责导航，登录、OAuth 和账号测试仍在各项目自己的管理面完成。</p>
           </div>
           <div class="hero-aside">
-            <div class="aside-kicker"><span>首批组合台账</span><span>AGY-POOL</span></div>
-            <div class="aside-number">06</div>
-            <div class="aside-text">首批独立管理器组合已完成归并</div>
+            <div class="aside-kicker"><span>研究谱系</span><span>AGY-POOL</span></div>
+            <div class="aside-number">T1 → T2 → T3</div>
+            <div class="aside-text">核心、控制面和归属变体按父子关系展开</div>
           </div>
         </section>
 
@@ -445,9 +492,9 @@
                 <span class="tree-node primary">OAEI · 研究所</span><span class="tree-arrow">→</span><span class="tree-node">AGY-Pool · 反重力号池</span>
               </div>
               <div class="tree-summary">
-                <div class="mini-stat"><strong>06</strong><span>官方上游项目</span></div>
-                <div class="mini-stat"><strong>06</strong><span>独立组合</span></div>
-                <div class="mini-stat"><strong>05</strong><span>扩展与桌面伴侣</span></div>
+                <div class="mini-stat"><strong>T1</strong><span>CPA 核心谱系</span></div>
+                <div class="mini-stat"><strong>T2</strong><span>管理器与行为控制</span></div>
+                <div class="mini-stat"><strong>T3</strong><span>归属变体与工具</span></div>
               </div>
             </div>
             <div class="control-panel">
@@ -470,9 +517,23 @@
           <div class="project-grid" id="project-grid"></div>
         </section>
 
+        <section class="section" id="taxonomy" aria-labelledby="taxonomy-title">
+          <div class="section-head">
+            <div><p class="section-kicker">03 · Research lineage</p><h2 id="taxonomy-title">三层研究谱系</h2></div>
+            <p class="section-note">每个第二层节点都挂在第一层核心下面，每个第三层节点都挂在第二层管理器下面。跨多个父节点的扩展会在当前归属后标注适用范围。</p>
+          </div>
+          <div class="taxonomy-shell">
+            <table class="deploy-table taxonomy-table">
+              <thead><tr><th>层级</th><th>第一层 · CPA 核心</th><th>第二层 · 管理器或控制面</th><th>当前研究对象</th><th>运行行为和状态</th></tr></thead>
+              <tbody id="taxonomy-table-body"></tbody>
+            </table>
+            <div class="taxonomy-pending" id="taxonomy-pending"></div>
+          </div>
+        </section>
+
         <section class="section" id="combinations" aria-labelledby="combinations-title">
           <div class="section-head">
-            <div><p class="section-kicker">03 · Combination ledger</p><h2 id="combinations-title">首批 6 个独立组合</h2></div>
+            <div><p class="section-kicker">04 · Combination ledger</p><h2 id="combinations-title">部署组合台账</h2></div>
             <p class="section-note">同一核心和同一管理器只保留一个组合。CPAMP 模式、Home 存储方式、插件和桌面伴侣进入变体或扩展层。</p>
           </div>
           <div class="deployment-main combination-ledger">
@@ -485,7 +546,7 @@
 
         <section class="section" id="deployment" aria-labelledby="deployment-title">
           <div class="section-head">
-            <div><p class="section-kicker">04 · First wave</p><h2 id="deployment-title">首波部署规划</h2></div>
+            <div><p class="section-kicker">05 · First wave</p><h2 id="deployment-title">首波部署规划</h2></div>
             <p class="section-note">第一波按一项目一容器隔离，导航链接直接进入对应管理面。账号登录和测试由各项目自己的界面完成。</p>
           </div>
           <div class="deployment">
@@ -512,7 +573,7 @@
 
         <section class="section" id="boundary" aria-labelledby="boundary-title">
           <div class="section-head">
-            <div><p class="section-kicker">05 · Guardrails</p><h2 id="boundary-title">研究边界</h2></div>
+            <div><p class="section-kicker">06 · Guardrails</p><h2 id="boundary-title">研究边界</h2></div>
             <p class="section-note">页面把源码、容器运行和 provider 状态分开显示，管理入口可用不等于账号已登录或 provider 已接受。</p>
           </div>
           <div class="boundary">
@@ -522,7 +583,7 @@
           </div>
         </section>
 
-        <footer class="footer"><span>OAEI / AGY-POOL / navigation v0</span><span>Source · projects.json + combinations.json</span></footer>
+        <footer class="footer"><span>OAEI / AGY-POOL / navigation v0</span><span>Source · projects.json + research-taxonomy.json + combinations.json</span></footer>
       </div>
     </main>
   </div>
@@ -545,6 +606,49 @@
       { sequence: 5, name: "CPA Core LTS + CPA Panel LTS", manager: "CPA Panel LTS", variants: "fork-paired", overlays: "—", state: "candidate", stateLabel: "候选" },
       { sequence: 6, name: "CPA Home + HMC", manager: "Home Management Center", variants: "embedded/local SQLite · separate/local SQLite · cluster SQLite · cluster PostgreSQL", overlays: "antigravity-priority", state: "candidate", stateLabel: "候选" }
     ];
+
+    const taxonomyNodes = [
+      { level: "L1", id: "core-cliproxyapi", name: "CLIProxyAPI", repo: "router-for-me/CLIProxyAPI", url: "https://github.com/router-for-me/CLIProxyAPI", status: "基准", statusClass: "", effect: "CPA 上游网关核心、凭据加载和原生调度基线" },
+      { level: "L1", id: "core-cpa-lts", name: "CPA Core LTS + CPA Panel LTS", repo: "BlueSkyXN/CPA-Core-LTS", url: "https://github.com/BlueSkyXN/CPA-Core-LTS", status: "候选", statusClass: "", effect: "独立核心 fork 和匹配面板，可能改变统计、兼容和错误路径" },
+      { level: "L1", id: "core-cliproxy-rs-watch", name: "cliproxy-rs Rust 移植线", repo: "CLIProxyAPI discussion 6358", url: "https://github.com/router-for-me/CLIProxyAPI/discussions/6358", status: "观察", statusClass: "watch", effect: "移植核心，Home 模式和 Antigravity 能力仍需完成复核" },
+
+      { level: "L2", id: "manager-native", parentId: "core-cliproxyapi", name: "CPA 内置管理面", repo: "router-for-me/CLIProxyAPI", url: "https://github.com/router-for-me/CLIProxyAPI", status: "基准组", statusClass: "", effect: "账号加载、OAuth 刷新和请求调度的基准组" },
+      { level: "L2", id: "manager-legacy", parentId: "core-cliproxyapi", name: "CPA-Manager Legacy", repo: "seakee/CPA-Manager", url: "https://github.com/seakee/CPA-Manager", status: "维护冻结", statusClass: "hold", effect: "独立账号管理路径，保留历史兼容对照" },
+      { level: "L2", id: "manager-cpamp-server", parentId: "core-cliproxyapi", name: "CPA Manager Plus Manager Server", repo: "seakee/CPA-Manager-Plus", url: "https://github.com/seakee/CPA-Manager-Plus", status: "候选", statusClass: "", effect: "中央队列、账号分发和管理服务，可能改变请求排队和账号选择" },
+      { level: "L2", id: "manager-dashboard", parentId: "core-cliproxyapi", name: "CPA-Dashboard", repo: "dongshuyan/CPA-Dashboard", url: "https://github.com/dongshuyan/CPA-Dashboard", status: "候选", statusClass: "", effect: "账号、配额、刷新并发和 401 重新登录控制" },
+      { level: "L2", id: "manager-home-hmc", parentId: "core-cliproxyapi", name: "CPA Home + HMC", repo: "router-for-me/CLIProxyAPIHome", url: "https://github.com/router-for-me/CLIProxyAPIHome", status: "候选", statusClass: "", effect: "凭据并发限制、中央调度和多节点分发控制" },
+      { level: "L2", id: "manager-antigravity-priority", parentId: "core-cliproxyapi", name: "antigravity-priority 调度扩展", repo: "ygq-future/antigravity-priority", url: "https://github.com/ygq-future/antigravity-priority", status: "候选", statusClass: "", effect: "配额探测、优先级选择和写回，挂接到多个管理器", alsoApplies: ["CPA Manager Plus Manager Server", "CPA-Dashboard", "CPA Home + HMC"] },
+
+      { level: "L3", id: "variant-cpamp-panel", parentId: "manager-cpamp-server", name: "CPA Manager Plus Panel Mode", repo: "seakee/CPA-Manager-Plus", url: "https://github.com/seakee/CPA-Manager-Plus", status: "变体", statusClass: "", effect: "主要是 CPA 管理面板，独立调度变化有限" },
+      { level: "L3", id: "variant-home-embedded-hmc", parentId: "manager-home-hmc", name: "Home 内嵌 HMC", repo: "router-for-me/CLIProxyAPIHome", url: "https://github.com/router-for-me/CLIProxyAPIHome", status: "变体", statusClass: "", effect: "HMC 打包方式变体" },
+      { level: "L3", id: "variant-home-separate-hmc", parentId: "manager-home-hmc", name: "Home 独立 HMC", repo: "router-for-me/CLIProxyAPIHome", url: "https://github.com/router-for-me/CLIProxyAPIHome", status: "变体", statusClass: "", effect: "HMC 前端拆分变体" },
+      { level: "L3", id: "variant-home-sqlite", parentId: "manager-home-hmc", name: "Home local SQLite", repo: "router-for-me/CLIProxyAPIHome", url: "https://github.com/router-for-me/CLIProxyAPIHome", status: "变体", statusClass: "", effect: "单节点存储变体" },
+      { level: "L3", id: "variant-home-sqlite-cluster", parentId: "manager-home-hmc", name: "Home SQLite cluster", repo: "router-for-me/CLIProxyAPIHome", url: "https://github.com/router-for-me/CLIProxyAPIHome", status: "变体", statusClass: "", effect: "集群存储变体，需要单独验证锁和恢复" },
+      { level: "L3", id: "variant-home-postgres-cluster", parentId: "manager-home-hmc", name: "Home PostgreSQL cluster", repo: "router-for-me/CLIProxyAPIHome", url: "https://github.com/router-for-me/CLIProxyAPIHome", status: "变体", statusClass: "", effect: "多节点存储变体，需要单独验证锁和一致性" },
+      { level: "L3", id: "overlay-key-billing", parentId: "manager-native", name: "cpa-plugin-key-billing", repo: "haowang02/cpa-plugin-key-billing", url: "https://github.com/haowang02/cpa-plugin-key-billing", status: "扩展", statusClass: "", effect: "客户端 API Key 限额和访问策略", alsoApplies: ["CPA Manager Plus Manager Server"] },
+      { level: "L3", id: "overlay-credential-converter", parentId: "manager-native", name: "antigravity-cpa-converter", repo: "connectedGraph/antigravity-cpa-converter", url: "https://github.com/connectedGraph/antigravity-cpa-converter", status: "扩展", statusClass: "", effect: "凭据格式转换，不负责调度" },
+      { level: "L3", id: "companion-zero-limit", parentId: "manager-dashboard", name: "ZeroLimit", repo: "0xtbug/zero-limit", url: "https://github.com/0xtbug/zero-limit", status: "伴侣工具", statusClass: "", effect: "桌面配额观察和本地代理控制", alsoApplies: ["CPA 内置管理面", "CPA Manager Plus Manager Server"] },
+      { level: "L3", id: "companion-quotio", parentId: "manager-dashboard", name: "Quotio", repo: "nguyenphutrong/quotio", url: "https://github.com/nguyenphutrong/quotio", status: "伴侣工具", statusClass: "", effect: "本地配额、账号和 CLIProxyAPI 运维入口", alsoApplies: ["CPA 内置管理面", "CPA Manager Plus Manager Server"] },
+      { level: "L3", id: "overlay-usage-keeper", parentId: "manager-native", name: "cpa-usage-keeper", repo: "Willxup/cpa-usage-keeper", url: "https://github.com/Willxup/cpa-usage-keeper", status: "扩展", statusClass: "", effect: "SQLite 用量持久化和报表观察" },
+      { level: "L3", id: "overlay-balance-monitor", parentId: "manager-dashboard", name: "dsh-balance-monitor", repo: "alanzhao0128/dsh-balance-monitor", url: "https://github.com/alanzhao0128/dsh-balance-monitor", status: "扩展", statusClass: "", effect: "配额、余额和健康状态观察" }
+    ];
+
+    const taxonomyById = Object.fromEntries(taxonomyNodes.map((node) => [node.id, node]));
+    const levelLabels = { L1: "第一层", L2: "第二层", L3: "第三层" };
+    const taxonomyTableBody = document.querySelector("#taxonomy-table-body");
+    taxonomyNodes.forEach((node) => {
+      const core = node.level === "L1" ? null : taxonomyById[node.level === "L2" ? node.parentId : taxonomyById[node.parentId].parentId];
+      const manager = node.level === "L3" ? taxonomyById[node.parentId] : null;
+      const row = document.createElement("tr");
+      const coreCell = core ? `<span class="taxonomy-parent core">${core.name}</span>` : `<span class="taxonomy-parent core">OAEI · AGY-Pool</span>`;
+      const managerCell = manager ? `<span class="taxonomy-parent manager">${manager.name}</span>` : (node.level === "L2" ? `<span class="taxonomy-parent manager">本行即第二层对象</span>` : `<span class="taxonomy-parent">—</span>`);
+      const repo = `<span class="taxonomy-repo"><a href="${node.url}" target="_blank" rel="noreferrer">${node.repo}</a></span>`;
+      const alsoApplies = node.alsoApplies?.length ? `<span class="taxonomy-also">另适用于 · ${node.alsoApplies.join(" · ")}</span>` : "";
+      row.innerHTML = `<td><span class="taxonomy-level ${node.level.toLowerCase()}">${node.level} · ${levelLabels[node.level]}</span></td><td>${coreCell}</td><td>${managerCell}</td><td><span class="taxonomy-name">${node.name}</span>${repo}</td><td><span class="taxonomy-effect">${node.effect}</span><br><span class="taxonomy-status ${node.statusClass}">${node.status}</span>${alsoApplies}</td>`;
+      taxonomyTableBody.appendChild(row);
+    });
+
+    document.querySelector("#taxonomy-pending").innerHTML = `<strong>待核验节点</strong>　CPA Deck。上游 README 有项目描述，但准确仓库、源码入口和许可证尚未完成复核。它暂时挂在第一层 CLIProxyAPI 下，确认后再决定是否进入第二层正式研究。`;
 
     const projectGrid = document.querySelector("#project-grid");
     const deployTableBody = document.querySelector("#deploy-table-body");

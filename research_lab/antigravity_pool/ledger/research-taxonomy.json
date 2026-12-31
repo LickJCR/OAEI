@@ -1,0 +1,252 @@
+{
+  "schema_version": "1.0",
+  "observed_at": "2026-12-30T20:17:19Z",
+  "definition": "三层研究谱系。第一层记录 CPA 核心谱系，第二层记录归属于第一层的管理器和行为控制面，第三层记录归属于第二层的界面、部署变体、策略和运维工具。",
+  "relationship_rule": "每个第二层节点必须有 parent_id 指向第一层。每个第三层节点必须有 parent_id 指向第二层。跨多个父节点的扩展使用 also_applies_to 记录附加关系。",
+  "levels": [
+    {
+      "id": "L1",
+      "label": "第一层",
+      "kind": "core_line",
+      "nodes": [
+        {
+          "id": "core-cliproxyapi",
+          "name": "CLIProxyAPI",
+          "repo": "router-for-me/CLIProxyAPI",
+          "repo_url": "https://github.com/router-for-me/CLIProxyAPI",
+          "status": "baseline",
+          "evidence": "source_verified",
+          "runtime_effect": "CPA 上游网关核心、凭据加载和原生调度基线"
+        },
+        {
+          "id": "core-cpa-lts",
+          "name": "CPA Core LTS + CPA Panel LTS",
+          "repo": "BlueSkyXN/CPA-Core-LTS",
+          "repo_url": "https://github.com/BlueSkyXN/CPA-Core-LTS",
+          "paired_repo": "https://github.com/BlueSkyXN/CPA-Panel-LTS",
+          "status": "candidate",
+          "evidence": "source_found",
+          "runtime_effect": "独立核心 fork 和匹配面板，可能改变统计、兼容和错误路径"
+        },
+        {
+          "id": "core-cliproxy-rs-watch",
+          "name": "cliproxy-rs Rust 移植线",
+          "repo": "router-for-me/CLIProxyAPI discussion 6358",
+          "repo_url": "https://github.com/router-for-me/CLIProxyAPI/discussions/6358",
+          "status": "watch",
+          "evidence": "partial_source_evidence",
+          "runtime_effect": "移植核心，Home 模式和 Antigravity 能力仍需完成复核"
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "label": "第二层",
+      "kind": "behavior_control",
+      "nodes": [
+        {
+          "id": "manager-native",
+          "parent_id": "core-cliproxyapi",
+          "name": "CPA 内置管理面",
+          "repo": "router-for-me/CLIProxyAPI",
+          "repo_url": "https://github.com/router-for-me/CLIProxyAPI",
+          "status": "control",
+          "evidence": "source_verified",
+          "runtime_effect": "作为账号加载、OAuth 刷新和请求调度的基准组"
+        },
+        {
+          "id": "manager-legacy",
+          "parent_id": "core-cliproxyapi",
+          "name": "CPA-Manager Legacy",
+          "repo": "seakee/CPA-Manager",
+          "repo_url": "https://github.com/seakee/CPA-Manager",
+          "status": "maintenance_hold",
+          "evidence": "source_found",
+          "runtime_effect": "独立账号管理路径，处于维护冻结，保留历史兼容对照"
+        },
+        {
+          "id": "manager-cpamp-server",
+          "parent_id": "core-cliproxyapi",
+          "name": "CPA Manager Plus Manager Server",
+          "repo": "seakee/CPA-Manager-Plus",
+          "repo_url": "https://github.com/seakee/CPA-Manager-Plus",
+          "status": "candidate",
+          "evidence": "source_verified",
+          "runtime_effect": "中央队列、账号分发和管理服务，可能改变请求排队和账号选择"
+        },
+        {
+          "id": "manager-dashboard",
+          "parent_id": "core-cliproxyapi",
+          "name": "CPA-Dashboard",
+          "repo": "dongshuyan/CPA-Dashboard",
+          "repo_url": "https://github.com/dongshuyan/CPA-Dashboard",
+          "status": "candidate",
+          "evidence": "source_found",
+          "runtime_effect": "账号、配额、刷新并发和 401 重新登录控制"
+        },
+        {
+          "id": "manager-home-hmc",
+          "parent_id": "core-cliproxyapi",
+          "name": "CPA Home + HMC",
+          "repo": "router-for-me/CLIProxyAPIHome",
+          "repo_url": "https://github.com/router-for-me/CLIProxyAPIHome",
+          "status": "candidate",
+          "evidence": "source_verified",
+          "runtime_effect": "凭据并发限制、中央调度和多节点分发控制"
+        },
+        {
+          "id": "manager-antigravity-priority",
+          "parent_id": "core-cliproxyapi",
+          "name": "antigravity-priority 调度扩展",
+          "repo": "ygq-future/antigravity-priority",
+          "repo_url": "https://github.com/ygq-future/antigravity-priority",
+          "status": "candidate",
+          "evidence": "source_found",
+          "runtime_effect": "配额探测、优先级选择和写回，作为行为扩展挂接到多个管理器",
+          "also_applies_to": ["manager-cpamp-server", "manager-dashboard", "manager-home-hmc"]
+        }
+      ]
+    },
+    {
+      "id": "L3",
+      "label": "第三层",
+      "kind": "overlay_variant",
+      "nodes": [
+        {
+          "id": "variant-cpamp-panel",
+          "parent_id": "manager-cpamp-server",
+          "name": "CPA Manager Plus Panel Mode",
+          "repo": "seakee/CPA-Manager-Plus",
+          "repo_url": "https://github.com/seakee/CPA-Manager-Plus",
+          "status": "variant",
+          "evidence": "source_verified",
+          "runtime_effect": "主要是 CPA 管理面板，独立调度变化有限"
+        },
+        {
+          "id": "variant-home-embedded-hmc",
+          "parent_id": "manager-home-hmc",
+          "name": "Home 内嵌 HMC",
+          "repo": "router-for-me/CLIProxyAPIHome",
+          "repo_url": "https://github.com/router-for-me/CLIProxyAPIHome",
+          "status": "variant",
+          "evidence": "source_verified",
+          "runtime_effect": "HMC 打包方式变体"
+        },
+        {
+          "id": "variant-home-separate-hmc",
+          "parent_id": "manager-home-hmc",
+          "name": "Home 独立 HMC",
+          "repo": "router-for-me/CLIProxyAPIHome",
+          "repo_url": "https://github.com/router-for-me/CLIProxyAPIHome",
+          "status": "variant",
+          "evidence": "source_verified",
+          "runtime_effect": "HMC 前端拆分变体"
+        },
+        {
+          "id": "variant-home-sqlite",
+          "parent_id": "manager-home-hmc",
+          "name": "Home local SQLite",
+          "repo": "router-for-me/CLIProxyAPIHome",
+          "repo_url": "https://github.com/router-for-me/CLIProxyAPIHome",
+          "status": "variant",
+          "evidence": "source_found",
+          "runtime_effect": "单节点存储变体"
+        },
+        {
+          "id": "variant-home-sqlite-cluster",
+          "parent_id": "manager-home-hmc",
+          "name": "Home SQLite cluster",
+          "repo": "router-for-me/CLIProxyAPIHome",
+          "repo_url": "https://github.com/router-for-me/CLIProxyAPIHome",
+          "status": "variant",
+          "evidence": "source_found",
+          "runtime_effect": "集群存储变体，需要单独验证锁和恢复"
+        },
+        {
+          "id": "variant-home-postgres-cluster",
+          "parent_id": "manager-home-hmc",
+          "name": "Home PostgreSQL cluster",
+          "repo": "router-for-me/CLIProxyAPIHome",
+          "repo_url": "https://github.com/router-for-me/CLIProxyAPIHome",
+          "status": "variant",
+          "evidence": "source_found",
+          "runtime_effect": "多节点存储变体，需要单独验证锁和一致性"
+        },
+        {
+          "id": "overlay-key-billing",
+          "parent_id": "manager-native",
+          "name": "cpa-plugin-key-billing",
+          "repo": "haowang02/cpa-plugin-key-billing",
+          "repo_url": "https://github.com/haowang02/cpa-plugin-key-billing",
+          "status": "overlay",
+          "evidence": "source_found",
+          "runtime_effect": "客户端 API Key 限额和访问策略",
+          "also_applies_to": ["manager-cpamp-server"]
+        },
+        {
+          "id": "overlay-credential-converter",
+          "parent_id": "manager-native",
+          "name": "antigravity-cpa-converter",
+          "repo": "connectedGraph/antigravity-cpa-converter",
+          "repo_url": "https://github.com/connectedGraph/antigravity-cpa-converter",
+          "status": "overlay",
+          "evidence": "source_found",
+          "runtime_effect": "凭据格式转换，不负责调度"
+        },
+        {
+          "id": "companion-zero-limit",
+          "parent_id": "manager-dashboard",
+          "name": "ZeroLimit",
+          "repo": "0xtbug/zero-limit",
+          "repo_url": "https://github.com/0xtbug/zero-limit",
+          "status": "companion",
+          "evidence": "source_found",
+          "runtime_effect": "桌面配额观察和本地代理控制",
+          "also_applies_to": ["manager-native", "manager-cpamp-server"]
+        },
+        {
+          "id": "companion-quotio",
+          "parent_id": "manager-dashboard",
+          "name": "Quotio",
+          "repo": "nguyenphutrong/quotio",
+          "repo_url": "https://github.com/nguyenphutrong/quotio",
+          "status": "companion",
+          "evidence": "source_found",
+          "runtime_effect": "本地配额、账号和 CLIProxyAPI 运维入口",
+          "also_applies_to": ["manager-native", "manager-cpamp-server"]
+        },
+        {
+          "id": "overlay-usage-keeper",
+          "parent_id": "manager-native",
+          "name": "cpa-usage-keeper",
+          "repo": "Willxup/cpa-usage-keeper",
+          "repo_url": "https://github.com/Willxup/cpa-usage-keeper",
+          "status": "overlay",
+          "evidence": "source_found",
+          "runtime_effect": "SQLite 用量持久化和报表观察"
+        },
+        {
+          "id": "overlay-balance-monitor",
+          "parent_id": "manager-dashboard",
+          "name": "dsh-balance-monitor",
+          "repo": "alanzhao0128/dsh-balance-monitor",
+          "repo_url": "https://github.com/alanzhao0128/dsh-balance-monitor",
+          "status": "overlay",
+          "evidence": "source_found",
+          "runtime_effect": "配额、余额和健康状态观察"
+        }
+      ]
+    }
+  ],
+  "pending_nodes": [
+    {
+      "id": "pending-cpa-deck",
+      "level": "L2",
+      "parent_id": "core-cliproxyapi",
+      "name": "CPA Deck",
+      "source_url": "https://github.com/router-for-me/CLIProxyAPI/blob/main/README.md",
+      "status": "repo_identity_pending",
+      "reason": "上游 README 有项目描述，但准确仓库、源码入口和许可证尚未完成复核"
+    }
+  ]
+}

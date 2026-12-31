@@ -2,12 +2,14 @@
 
 `index.html` is the first single-page navigation for the OAEI research institute.
 
-The hierarchy is kept at two levels.
+The navigation keeps the institute directory at two levels, then shows a three-layer research taxonomy inside AGY-Pool.
 
 ```text
 OAEI · 研究所
 └── AGY-Pool · 反重力号池
 ```
+
+The research table expands as `第一层 CPA 核心 → 第二层管理器或行为控制面 → 第三层归属变体、策略和运维工具`. Every second-layer row has a first-layer parent and every third-layer row has a second-layer parent. The canonical data is `research_lab/antigravity_pool/ledger/research-taxonomy.json`.
 
 The page lists the six official upstream projects currently in the AGY-Pool ledger and presents a first-wave plan of one isolated Docker container per project. The six containers are a deployment plan only. The OAEI collector, lineage, audit and webhook services remain the research control plane on the GHELP server and are not started by this page.
 
