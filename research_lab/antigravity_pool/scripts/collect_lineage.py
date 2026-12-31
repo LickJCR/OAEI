@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -162,6 +163,23 @@ def write_json_atomic(path: Path, payload: dict[str, Any]) -> None:
     temporary.replace(path)
 
 
+def reconcile_taxonomy(ledger_dir: Path, observed_at: str) -> None:
+    """Refresh the canonical three-layer taxonomy after lineage write."""
+    command = [
+        sys.executable,
+        str(Path(__file__).with_name("sync_taxonomy.py")),
+        "--ledger-dir",
+        str(ledger_dir),
+        "--write",
+        "--observed-at",
+        observed_at,
+    ]
+    publish_path = os.environ.get("OAEI_TAXONOMY_PUBLISH_PATH")
+    if publish_path:
+        command.extend(["--publish-path", publish_path])
+    subprocess.run(command, check=True, text=True)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ledger-dir", type=Path, default=DEFAULT_LEDGER_DIR)
@@ -192,6 +210,8 @@ def main() -> int:
         output_path = args.ledger_dir / "lineage.json"
         write_json_atomic(output_path, result)
         print(f"wrote {output_path}")
+        reconcile_taxonomy(args.ledger_dir, observed_at)
+        print(f"reconciled {args.ledger_dir / 'research-taxonomy.json'}")
     else:
         print("dry-run completed, lineage ledger was not written")
     return 0

@@ -29,6 +29,8 @@ RELEASES_DIR = INSTALL_ROOT / "releases"
 ACTIVE_LINK = INSTALL_ROOT / "app"
 STABLE_UPDATER = INSTALL_ROOT / "sync_oaei_repo.py"
 DEPLOY_STATE_DIR = Path("/var/lib/oaei-agy-pool/deploy")
+RUNTIME_LEDGER_DIR = Path("/var/lib/oaei-agy-pool/ledger")
+RUNTIME_TAXONOMY = RUNTIME_LEDGER_DIR / "research-taxonomy.json"
 ACTIVE_STATE = DEPLOY_STATE_DIR / "active.json"
 LAST_FAILURE = DEPLOY_STATE_DIR / "last_failure.json"
 LOCK_FILE = DEPLOY_STATE_DIR / "sync.lock"
@@ -103,6 +105,7 @@ def validate_candidate(commit: str) -> Path:
         scripts / "audit_opencodex.py",
         scripts / "github_webhook_receiver.py",
         scripts / "github_webhook_worker.py",
+        scripts / "sync_taxonomy.py",
         scripts / "validate_ledgers.py",
         scripts / "sync_oaei_repo.py",
     ]
@@ -158,8 +161,30 @@ def materialise_release(commit: str) -> Path:
 def _write_portal_bytes(path: Path, content: bytes) -> None:
     temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     temporary.write_bytes(content)
-    os.chmod(temporary, 0o644)
+    os.chmod(temporary, 0o664 if path.name == "research-taxonomy.json" else 0o644)
     os.replace(temporary, path)
+    if path.name == "research-taxonomy.json":
+        try:
+            shutil.chown(path, group="oaei")
+        except (LookupError, PermissionError):
+            pass
+
+
+def reconcile_runtime_taxonomy(release_dir: Path) -> None:
+    """Rebuild mutable taxonomy state from the validated release template."""
+    script = release_dir / "research_lab" / "antigravity_pool" / "scripts" / "sync_taxonomy.py"
+    template = release_dir / "research_lab" / "antigravity_pool" / "ledger" / "research-taxonomy.json"
+    if not script.is_file() or not template.is_file():
+        raise SyncError("release is missing taxonomy reconciliation inputs")
+    run([
+        sys.executable,
+        str(script),
+        "--ledger-dir",
+        str(RUNTIME_LEDGER_DIR),
+        "--template",
+        str(template),
+        "--write",
+    ])
 
 
 def sync_portal_assets(release_dir: Path) -> dict[Path, bytes | None]:
@@ -172,7 +197,7 @@ def sync_portal_assets(release_dir: Path) -> dict[Path, bytes | None]:
     backups: dict[Path, bytes | None] = {}
     try:
         for target_name, source_relative in PORTAL_ASSETS.items():
-            source = release_dir / source_relative
+            source = RUNTIME_TAXONOMY if target_name == "research-taxonomy.json" and RUNTIME_TAXONOMY.is_file() else release_dir / source_relative
             if not source.is_file():
                 raise SyncError(f"portal asset missing from release: {source_relative}")
             target = PORTAL_SITE_DIR / target_name
@@ -297,6 +322,7 @@ def sync() -> int:
         release_dir = materialise_release(commit)
         current_revision, old_target = active_target()
         if current_revision == commit and ACTIVE_LINK.is_symlink():
+            reconcile_runtime_taxonomy(release_dir)
             sync_portal_assets(release_dir)
             install_stable_updater(release_dir)
             write_json(ACTIVE_STATE, {
@@ -318,6 +344,7 @@ def sync() -> int:
         was_active = service_active(WEBHOOK_UNIT)
         portal_backups: dict[Path, bytes | None] | None = None
         try:
+            reconcile_runtime_taxonomy(release_dir)
             portal_backups = sync_portal_assets(release_dir)
             legacy_target = move_legacy_app()
             atomic_link(release_dir / "research_lab" / "antigravity_pool")

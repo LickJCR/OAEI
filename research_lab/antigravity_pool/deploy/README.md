@@ -10,6 +10,8 @@ The root-owned synchroniser at `/opt/oaei-agy-pool/sync_oaei_repo.py` fetches `L
 
 After validation, the synchroniser also atomically updates the existing portal root with `site/index.html` and the canonical `research_lab/antigravity_pool/ledger/research-taxonomy.json` as `portal/site/research-taxonomy.json`. The page reads the ledger at runtime. The Caddyfile and its existing routes remain unchanged. If a later service restart fails, the previous portal assets are restored with the previous release.
 
+Collector, lineage and webhook worker writes call `scripts/sync_taxonomy.py`. The reconciler keeps the manual three-layer classification, records component and project observations, folds in branch snapshots and lineage summaries, and publishes the resulting runtime canonical file to the same portal asset path. The page refreshes this asset on load and every 60 seconds. Unknown components stay in `pending_nodes` until a researcher assigns their layer.
+
 ```sh
 sudo systemctl enable --now oaei-agy-pool-sync.timer
 sudo systemctl start oaei-agy-pool-sync.service

@@ -277,8 +277,16 @@ def validate(ledger_dir: Path = LEDGER) -> list[str]:
                 parent_id = pending.get("parent_id")
                 if parent_id not in nodes_by_id:
                     errors.append(f"pending taxonomy node {pending_id} references unknown parent {parent_id}")
-                if pending.get("level") not in {"L1", "L2", "L3"}:
+                if pending.get("level") not in {"L1", "L2", "L3", "DISCOVERY"}:
                     errors.append(f"pending taxonomy node {pending_id} has invalid level")
+        dynamic = taxonomy.get("dynamic_updates")
+        if dynamic is not None:
+            if not isinstance(dynamic, dict):
+                errors.append("taxonomy dynamic_updates must be an object")
+            else:
+                for field in ("projects", "components", "branches", "lineage"):
+                    if field in dynamic and not isinstance(dynamic[field], list):
+                        errors.append(f"taxonomy dynamic_updates.{field} must be a list")
     return errors
 
 

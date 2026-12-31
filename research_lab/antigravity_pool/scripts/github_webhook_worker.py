@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_LEDGER_DIR = ROOT / "ledger"
 DEFAULT_DB = Path("/var/lib/oaei-agy-pool/webhook/events.sqlite3")
 COLLECTOR = ROOT / "scripts" / "collect_github.py"
+TAXONOMY_SYNC = ROOT / "scripts" / "sync_taxonomy.py"
 COLLECT_EVENTS = {"push", "release", "create", "delete", "fork"}
 
 
@@ -30,6 +31,14 @@ def tracked_repositories(ledger_dir: Path) -> set[str]:
     return {str(item["repo"]) for item in data.get("projects", []) if item.get("repo")}
 
 
+def reconcile_taxonomy(ledger_dir: Path) -> None:
+    command = [sys.executable, str(TAXONOMY_SYNC), "--ledger-dir", str(ledger_dir), "--write"]
+    publish_path = os.environ.get("OAEI_TAXONOMY_PUBLISH_PATH")
+    if publish_path:
+        command.extend(["--publish-path", publish_path])
+    subprocess.run(command, check=True, text=True, capture_output=True, env=os.environ.copy(), timeout=120)
+
+
 def process(database: sqlite3.Connection, ledger_dir: Path, limit: int) -> tuple[int, int]:
     tracked = tracked_repositories(ledger_dir)
     rows = database.execute(
@@ -38,6 +47,7 @@ def process(database: sqlite3.Connection, ledger_dir: Path, limit: int) -> tuple
     ).fetchall()
     applied = 0
     failed = 0
+    taxonomy_dirty = False
     for delivery_id, event_name, repo, _status, attempts in rows:
         if repo not in tracked:
             database.execute("UPDATE deliveries SET status='ignored', attempts=attempts+1 WHERE delivery_id=?", (delivery_id,))
@@ -64,7 +74,10 @@ def process(database: sqlite3.Connection, ledger_dir: Path, limit: int) -> tuple
             (delivery_id,),
         )
         applied += 1
+        taxonomy_dirty = True
     database.commit()
+    if taxonomy_dirty:
+        reconcile_taxonomy(ledger_dir)
     return applied, failed
 
 
@@ -79,7 +92,7 @@ def main() -> int:
         database.execute("PRAGMA busy_timeout=10000")
         applied, failed = process(database, args.ledger_dir, max(1, min(args.limit, 100)))
         database.close()
-    except (OSError, sqlite3.Error, json.JSONDecodeError) as exc:
+    except (OSError, sqlite3.Error, json.JSONDecodeError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
         print(f"webhook worker failed: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 1
     print(f"webhook worker applied={applied} failed={failed} at={utc_now()}")

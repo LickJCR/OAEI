@@ -21,7 +21,7 @@
 
 首批组合定义在 `ledger/combinations.json`，插件和桌面伴侣定义在 `ledger/overlays.json`，组件来源定义在 `ledger/components.json`。CPAMP 的 panel mode 和 Manager Server mode 进入同一组合的 `variants`。Home 的 HMC 包装方式和数据库类型也进入 `variants`。
 
-研究谱系单独记录在 `ledger/research-taxonomy.json`。它按三层展示父子关系。第一层是 CPA 核心谱系，第二层是明确挂在某个核心下面的管理器或行为控制面，第三层是明确挂在某个管理器下面的界面、部署变体、策略和运维工具。跨多个管理器的扩展使用 `also_applies_to` 记录附加适用范围。待核验项目放在 `pending_nodes`，不会伪装成已经确认的开源项目。
+研究谱系单独记录在 `ledger/research-taxonomy.json`。它按三层展示父子关系。第一层是 CPA 核心谱系，第二层是明确挂在某个核心下面的管理器或行为控制面，第三层是明确挂在某个管理器下面的界面、部署变体、策略和运维工具。跨多个管理器的扩展使用 `also_applies_to` 记录附加适用范围。待核验项目放在 `pending_nodes`，不会伪装成已经确认的开源项目。collector、lineage 和 webhook worker 会把动态项目、组件、分支和谱系回读写入 `dynamic_updates`，页面直接显示这些回读。
 
 `antigravity-priority`、`cpa-plugin-key-billing` 和 `antigravity-cpa-converter` 是能力扩展。ZeroLimit 和 Quotio 是桌面伴侣。它们不会再创建新的顶层组合。`ledger/combination-normalization.json` 保存上一版 20 条记录到 6 个组合和 5 个扩展的归并关系。
 

@@ -388,6 +388,14 @@
     .taxonomy-also { display: block; margin-top: 7px; color: var(--ink-muted); font-size: 11px; line-height: 1.45; }
     .taxonomy-pending { margin-top: 14px; padding: 13px 15px; border: 1px dashed var(--line-strong); border-radius: 10px; color: var(--ink-muted); background: #f6f5ed; font-size: 12px; }
     .taxonomy-pending strong { color: var(--forest); }
+    .taxonomy-dynamic { margin-top: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: #f7f8f3; }
+    .taxonomy-dynamic h3 { margin: 0 0 10px; color: var(--forest); font-size: 15px; letter-spacing: -.025em; }
+    .taxonomy-dynamic p { margin: 0 0 12px; color: var(--ink-muted); font-size: 11px; }
+    .taxonomy-dynamic-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .taxonomy-dynamic-card { padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    .taxonomy-dynamic-card strong { display: block; color: var(--forest); font-size: 20px; }
+    .taxonomy-dynamic-card span { color: var(--ink-muted); font-size: 11px; }
+    .taxonomy-dynamic-list { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink-muted); font-family: var(--font-mono); font-size: 10px; line-height: 1.65; }
     .deploy-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     .deploy-table th { padding: 0 10px 12px 0; color: var(--ink-muted); text-align: left; font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; }
     .deploy-table td { padding: 13px 10px 13px 0; border-top: 1px solid var(--line); vertical-align: middle; }
@@ -428,6 +436,7 @@
       .hero, .tree, .deployment { grid-template-columns: 1fr; }
       .project-grid { grid-template-columns: 1fr; }
       .boundary { grid-template-columns: 1fr; }
+      .taxonomy-dynamic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .topbar { align-items: flex-start; flex-direction: column; margin-bottom: 20px; }
       .section-head { align-items: flex-start; flex-direction: column; }
       .hero { gap: 22px; }
@@ -528,6 +537,7 @@
               <tbody id="taxonomy-table-body"></tbody>
             </table>
             <div class="taxonomy-pending" id="taxonomy-pending"></div>
+            <div class="taxonomy-dynamic" id="taxonomy-dynamic"></div>
           </div>
         </section>
 
@@ -609,6 +619,7 @@
 
     const taxonomyTableBody = document.querySelector("#taxonomy-table-body");
     const taxonomyPending = document.querySelector("#taxonomy-pending");
+    const taxonomyDynamic = document.querySelector("#taxonomy-dynamic");
     const taxonomyLevelLabels = { L1: "第一层", L2: "第二层", L3: "第三层" };
     const taxonomyStatusLabels = {
       baseline: "基准",
@@ -652,6 +663,24 @@
       taxonomyPending.innerHTML = pendingNodes.length
         ? `<strong>待核验节点</strong>　${pendingNodes.map((node) => `${node.name}。${node.reason || ""}`).join("　")}`
         : "";
+      const dynamic = ledger.dynamic_updates || {};
+      const projects = dynamic.projects || [];
+      const components = dynamic.components || [];
+      const branches = dynamic.branches || [];
+      const lineage = dynamic.lineage || [];
+      const branchPreview = branches.slice(-8).map((branch) => `${branch.repo || branch.project_id} · ${branch.ref} · ${branch.revision || "unresolved"}`).join("<br>") || "暂无分支回读";
+      const lineagePreview = lineage.slice(-5).map((item) => `${item.family_id} · forks ${item.fork_count_observed ?? "unknown"}`).join("<br>") || "暂无 lineage 回读";
+      taxonomyDynamic.innerHTML = `
+        <h3>自动采集回读</h3>
+        <p>该区域来自 collector、lineage 和 webhook worker 写入的 canonical JSON。页面每分钟重新读取一次。</p>
+        <div class="taxonomy-dynamic-grid">
+          <div class="taxonomy-dynamic-card"><strong>${projects.length}</strong><span>项目动态记录</span></div>
+          <div class="taxonomy-dynamic-card"><strong>${branches.length}</strong><span>分支动态记录</span></div>
+          <div class="taxonomy-dynamic-card"><strong>${lineage.length}</strong><span>谱系动态记录</span></div>
+          <div class="taxonomy-dynamic-card"><strong>${components.length}</strong><span>组件动态记录</span></div>
+        </div>
+        <div class="taxonomy-dynamic-list"><strong>最近分支</strong><br>${branchPreview}<br><br><strong>最近谱系</strong><br>${lineagePreview}</div>
+      `;
       document.documentElement.dataset.taxonomyState = "loaded";
     }
 
@@ -674,6 +703,7 @@
     }
 
     loadTaxonomy();
+    window.setInterval(loadTaxonomy, 60_000);
 
     const projectGrid = document.querySelector("#project-grid");
     const deployTableBody = document.querySelector("#deploy-table-body");

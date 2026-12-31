@@ -10,7 +10,9 @@
       "network_required": true,
       "writes": [
         "/var/lib/oaei-agy-pool/ledger/projects.json",
-        "/var/lib/oaei-agy-pool/ledger/components.json"
+        "/var/lib/oaei-agy-pool/ledger/components.json",
+        "/var/lib/oaei-agy-pool/ledger/research-taxonomy.json",
+        "/data/oaei-agy-pool/first-wave/portal/site/research-taxonomy.json"
       ],
       "credential_source": "GITHUB_TOKEN environment variable only"
     },
@@ -23,6 +25,8 @@
       "writes": [
         "/var/lib/oaei-agy-pool/ledger/projects.json",
         "/var/lib/oaei-agy-pool/ledger/components.json",
+        "/var/lib/oaei-agy-pool/ledger/research-taxonomy.json",
+        "/data/oaei-agy-pool/first-wave/portal/site/research-taxonomy.json",
         "/var/lib/oaei-agy-pool/webhook/events.sqlite3"
       ],
       "credential_source": "GITHUB_TOKEN environment variable only for targeted collector events"
@@ -46,7 +50,9 @@
       "command": "/usr/bin/python3 /opt/oaei-agy-pool/app/scripts/collect_lineage.py --ledger-dir /var/lib/oaei-agy-pool/ledger --write",
       "network_required": true,
       "writes": [
-        "/var/lib/oaei-agy-pool/ledger/lineage.json"
+        "/var/lib/oaei-agy-pool/ledger/lineage.json",
+        "/var/lib/oaei-agy-pool/ledger/research-taxonomy.json",
+        "/data/oaei-agy-pool/first-wave/portal/site/research-taxonomy.json"
       ],
       "credential_source": "GITHUB_TOKEN environment variable only"
     },

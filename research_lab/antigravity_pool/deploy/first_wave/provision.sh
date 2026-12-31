@@ -11,6 +11,10 @@ TAXONOMY_SOURCE="${OAEI_TAXONOMY_PATH:-$DEPLOY_DIR/../../ledger/research-taxonom
 mkdir -p "$ROOT"/{sources,state,secrets,portal/site}
 chmod 0755 "$ROOT" "$ROOT/sources" "$ROOT/state" "$ROOT/portal" "$ROOT/portal/site"
 chmod 0700 "$ROOT/secrets"
+if getent group oaei >/dev/null 2>&1; then
+  chown root:oaei "$ROOT/portal/site"
+  chmod 0775 "$ROOT/portal/site"
+fi
 
 # Keep the runtime self-contained. The script is shipped from the OAEI checkout,
 # while sources and mutable state live below /data on GHELP.

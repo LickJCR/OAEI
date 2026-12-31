@@ -106,9 +106,12 @@ class WebhookTests(unittest.TestCase):
             self.assertEqual((applied, failed), (2, 0))
             statuses = dict(database.execute("SELECT delivery_id, status FROM deliveries"))
             self.assertEqual(statuses, {"issues-1": "recorded", "push-1": "applied"})
-            command = run.call_args.args[0]
-            self.assertIn("--repo", command)
-            self.assertIn("example/root", command)
+            commands = [call.args[0] for call in run.call_args_list]
+            collector_command = next(command for command in commands if "collect_github.py" in " ".join(command))
+            taxonomy_command = next(command for command in commands if "sync_taxonomy.py" in " ".join(command))
+            self.assertIn("--repo", collector_command)
+            self.assertIn("example/root", collector_command)
+            self.assertIn("--write", taxonomy_command)
             database.close()
 
 

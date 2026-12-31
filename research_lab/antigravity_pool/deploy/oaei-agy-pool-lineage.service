@@ -13,13 +13,14 @@ User=oaei
 Group=oaei
 WorkingDirectory=/opt/oaei-agy-pool/app
 Environment=PYTHONUNBUFFERED=1
+Environment=OAEI_TAXONOMY_PUBLISH_PATH=/data/oaei-agy-pool/first-wave/portal/site/research-taxonomy.json
 EnvironmentFile=-/etc/oaei-agy-pool/github.env
 ExecStart=/usr/bin/python3 /opt/oaei-agy-pool/app/scripts/collect_lineage.py --ledger-dir /var/lib/oaei-agy-pool/ledger --write
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=strict
 ProtectHome=yes
-ReadWritePaths=/var/lib/oaei-agy-pool
+ReadWritePaths=/var/lib/oaei-agy-pool /data/oaei-agy-pool/first-wave/portal/site
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 UMask=0077
 TimeoutStartSec=10min

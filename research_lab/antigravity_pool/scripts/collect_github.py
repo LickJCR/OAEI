@@ -14,6 +14,7 @@ import argparse
 import json
 import math
 import os
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -212,10 +213,27 @@ def cached_fetcher(fetcher: Callable[..., Any] = fetch_json) -> Callable[..., An
     return fetch
 
 
+def reconcile_taxonomy(ledger_dir: Path, observed_at: str) -> None:
+    """Refresh the canonical three-layer taxonomy after a metadata write."""
+    command = [
+        sys.executable,
+        str(Path(__file__).with_name("sync_taxonomy.py")),
+        "--ledger-dir",
+        str(ledger_dir),
+        "--write",
+        "--observed-at",
+        observed_at,
+    ]
+    publish_path = os.environ.get("OAEI_TAXONOMY_PUBLISH_PATH")
+    if publish_path:
+        command.extend(["--publish-path", publish_path])
+    subprocess.run(command, check=True, text=True)
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ledger", type=Path, default=DEFAULT_LEDGER)
-    parser.add_argument("--components-ledger", type=Path, default=DEFAULT_COMPONENT_LEDGER)
+    parser.add_argument("--components-ledger", type=Path, default=None)
     parser.add_argument("--api-base", default=DEFAULT_API)
     parser.add_argument("--timeout", type=float, default=20.0)
     parser.add_argument("--observed-at", default=None)
@@ -232,9 +250,10 @@ def main() -> int:
         return 2
     with args.ledger.open("r", encoding="utf-8") as handle:
         ledger = json.load(handle)
+    components_ledger_path = args.components_ledger or args.ledger.with_name("components.json")
     components_ledger: dict[str, Any] | None = None
-    if args.components_ledger and args.components_ledger.is_file():
-        with args.components_ledger.open("r", encoding="utf-8") as handle:
+    if components_ledger_path.is_file():
+        with components_ledger_path.open("r", encoding="utf-8") as handle:
             components_ledger = json.load(handle)
     observed_at = args.observed_at or utc_now()
     token = os.environ.get("GITHUB_TOKEN")
@@ -273,10 +292,12 @@ def main() -> int:
         write_json_atomic(args.ledger, ledger)
         if components_ledger is not None and components:
             components_ledger["observed_at"] = observed_at
-            write_json_atomic(args.components_ledger, components_ledger)
+            write_json_atomic(components_ledger_path, components_ledger)
         print(f"wrote {args.ledger}")
         if components_ledger is not None and components:
-            print(f"wrote {args.components_ledger}")
+            print(f"wrote {components_ledger_path}")
+        reconcile_taxonomy(args.ledger.parent, observed_at)
+        print(f"reconciled {args.ledger.parent / 'research-taxonomy.json'}")
     else:
         print("dry-run completed, ledger was not written")
     return 0

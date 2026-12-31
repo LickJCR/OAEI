@@ -9,6 +9,7 @@ from unittest.mock import Mock
 from research_lab.antigravity_pool.scripts.collect_github import cached_fetcher, collect_component, collect_project
 from research_lab.antigravity_pool.scripts.collect_lineage import collect_lineage
 from research_lab.antigravity_pool.scripts import sync_oaei_repo
+from research_lab.antigravity_pool.scripts.sync_taxonomy import reconcile_taxonomy
 from research_lab.antigravity_pool.scripts.validate_ledgers import validate
 
 
@@ -79,6 +80,31 @@ class LedgerTests(unittest.TestCase):
                 self.assertFalse((portal / "research-taxonomy.json").exists())
             finally:
                 sync_oaei_repo.PORTAL_SITE_DIR = original_portal_dir
+
+    def test_taxonomy_reconciler_records_projects_branches_lineage_and_pending_components(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory)
+            template = ROOT / "ledger" / "research-taxonomy.json"
+            taxonomy_path = ledger / "research-taxonomy.json"
+            taxonomy_path.write_text(template.read_text(encoding="utf-8"), encoding="utf-8")
+            (ledger / "projects.json").write_text(json.dumps({"projects": [{
+                "id": "new-cpa", "name": "New CPA", "repo": "example/new-cpa", "repo_url": "https://github.com/example/new-cpa",
+                "family_id": "cliproxyapi", "artifact_kind": "hot_fork", "branch_snapshot": [{"name": "main", "sha": "abc123", "protected": True}],
+                "activity": {"head_commit": "abc123"}, "collection": {"status": "ok"}
+            }]}), encoding="utf-8")
+            (ledger / "components.json").write_text(json.dumps({"components": [{
+                "id": "new-plugin", "name": "New Plugin", "repo": "example/new-plugin", "kind": "plugin", "tracking_state": "source_found"
+            }]}), encoding="utf-8")
+            (ledger / "branches.json").write_text(json.dumps({"branches": []}), encoding="utf-8")
+            (ledger / "lineage.json").write_text(json.dumps({"families": [{
+                "family_id": "cliproxyapi", "root_repo": "router-for-me/CLIProxyAPI", "fork_count_observed": 2,
+                "fork_count_total_reported": 5, "top_forks": [{"full_name": "example/fork"}], "errors": []
+            }]}), encoding="utf-8")
+            output = reconcile_taxonomy(ledger, taxonomy_path=taxonomy_path, template_path=template, observed_at="2026-12-31T00:00:00Z")
+            self.assertTrue(any(item["project_id"] == "new-cpa" for item in output["dynamic_updates"]["projects"]))
+            self.assertTrue(any(item["project_id"] == "new-cpa" and item["ref"] == "main" for item in output["dynamic_updates"]["branches"]))
+            self.assertTrue(any(item["family_id"] == "cliproxyapi" for item in output["dynamic_updates"]["lineage"]))
+            self.assertTrue(any(item["id"] == "pending-component-new-plugin" for item in output["pending_nodes"]))
 
     def test_collector_updates_observed_metadata_without_credentials(self) -> None:
         project = {"repo": "example/project", "activity": {"grade": "B"}}
