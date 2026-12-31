@@ -12,7 +12,7 @@ WorkingDirectory=/opt/oaei-agy-pool/app
 Environment=PYTHONUNBUFFERED=1
 Environment=OAEI_TAXONOMY_PUBLISH_PATH=/data/oaei-agy-pool/first-wave/portal/site/research-taxonomy.json
 EnvironmentFile=-/etc/oaei-agy-pool/github.env
-ExecStart=/usr/bin/python3 /opt/oaei-agy-pool/app/scripts/github_webhook_worker.py --ledger-dir /var/lib/oaei-agy-pool/ledger --database /var/lib/oaei-agy-pool/webhook/events.sqlite3 --limit 20
+ExecStart=/usr/bin/python3 /opt/oaei-agy-pool/app/scripts/github_webhook_worker.py --ledger-dir /var/lib/oaei-agy-pool/ledger --database /var/lib/oaei-agy-pool/webhook/events.sqlite3 --limit 20 --max-targeted-requests-per-hour 100
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=strict

@@ -10,6 +10,7 @@ import threading
 import unittest
 import urllib.error
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -18,7 +19,7 @@ from research_lab.antigravity_pool.scripts.github_webhook_receiver import (
     WebhookServer,
     initialize_database,
 )
-from research_lab.antigravity_pool.scripts.github_webhook_worker import process
+from research_lab.antigravity_pool.scripts.github_webhook_worker import process, targeted_requests_used
 
 
 class WebhookTests(unittest.TestCase):
@@ -135,6 +136,39 @@ class WebhookTests(unittest.TestCase):
                 applied, failed = process(database, ledger_dir, 20)
             self.assertEqual((applied, failed), (0, 1))
             self.assertEqual(database.execute("SELECT status FROM deliveries WHERE delivery_id=?", ("push-auth-1",)).fetchone()[0], "blocked_auth")
+            run.assert_not_called()
+            database.close()
+
+    def test_worker_preserves_queue_when_hourly_targeted_budget_is_full(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            ledger_dir = root / "ledger"
+            ledger_dir.mkdir()
+            (ledger_dir / "projects.json").write_text(
+                json.dumps({"projects": [{"repo": "example/root"}]}), encoding="utf-8"
+            )
+            database = initialize_database(root / "events.sqlite3")
+            now = datetime.now(timezone.utc).replace(microsecond=0)
+            stamp = now.isoformat().replace("+00:00", "Z")
+            rows = [
+                (f"push-applied-{index}", "push", "example/root", f"sha-{index}", stamp, "applied")
+                for index in range(20)
+            ]
+            database.executemany(
+                """INSERT INTO deliveries
+                (delivery_id,event_name,repo,payload_sha256,received_at,status)
+                VALUES (?,?,?,?,?,?)""",
+                rows + [("push-queued-budget", "push", "example/root", "sha-new", stamp, "queued")],
+            )
+            database.commit()
+            self.assertEqual(targeted_requests_used(database, now), 100)
+            with patch.dict(os.environ, {"GITHUB_TOKEN": "test-token"}), patch("research_lab.antigravity_pool.scripts.github_webhook_worker.subprocess.run") as run:
+                applied, failed = process(database, ledger_dir, 20, max_targeted_requests_per_hour=100)
+            self.assertEqual((applied, failed), (0, 0))
+            self.assertEqual(
+                database.execute("SELECT status FROM deliveries WHERE delivery_id=?", ("push-queued-budget",)).fetchone()[0],
+                "queued",
+            )
             run.assert_not_called()
             database.close()
 

@@ -9,7 +9,7 @@ import os
 import sqlite3
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +25,7 @@ DEFAULT_DB = Path("/var/lib/oaei-agy-pool/webhook/events.sqlite3")
 COLLECTOR = ROOT / "scripts" / "collect_github.py"
 TAXONOMY_SYNC = ROOT / "scripts" / "sync_taxonomy.py"
 COLLECT_EVENTS = {"push", "release", "create", "delete", "fork"}
+TARGETED_REQUESTS_PER_EVENT = 5
 
 
 def utc_now() -> str:
@@ -44,9 +45,20 @@ def reconcile_taxonomy(ledger_dir: Path) -> None:
     subprocess.run(command, check=True, text=True, capture_output=True, env=os.environ.copy(), timeout=120)
 
 
-def process(database: sqlite3.Connection, ledger_dir: Path, limit: int) -> tuple[int, int]:
+def targeted_requests_used(database: sqlite3.Connection, now: datetime | None = None) -> int:
+    current = now or datetime.now(timezone.utc)
+    cutoff = (current - timedelta(hours=1)).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    row = database.execute(
+        "SELECT COUNT(*) FROM deliveries WHERE status='applied' AND event_name IN (?,?,?,?,?) AND received_at >= ?",
+        (*sorted(COLLECT_EVENTS), cutoff),
+    ).fetchone()
+    return int(row[0] or 0) * TARGETED_REQUESTS_PER_EVENT
+
+
+def process(database: sqlite3.Connection, ledger_dir: Path, limit: int, max_targeted_requests_per_hour: int = 100) -> tuple[int, int]:
     tracked = tracked_repositories(ledger_dir)
     token_available = bool(configured_token())
+    requests_used = targeted_requests_used(database)
     rows = database.execute(
         "SELECT delivery_id,event_name,repo,status,attempts FROM deliveries WHERE status='queued' ORDER BY received_at LIMIT ?",
         (limit,),
@@ -68,6 +80,8 @@ def process(database: sqlite3.Connection, ledger_dir: Path, limit: int) -> tuple
             )
             failed += 1
             continue
+        if requests_used + TARGETED_REQUESTS_PER_EVENT > max(0, max_targeted_requests_per_hour):
+            break
         command = [sys.executable, str(COLLECTOR), "--ledger", str(ledger_dir / "projects.json"), "--repo", repo, "--write"]
         environment = os.environ.copy()
         try:
@@ -86,6 +100,7 @@ def process(database: sqlite3.Connection, ledger_dir: Path, limit: int) -> tuple
             "UPDATE deliveries SET status='applied', attempts=attempts+1, last_error=NULL WHERE delivery_id=?",
             (delivery_id,),
         )
+        requests_used += TARGETED_REQUESTS_PER_EVENT
         applied += 1
     database.commit()
     return applied, failed
@@ -96,11 +111,17 @@ def main() -> int:
     parser.add_argument("--ledger-dir", type=Path, default=DEFAULT_LEDGER_DIR)
     parser.add_argument("--database", type=Path, default=DEFAULT_DB)
     parser.add_argument("--limit", type=int, default=20)
+    parser.add_argument("--max-targeted-requests-per-hour", type=int, default=100)
     args = parser.parse_args()
     try:
         database = sqlite3.connect(args.database, timeout=10)
         database.execute("PRAGMA busy_timeout=10000")
-        applied, failed = process(database, args.ledger_dir, max(1, min(args.limit, 100)))
+        applied, failed = process(
+            database,
+            args.ledger_dir,
+            max(1, min(args.limit, 100)),
+            max_targeted_requests_per_hour=max(0, args.max_targeted_requests_per_hour),
+        )
         database.close()
     except (OSError, sqlite3.Error, json.JSONDecodeError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
         print(f"webhook worker failed: {type(exc).__name__}: {exc}", file=sys.stderr)

@@ -88,6 +88,7 @@
       "enabled": true,
       "approval_required": false,
       "action": "collect one tracked repository and reconcile taxonomy",
+      "hourly_request_budget": 100,
       "writes": ["projects.json", "components.json", "research-taxonomy.json"],
       "failure_action": "preserve_last_valid_snapshot_and_mark_event_failed"
     },
