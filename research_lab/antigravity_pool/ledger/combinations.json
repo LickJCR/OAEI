@@ -17,7 +17,7 @@
       "deployment_state": "deployed",
       "tracking_state": "runtime_verified",
       "risk_tier": "R4",
-      "source_legacy_ids": ["c01-cpa-native-panel", "c07-cpa-priority-native", "c10-cpa-key-billing-native", "c15-cpa-converter-native"],
+      "source_legacy_ids": ["c01-cpa-native-panel", "c07-cpa-priority-native", "c10-cpa-key-billing-native", "c12-cpa-zero-limit", "c13-cpa-quotio", "c14-cpa-quotio-priority", "c15-cpa-converter-native"],
       "notes": "CPA 自带管理面是一个基础组合。antigravity-priority、key-billing 和 credential converter 作为可选扩展，不再创建新的顶层组合。"
     },
     {
