@@ -6,6 +6,7 @@ REPO="${OAEI_REPO_URL:-https://github.com/LickJCR/OAEI.git}"
 SITE_SOURCE="${OAEI_SITE_PATH:-}"
 DEPLOY_DIR="$(cd "$(dirname "$0")" && pwd)"
 COMPOSE_FILE="$ROOT/compose.yml"
+TAXONOMY_SOURCE="${OAEI_TAXONOMY_PATH:-$DEPLOY_DIR/../../ledger/research-taxonomy.json}"
 
 mkdir -p "$ROOT"/{sources,state,secrets,portal/site}
 chmod 0755 "$ROOT" "$ROOT/sources" "$ROOT/state" "$ROOT/portal" "$ROOT/portal/site"
@@ -124,6 +125,9 @@ if [ -z "$SITE_SOURCE" ]; then
 fi
 if [ -f "$SITE_SOURCE" ] && [ "$SITE_SOURCE" != "$ROOT/portal/site/index.html" ]; then
   cp "$SITE_SOURCE" "$ROOT/portal/site/index.html"
+fi
+if [ -f "$TAXONOMY_SOURCE" ]; then
+  cp "$TAXONOMY_SOURCE" "$ROOT/portal/site/research-taxonomy.json"
 fi
 
 if [ ! -s "$ROOT/state/opencodex/service-api-token" ]; then

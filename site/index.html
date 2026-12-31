@@ -607,48 +607,73 @@
       { sequence: 6, name: "CPA Home + HMC", manager: "Home Management Center", variants: "embedded/local SQLite · separate/local SQLite · cluster SQLite · cluster PostgreSQL", overlays: "antigravity-priority", state: "candidate", stateLabel: "候选" }
     ];
 
-    const taxonomyNodes = [
-      { level: "L1", id: "core-cliproxyapi", name: "CLIProxyAPI", repo: "router-for-me/CLIProxyAPI", url: "https://github.com/router-for-me/CLIProxyAPI", status: "基准", statusClass: "", effect: "CPA 上游网关核心、凭据加载和原生调度基线" },
-      { level: "L1", id: "core-cpa-lts", name: "CPA Core LTS + CPA Panel LTS", repo: "BlueSkyXN/CPA-Core-LTS", url: "https://github.com/BlueSkyXN/CPA-Core-LTS", status: "候选", statusClass: "", effect: "独立核心 fork 和匹配面板，可能改变统计、兼容和错误路径" },
-      { level: "L1", id: "core-cliproxy-rs-watch", name: "cliproxy-rs Rust 移植线", repo: "CLIProxyAPI discussion 6358", url: "https://github.com/router-for-me/CLIProxyAPI/discussions/6358", status: "观察", statusClass: "watch", effect: "移植核心，Home 模式和 Antigravity 能力仍需完成复核" },
-
-      { level: "L2", id: "manager-native", parentId: "core-cliproxyapi", name: "CPA 内置管理面", repo: "router-for-me/CLIProxyAPI", url: "https://github.com/router-for-me/CLIProxyAPI", status: "基准组", statusClass: "", effect: "账号加载、OAuth 刷新和请求调度的基准组" },
-      { level: "L2", id: "manager-legacy", parentId: "core-cliproxyapi", name: "CPA-Manager Legacy", repo: "seakee/CPA-Manager", url: "https://github.com/seakee/CPA-Manager", status: "维护冻结", statusClass: "hold", effect: "独立账号管理路径，保留历史兼容对照" },
-      { level: "L2", id: "manager-cpamp-server", parentId: "core-cliproxyapi", name: "CPA Manager Plus Manager Server", repo: "seakee/CPA-Manager-Plus", url: "https://github.com/seakee/CPA-Manager-Plus", status: "候选", statusClass: "", effect: "中央队列、账号分发和管理服务，可能改变请求排队和账号选择" },
-      { level: "L2", id: "manager-dashboard", parentId: "core-cliproxyapi", name: "CPA-Dashboard", repo: "dongshuyan/CPA-Dashboard", url: "https://github.com/dongshuyan/CPA-Dashboard", status: "候选", statusClass: "", effect: "账号、配额、刷新并发和 401 重新登录控制" },
-      { level: "L2", id: "manager-home-hmc", parentId: "core-cliproxyapi", name: "CPA Home + HMC", repo: "router-for-me/CLIProxyAPIHome", url: "https://github.com/router-for-me/CLIProxyAPIHome", status: "候选", statusClass: "", effect: "凭据并发限制、中央调度和多节点分发控制" },
-      { level: "L2", id: "manager-antigravity-priority", parentId: "core-cliproxyapi", name: "antigravity-priority 调度扩展", repo: "ygq-future/antigravity-priority", url: "https://github.com/ygq-future/antigravity-priority", status: "候选", statusClass: "", effect: "配额探测、优先级选择和写回，挂接到多个管理器", alsoApplies: ["CPA Manager Plus Manager Server", "CPA-Dashboard", "CPA Home + HMC"] },
-
-      { level: "L3", id: "variant-cpamp-panel", parentId: "manager-cpamp-server", name: "CPA Manager Plus Panel Mode", repo: "seakee/CPA-Manager-Plus", url: "https://github.com/seakee/CPA-Manager-Plus", status: "变体", statusClass: "", effect: "主要是 CPA 管理面板，独立调度变化有限" },
-      { level: "L3", id: "variant-home-embedded-hmc", parentId: "manager-home-hmc", name: "Home 内嵌 HMC", repo: "router-for-me/CLIProxyAPIHome", url: "https://github.com/router-for-me/CLIProxyAPIHome", status: "变体", statusClass: "", effect: "HMC 打包方式变体" },
-      { level: "L3", id: "variant-home-separate-hmc", parentId: "manager-home-hmc", name: "Home 独立 HMC", repo: "router-for-me/CLIProxyAPIHome", url: "https://github.com/router-for-me/CLIProxyAPIHome", status: "变体", statusClass: "", effect: "HMC 前端拆分变体" },
-      { level: "L3", id: "variant-home-sqlite", parentId: "manager-home-hmc", name: "Home local SQLite", repo: "router-for-me/CLIProxyAPIHome", url: "https://github.com/router-for-me/CLIProxyAPIHome", status: "变体", statusClass: "", effect: "单节点存储变体" },
-      { level: "L3", id: "variant-home-sqlite-cluster", parentId: "manager-home-hmc", name: "Home SQLite cluster", repo: "router-for-me/CLIProxyAPIHome", url: "https://github.com/router-for-me/CLIProxyAPIHome", status: "变体", statusClass: "", effect: "集群存储变体，需要单独验证锁和恢复" },
-      { level: "L3", id: "variant-home-postgres-cluster", parentId: "manager-home-hmc", name: "Home PostgreSQL cluster", repo: "router-for-me/CLIProxyAPIHome", url: "https://github.com/router-for-me/CLIProxyAPIHome", status: "变体", statusClass: "", effect: "多节点存储变体，需要单独验证锁和一致性" },
-      { level: "L3", id: "overlay-key-billing", parentId: "manager-native", name: "cpa-plugin-key-billing", repo: "haowang02/cpa-plugin-key-billing", url: "https://github.com/haowang02/cpa-plugin-key-billing", status: "扩展", statusClass: "", effect: "客户端 API Key 限额和访问策略", alsoApplies: ["CPA Manager Plus Manager Server"] },
-      { level: "L3", id: "overlay-credential-converter", parentId: "manager-native", name: "antigravity-cpa-converter", repo: "connectedGraph/antigravity-cpa-converter", url: "https://github.com/connectedGraph/antigravity-cpa-converter", status: "扩展", statusClass: "", effect: "凭据格式转换，不负责调度" },
-      { level: "L3", id: "companion-zero-limit", parentId: "manager-dashboard", name: "ZeroLimit", repo: "0xtbug/zero-limit", url: "https://github.com/0xtbug/zero-limit", status: "伴侣工具", statusClass: "", effect: "桌面配额观察和本地代理控制", alsoApplies: ["CPA 内置管理面", "CPA Manager Plus Manager Server"] },
-      { level: "L3", id: "companion-quotio", parentId: "manager-dashboard", name: "Quotio", repo: "nguyenphutrong/quotio", url: "https://github.com/nguyenphutrong/quotio", status: "伴侣工具", statusClass: "", effect: "本地配额、账号和 CLIProxyAPI 运维入口", alsoApplies: ["CPA 内置管理面", "CPA Manager Plus Manager Server"] },
-      { level: "L3", id: "overlay-usage-keeper", parentId: "manager-native", name: "cpa-usage-keeper", repo: "Willxup/cpa-usage-keeper", url: "https://github.com/Willxup/cpa-usage-keeper", status: "扩展", statusClass: "", effect: "SQLite 用量持久化和报表观察" },
-      { level: "L3", id: "overlay-balance-monitor", parentId: "manager-dashboard", name: "dsh-balance-monitor", repo: "alanzhao0128/dsh-balance-monitor", url: "https://github.com/alanzhao0128/dsh-balance-monitor", status: "扩展", statusClass: "", effect: "配额、余额和健康状态观察" }
+    const taxonomyTableBody = document.querySelector("#taxonomy-table-body");
+    const taxonomyPending = document.querySelector("#taxonomy-pending");
+    const taxonomyLevelLabels = { L1: "第一层", L2: "第二层", L3: "第三层" };
+    const taxonomyStatusLabels = {
+      baseline: "基准",
+      control: "基准组",
+      candidate: "候选",
+      watch: "观察",
+      maintenance_hold: "维护冻结",
+      variant: "变体",
+      overlay: "扩展",
+      companion: "伴侣工具"
+    };
+    const taxonomySourceCandidates = [
+      "../research_lab/antigravity_pool/ledger/research-taxonomy.json",
+      "research-taxonomy.json"
     ];
 
-    const taxonomyById = Object.fromEntries(taxonomyNodes.map((node) => [node.id, node]));
-    const levelLabels = { L1: "第一层", L2: "第二层", L3: "第三层" };
-    const taxonomyTableBody = document.querySelector("#taxonomy-table-body");
-    taxonomyNodes.forEach((node) => {
-      const core = node.level === "L1" ? null : taxonomyById[node.level === "L2" ? node.parentId : taxonomyById[node.parentId].parentId];
-      const manager = node.level === "L3" ? taxonomyById[node.parentId] : null;
-      const row = document.createElement("tr");
-      const coreCell = core ? `<span class="taxonomy-parent core">${core.name}</span>` : `<span class="taxonomy-parent core">OAEI · AGY-Pool</span>`;
-      const managerCell = manager ? `<span class="taxonomy-parent manager">${manager.name}</span>` : (node.level === "L2" ? `<span class="taxonomy-parent manager">本行即第二层对象</span>` : `<span class="taxonomy-parent">—</span>`);
-      const repo = `<span class="taxonomy-repo"><a href="${node.url}" target="_blank" rel="noreferrer">${node.repo}</a></span>`;
-      const alsoApplies = node.alsoApplies?.length ? `<span class="taxonomy-also">另适用于 · ${node.alsoApplies.join(" · ")}</span>` : "";
-      row.innerHTML = `<td><span class="taxonomy-level ${node.level.toLowerCase()}">${node.level} · ${levelLabels[node.level]}</span></td><td>${coreCell}</td><td>${managerCell}</td><td><span class="taxonomy-name">${node.name}</span>${repo}</td><td><span class="taxonomy-effect">${node.effect}</span><br><span class="taxonomy-status ${node.statusClass}">${node.status}</span>${alsoApplies}</td>`;
-      taxonomyTableBody.appendChild(row);
-    });
+    function taxonomyNodesFromLedger(ledger) {
+      return (ledger.levels || []).flatMap((level) => (level.nodes || []).map((node) => ({ ...node, level: level.id })));
+    }
 
-    document.querySelector("#taxonomy-pending").innerHTML = `<strong>待核验节点</strong>　CPA Deck。上游 README 有项目描述，但准确仓库、源码入口和许可证尚未完成复核。它暂时挂在第一层 CLIProxyAPI 下，确认后再决定是否进入第二层正式研究。`;
+    function renderTaxonomy(ledger) {
+      const taxonomyNodes = taxonomyNodesFromLedger(ledger);
+      const taxonomyById = Object.fromEntries(taxonomyNodes.map((node) => [node.id, node]));
+      taxonomyTableBody.replaceChildren();
+      taxonomyNodes.forEach((node) => {
+        const core = node.level === "L1" ? null : taxonomyById[node.level === "L2" ? node.parent_id : taxonomyById[node.parent_id]?.parent_id];
+        const manager = node.level === "L3" ? taxonomyById[node.parent_id] : null;
+        const row = document.createElement("tr");
+        const coreCell = core ? `<span class="taxonomy-parent core">${core.name}</span>` : `<span class="taxonomy-parent core">OAEI · AGY-Pool</span>`;
+        const managerCell = manager ? `<span class="taxonomy-parent manager">${manager.name}</span>` : (node.level === "L2" ? `<span class="taxonomy-parent manager">本行即第二层对象</span>` : `<span class="taxonomy-parent">—</span>`);
+        const repo = node.repo_url ? `<span class="taxonomy-repo"><a href="${node.repo_url}" target="_blank" rel="noreferrer">${node.repo || node.repo_url}</a></span>` : "";
+        const statusClass = { watch: "watch", maintenance_hold: "hold", repo_identity_pending: "pending" }[node.status] || "";
+        const statusLabel = taxonomyStatusLabels[node.status] || node.status || "未标记";
+        const alsoNames = (node.also_applies_to || []).map((id) => taxonomyById[id]?.name || id);
+        const alsoApplies = alsoNames.length ? `<span class="taxonomy-also">另适用于 · ${alsoNames.join(" · ")}</span>` : "";
+        row.innerHTML = `<td><span class="taxonomy-level ${node.level.toLowerCase()}">${node.level} · ${taxonomyLevelLabels[node.level] || node.level}</span></td><td>${coreCell}</td><td>${managerCell}</td><td><span class="taxonomy-name">${node.name}</span>${repo}</td><td><span class="taxonomy-effect">${node.runtime_effect || ""}</span><br><span class="taxonomy-status ${statusClass}">${statusLabel}</span>${alsoApplies}</td>`;
+        taxonomyTableBody.appendChild(row);
+      });
+
+      const pendingNodes = ledger.pending_nodes || [];
+      taxonomyPending.innerHTML = pendingNodes.length
+        ? `<strong>待核验节点</strong>　${pendingNodes.map((node) => `${node.name}。${node.reason || ""}`).join("　")}`
+        : "";
+      document.documentElement.dataset.taxonomyState = "loaded";
+    }
+
+    async function loadTaxonomy() {
+      document.documentElement.dataset.taxonomyState = "loading";
+      const errors = [];
+      for (const source of taxonomySourceCandidates) {
+        try {
+          const response = await fetch(source, { cache: "no-store" });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          renderTaxonomy(await response.json());
+          return;
+        } catch (error) {
+          errors.push(`${source}: ${error.message}`);
+        }
+      }
+      document.documentElement.dataset.taxonomyState = "error";
+      taxonomyTableBody.innerHTML = `<tr><td colspan="5">研究谱系加载失败，请检查 canonical research-taxonomy.json 的静态资源映射。</td></tr>`;
+      taxonomyPending.textContent = errors.join(" · ");
+    }
+
+    loadTaxonomy();
 
     const projectGrid = document.querySelector("#project-grid");
     const deployTableBody = document.querySelector("#deploy-table-body");

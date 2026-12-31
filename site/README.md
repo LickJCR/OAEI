@@ -13,8 +13,9 @@ The research table expands as `第一层 CPA 核心 → 第二层管理器或行
 
 The page lists the six official upstream projects currently in the AGY-Pool ledger and presents a first-wave plan of one isolated Docker container per project. The six containers are a deployment plan only. The OAEI collector, lineage, audit and webhook services remain the research control plane on the GHELP server and are not started by this page.
 
-Open the page locally with a static server from the OAEI root.
+Open the page locally with a static server from the OAEI root. The page first reads the canonical ledger from `research_lab/antigravity_pool/ledger/research-taxonomy.json` and uses the deployed `research-taxonomy.json` asset as the server-side fallback.
 
 ```sh
-python3 -m http.server 4174 --directory site
+python3 -m http.server 4174 --directory .
+# http://127.0.0.1:4174/site/index.html#taxonomy
 ```

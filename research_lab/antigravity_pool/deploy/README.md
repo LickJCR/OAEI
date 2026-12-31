@@ -8,6 +8,8 @@ The deployment keeps the OAEI checkout under `/opt/oaei-agy-pool/source/OAEI`, i
 
 The root-owned synchroniser at `/opt/oaei-agy-pool/sync_oaei_repo.py` fetches `LickJCR/OAEI` `main` every six hours. It runs Python compilation, ledger validation and the AGY-Pool unit tests before materialising a release. The app link changes only after validation succeeds. A webhook restart failure restores the previous release and writes `/var/lib/oaei-agy-pool/deploy/last_failure.json`. The active and previous revisions are recorded in `/var/lib/oaei-agy-pool/deploy/active.json`.
 
+After validation, the synchroniser also atomically updates the existing portal root with `site/index.html` and the canonical `research_lab/antigravity_pool/ledger/research-taxonomy.json` as `portal/site/research-taxonomy.json`. The page reads the ledger at runtime. The Caddyfile and its existing routes remain unchanged. If a later service restart fails, the previous portal assets are restored with the previous release.
+
 ```sh
 sudo systemctl enable --now oaei-agy-pool-sync.timer
 sudo systemctl start oaei-agy-pool-sync.service

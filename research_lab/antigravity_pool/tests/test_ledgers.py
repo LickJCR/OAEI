@@ -8,6 +8,7 @@ from unittest.mock import Mock
 
 from research_lab.antigravity_pool.scripts.collect_github import cached_fetcher, collect_component, collect_project
 from research_lab.antigravity_pool.scripts.collect_lineage import collect_lineage
+from research_lab.antigravity_pool.scripts import sync_oaei_repo
 from research_lab.antigravity_pool.scripts.validate_ledgers import validate
 
 
@@ -55,6 +56,29 @@ class LedgerTests(unittest.TestCase):
                 self.assertEqual(nodes[node["parent_id"]][0], "L1", node_id)
             else:
                 self.assertEqual(nodes[node["parent_id"]][0], "L2", node_id)
+
+    def test_portal_assets_follow_validated_release_and_restore(self) -> None:
+        original_portal_dir = sync_oaei_repo.PORTAL_SITE_DIR
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            release = root / "release"
+            portal = root / "portal-site"
+            (release / "site").mkdir(parents=True)
+            (release / "research_lab" / "antigravity_pool" / "ledger").mkdir(parents=True)
+            (release / "site" / "index.html").write_text("new page", encoding="utf-8")
+            (release / "research_lab" / "antigravity_pool" / "ledger" / "research-taxonomy.json").write_text("{\"schema_version\": \"1.0\"}", encoding="utf-8")
+            portal.mkdir(parents=True)
+            (portal / "index.html").write_text("old page", encoding="utf-8")
+            sync_oaei_repo.PORTAL_SITE_DIR = portal
+            try:
+                backups = sync_oaei_repo.sync_portal_assets(release)
+                self.assertEqual((portal / "index.html").read_text(encoding="utf-8"), "new page")
+                self.assertEqual(json.loads((portal / "research-taxonomy.json").read_text(encoding="utf-8"))["schema_version"], "1.0")
+                sync_oaei_repo.restore_portal_assets(backups)
+                self.assertEqual((portal / "index.html").read_text(encoding="utf-8"), "old page")
+                self.assertFalse((portal / "research-taxonomy.json").exists())
+            finally:
+                sync_oaei_repo.PORTAL_SITE_DIR = original_portal_dir
 
     def test_collector_updates_observed_metadata_without_credentials(self) -> None:
         project = {"repo": "example/project", "activity": {"grade": "B"}}

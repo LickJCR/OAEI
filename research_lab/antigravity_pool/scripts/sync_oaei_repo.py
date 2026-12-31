@@ -33,6 +33,11 @@ ACTIVE_STATE = DEPLOY_STATE_DIR / "active.json"
 LAST_FAILURE = DEPLOY_STATE_DIR / "last_failure.json"
 LOCK_FILE = DEPLOY_STATE_DIR / "sync.lock"
 WEBHOOK_UNIT = "oaei-agy-pool-webhook.service"
+PORTAL_SITE_DIR = INSTALL_ROOT / "portal" / "site"
+PORTAL_ASSETS = {
+    "index.html": Path("site/index.html"),
+    "research-taxonomy.json": Path("research_lab/antigravity_pool/ledger/research-taxonomy.json"),
+}
 KEEP_RELEASES = 5
 
 
@@ -150,6 +155,46 @@ def materialise_release(commit: str) -> Path:
     return release_dir
 
 
+def _write_portal_bytes(path: Path, content: bytes) -> None:
+    temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    temporary.write_bytes(content)
+    os.chmod(temporary, 0o644)
+    os.replace(temporary, path)
+
+
+def sync_portal_assets(release_dir: Path) -> dict[Path, bytes | None]:
+    """Copy the page and canonical taxonomy into the existing Caddy root.
+
+    Caddy keeps its current configuration and root. The assets are replaced
+    atomically and the previous bytes are returned for release rollback.
+    """
+    PORTAL_SITE_DIR.mkdir(parents=True, exist_ok=True)
+    backups: dict[Path, bytes | None] = {}
+    try:
+        for target_name, source_relative in PORTAL_ASSETS.items():
+            source = release_dir / source_relative
+            if not source.is_file():
+                raise SyncError(f"portal asset missing from release: {source_relative}")
+            target = PORTAL_SITE_DIR / target_name
+            backups[target] = target.read_bytes() if target.exists() else None
+            _write_portal_bytes(target, source.read_bytes())
+    except Exception:
+        restore_portal_assets(backups)
+        raise
+    return backups
+
+
+def restore_portal_assets(backups: dict[Path, bytes | None]) -> None:
+    """Restore portal assets captured by sync_portal_assets."""
+    for target, content in backups.items():
+        if content is None:
+            if target.exists():
+                target.unlink()
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            _write_portal_bytes(target, content)
+
+
 def active_target() -> tuple[str | None, Path | None]:
     if not ACTIVE_LINK.is_symlink():
         return None, None
@@ -252,6 +297,7 @@ def sync() -> int:
         release_dir = materialise_release(commit)
         current_revision, old_target = active_target()
         if current_revision == commit and ACTIVE_LINK.is_symlink():
+            sync_portal_assets(release_dir)
             install_stable_updater(release_dir)
             write_json(ACTIVE_STATE, {
                 "repository": REPOSITORY_URL,
@@ -270,7 +316,9 @@ def sync() -> int:
         previous_revision = current_revision
         legacy_target = None
         was_active = service_active(WEBHOOK_UNIT)
+        portal_backups: dict[Path, bytes | None] | None = None
         try:
+            portal_backups = sync_portal_assets(release_dir)
             legacy_target = move_legacy_app()
             atomic_link(release_dir / "research_lab" / "antigravity_pool")
             restart_webhook_if_needed(was_active)
@@ -287,6 +335,8 @@ def sync() -> int:
                 "candidate_root": str(agy_root),
             })
         except Exception as error:
+            if portal_backups is not None:
+                restore_portal_assets(portal_backups)
             rollback_app(old_target, legacy_target, was_active)
             write_json(LAST_FAILURE, {
                 "repository": REPOSITORY_URL,
