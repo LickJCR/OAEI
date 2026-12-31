@@ -60,3 +60,27 @@ The automation control policy is published beside the portal as `automation-poli
 `oaei-agy-pool-source-watch.timer` runs `automation_watch.py` every six hours. It compares the public OAEI `main` revision with `/var/lib/oaei-agy-pool/deploy/active.json` and writes `/var/lib/oaei-agy-pool/deploy/update-plan.json` plus the read-only portal status at `automation-status.json`. A detected update stays pending until the operator starts the validated synchroniser.
 
 All three metadata writers fail closed. A partial GitHub response or an unauthenticated rate-limit response leaves the previous valid ledger snapshot in place and marks the systemd unit failed for operator review. The repository synchroniser also fails closed and keeps the previous application release active when candidate validation fails.
+
+## 组合源码版本
+
+版本入口位于 [本机主面板](http://127.0.0.1:18401/#updates)。操作服务绑定 Mac 的 127.0.0.1，校验发起连接的本机用户、Host、Origin 和会话请求头。只允许本机面板和已有的 `http://oaei.localhost:18400` 门户。SSH 目标为 `thinklog-claude-test`，命令固定为降权运行版本控制器。浏览器不能指定服务器、下载地址、提交号、文件路径或命令。
+
+在已验证的服务器版本下，首次使用时可从已核对的首批四份本地 Git 源码建立基线。仅当现有目录和锁定提交完全一致时才使用 seed。已有记录时不得重新 seed。普通刷新使用 report。两者都由 oaei 账号执行。
+
+```sh
+sudo -u oaei /usr/bin/python3 -I /opt/oaei-agy-pool/app/scripts/combination_versions.py seed
+sudo -u oaei /usr/bin/python3 -I /opt/oaei-agy-pool/app/scripts/combination_versions.py report
+```
+
+在 Mac 仓库根目录以当前登录用户安装面板。后续变更本机面板脚本或静态资源后可以再次运行安装器，安装失败会恢复上一版 LaunchAgent 配置。
+
+```sh
+python3 research_lab/antigravity_pool/deploy/install_panel_macos.py
+launchctl print gui/$(id -u)/org.lickjcr.oaei.panel
+```
+
+- 更新候选取自运行台账 projects、components、combinations 和 overlays。Collector、lineage 和 Webhook 调用 taxonomy 发布时同步生成只读摘要。刷新面板只读现有台账，不触发全量采集。
+- 点击更新后，服务使用受限 Git 配置按提交浅取公开仓库。版本来源由服务器台账确定，只有状态为 ok 的完整 40 位提交可选。发布标签只用于提醒。所有仓库按组合独立固定，多个角色共用同一仓库时合并为一个源码单元。
+- 源码以 git archive 压缩包保存，包含提交树中的文件。不会下载子模块内容、展开 Git LFS 对象或执行构建。版本库为 `/var/lib/oaei-agy-pool/versions`，研究工具从 `current/<组合 ID>/` 取用归档，并参考 `current/manifest.json` 中的提交和 SHA-256。对象按仓库和提交复用。旧版本用于离线回滚，当前没有自动清理。
+- 同批次先准备全部源码并验证，再次检查版本和成员关系，用原子链接切换整批。遇到回执不确定时刷新最近操作并核对当前版本。回滚复用保留的归档，校验失败则保持原指针。不会写入 first-wave 源码、运行数据、容器和 Caddy 配置。
+- 需要关闭本机操作入口时，执行 `launchctl bootout gui/$(id -u)/org.lickjcr.oaei.panel`。停止本机服务不会更改服务器上已选用的版本。

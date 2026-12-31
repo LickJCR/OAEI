@@ -177,6 +177,8 @@ class LedgerTests(unittest.TestCase):
             (release / "site").mkdir(parents=True)
             (release / "research_lab" / "antigravity_pool" / "ledger").mkdir(parents=True)
             (release / "site" / "index.html").write_text("new page", encoding="utf-8")
+            for filename in ("updates.css", "updates.js"):
+                (release / "site" / filename).write_text("new asset", encoding="utf-8")
             (release / "site" / "taxonomy.html").write_text("new taxonomy page", encoding="utf-8")
             (release / "research_lab" / "antigravity_pool" / "ledger" / "research-taxonomy.json").write_text("{\"schema_version\": \"1.0\"}", encoding="utf-8")
             (release / "research_lab" / "antigravity_pool" / "ledger" / "automation-policy.json").write_text("{\"schema_version\": \"1.0\"}", encoding="utf-8")
@@ -185,10 +187,14 @@ class LedgerTests(unittest.TestCase):
             sync_oaei_repo.PORTAL_SITE_DIR = portal
             try:
                 backups = sync_oaei_repo.sync_portal_assets(release)
+                for filename in ("updates.css", "updates.js"):
+                    self.assertEqual((portal / filename).read_text(encoding="utf-8"), "new asset")
                 self.assertEqual((portal / "index.html").read_text(encoding="utf-8"), "new page")
                 self.assertEqual((portal / "taxonomy.html").read_text(encoding="utf-8"), "new taxonomy page")
                 self.assertEqual(json.loads((portal / "research-taxonomy.json").read_text(encoding="utf-8"))["schema_version"], "1.0")
                 sync_oaei_repo.restore_portal_assets(backups)
+                self.assertFalse((portal / "updates.css").exists())
+                self.assertFalse((portal / "updates.js").exists())
                 self.assertEqual((portal / "index.html").read_text(encoding="utf-8"), "old page")
                 self.assertFalse((portal / "taxonomy.html").exists())
                 self.assertFalse((portal / "research-taxonomy.json").exists())

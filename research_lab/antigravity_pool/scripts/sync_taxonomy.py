@@ -329,6 +329,15 @@ def _reconcile_taxonomy_unlocked(
     write_json_atomic(taxonomy_path, taxonomy)
     if publish_path:
         write_json_atomic(publish_path.resolve(), taxonomy)
+        # Only the live service account publishes the combination report.
+        # Candidate validation and isolated taxonomy fixtures have no side effects.
+        if (ledger_dir == Path("/var/lib/oaei-agy-pool/ledger")
+                and publish_path.resolve() == Path("/data/oaei-agy-pool/first-wave/portal/site/research-taxonomy.json")):
+            if __package__:
+                from .combination_versions import Store
+            else:
+                from combination_versions import Store
+            Store().publish()
     return taxonomy
 
 

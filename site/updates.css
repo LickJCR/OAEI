@@ -1,0 +1,89 @@
+/* The maintenance workbench inherits the navigation's forest / paper palette. */
+#updates { scroll-margin-top: 0; padding-top: 36px; }
+.versions { border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--paper);
+  color: var(--ink); font-size: 14px; container: workbench / inline-size; }
+.versions small { display:block; font-size: 12px; line-height: 1.5; color:#52635a; margin-top:3px; overflow-wrap:anywhere; }
+.versions button { border: 1px solid var(--line-strong); background: var(--paper); border-radius: 8px; color: var(--forest);
+  cursor: pointer; padding: 8px 12px; font-weight: 600; line-height: 1.4; font-size:13px; transition: background .15s ease; }
+.versions button:hover:not(:disabled), #v-tabs [aria-pressed="true"] { background: var(--mint); color: var(--forest-deep); }
+.versions button:disabled, .versions input:disabled { cursor: not-allowed; opacity: .56; }
+.versions :is(button,input,summary):focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.versions input[type=checkbox] { margin: 0; width: 18px; height: 18px; accent-color: var(--forest); flex: none; cursor:pointer; }
+.versions .v-intro, .v-tools, #v-tabs, .v-action, .v-heading, .v-part, .v-expand { display: flex; align-items: center; gap: 12px; }
+.versions .v-intro, .v-tools { justify-content: space-between; flex-wrap: wrap; padding: 16px 20px; }
+.v-intro strong { font-size: 17px; color: var(--forest); }
+#v-time { display: block; color: #52635a; font-size:12px; margin-top:3px; }
+.v-tools { border-top: 1px solid var(--line); padding-block: 12px; }
+#v-tabs { gap: 4px; flex-wrap: wrap; }
+#v-tabs button { border: none; padding-inline: 10px; }
+#v-query { min-width:0; width: min(235px,100%); border:1px solid var(--line-strong); background: var(--paper);
+  font: inherit; color:var(--ink); border-radius:8px; height:38px; padding: 0 12px; }
+.v-action { position: sticky; top: 0; z-index: 3; padding: 11px 20px; background: var(--forest); color: var(--paper); gap: 8px; }
+#v-count { flex: 1; font-size: 13px; }
+#v-apply { color:var(--forest-deep); background:var(--mint); border-color:transparent; font-size:14px; padding-inline:18px; }
+#v-apply:hover:not(:disabled) { background:white; }
+#v-clear { background:transparent; border-color:transparent; color:var(--paper); }
+#v-clear:hover:not(:disabled) { border-color: var(--line-strong); }
+#v-message:not(:empty), .v-empty { padding: 14px 20px; background: var(--blue-soft); font-size:14px; overflow-wrap:anywhere; }
+#v-message[data-type=warning] { background:var(--amber-soft); color:#6b340b; }
+#v-message[data-type=success] { background: var(--mint); color:var(--forest); }
+#v-message a { text-decoration:underline; }
+.v-group { border-bottom: 1px solid var(--line-strong); }
+.v-heading { padding: 8px 18px; min-height:66px; gap:6px; }
+.v-heading:hover { background: #f3f5ef; }
+.v-heading .v-expand { flex:1; min-width:0; background:transparent; border:0; padding:6px; text-align:left; font-size:15px; }
+.v-heading .v-expand:hover:not(:disabled) { background:transparent; color:var(--forest); }
+.v-expand span:last-child { min-width:0; overflow-wrap:anywhere; }
+.v-expand small { font-weight:400; }
+.v-chevron { width:8px; height:8px; border:solid var(--ink-muted); border-width:0 1.5px 1.5px 0; flex:none; transform: rotate(-45deg); }
+.v-expand[aria-expanded=true] .v-chevron { transform:rotate(45deg); }
+.v-group-check { display:grid; min-height:44px; min-width:24px; place-items:center; cursor:pointer; }
+.v-badge { padding:4px 9px; border-radius:6px; font-size:12px; font-weight:600; color:#52635a; background:#e9eee7; white-space:nowrap; }
+.v-badge.new { background: var(--amber-soft); color:#773a0a; }
+.v-badge.live { background:var(--mint); color:var(--forest); }
+.v-row { display:grid; gap:12px; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.75fr) minmax(90px,.5fr);
+  padding: 14px 18px 14px 48px; align-items:center; font-size:13px; background:#f8f9f4; border-top:1px solid var(--line); }
+.v-row > * { min-width:0; overflow-wrap:anywhere; }
+.v-row.picked { background:#e9f2e9; }
+.v-part { cursor:pointer; }
+.v-part b { font-size:14px; font-weight:600; }
+.v-part > span, .v-pin { min-width:0; overflow-wrap:anywhere; }
+.v-pin, .v-history code { font: 12px/1.65 var(--font-mono); }
+.v-pin small { font-family:var(--font-display); }
+.v-pin a { text-decoration:underline; text-underline-offset:3px; font-weight:600; color:var(--forest); }
+.v-status details { margin-top: 6px; }
+.versions summary { cursor:pointer; color:var(--forest); font-size:13px; }
+.v-status summary { font-size:12px; }
+.v-status ul { padding:0; margin:6px 0 0; list-style:none; font-size:12px; }
+.v-status li { padding: 6px 0; border-top: 1px dotted var(--line-strong); }
+.v-status li small { display:inline; }
+.v-revert { text-align:right; }
+.v-column-head { padding-block:7px; background:#edf0e9; color:#52635a; font-size:12px; }
+.v-column-head span:last-child { text-align:right; }
+.v-history { padding: 14px 20px; }
+.v-history > summary { font-weight:600; }
+#v-history > div { padding: 12px 0; margin-top:10px; border-top:1px solid var(--line); }
+#v-history > div > div { margin-top:5px; font-size:13px; color:var(--ink-muted); overflow-wrap:anywhere; }
+@container workbench (max-width: 810px) {
+  .v-row { grid-template-columns: minmax(0,1.2fr) minmax(0,1fr) minmax(102px,.65fr) 90px; padding-inline:22px 14px; }
+  #v-query { flex: 1 0 170px; }
+}
+@container workbench (max-width: 680px) {
+  .versions .v-intro, .v-tools, .v-action, .v-heading, .v-row { padding-inline:12px; }
+  .v-column-head { display:none; }
+  .v-heading { flex-wrap:wrap; }
+  .v-heading .v-expand { flex:1 0 calc(100% - 38px); }
+  .v-heading .v-badge { margin-left:52px; }
+  .v-row:not(.v-column-head) { grid-template-columns: minmax(0,1fr) auto; gap:10px; padding-block:14px; }
+  .v-part, .v-pin { grid-column:1/-1; }
+  .v-pin, .v-status { padding-left:30px; }
+  .versions button, .versions input[type=search], .v-part, .versions summary { min-height:44px; }
+  .versions summary { line-height:44px; }
+  .v-action { flex-wrap:wrap; }
+  #v-count { flex:1 0 100%; }
+  #v-apply { flex:1; }
+  .v-history { padding-block:6px; }
+  .v-badge { font-size:12px; }
+  .v-tools { gap:8px; }
+  #v-tabs button { font-size:12px; padding-inline:8px; }
+}

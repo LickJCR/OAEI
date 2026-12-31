@@ -39,6 +39,8 @@ LOCK_FILE = DEPLOY_STATE_DIR / "sync.lock"
 WEBHOOK_UNIT = "oaei-agy-pool-webhook.service"
 PORTAL_SITE_DIR = Path(os.environ.get("OAEI_PORTAL_SITE_DIR", "/data/oaei-agy-pool/first-wave/portal/site"))
 PORTAL_ASSETS = {
+    "updates.css": Path("site/updates.css"),
+    "updates.js": Path("site/updates.js"),
     "index.html": Path("site/index.html"),
     "taxonomy.html": Path("site/taxonomy.html"),
     "research-taxonomy.json": Path("research_lab/antigravity_pool/ledger/research-taxonomy.json"),
@@ -104,6 +106,7 @@ def validate_candidate(commit: str) -> Path:
     agy_root = SOURCE_DIR / "research_lab" / "antigravity_pool"
     scripts = agy_root / "scripts"
     expected = [
+        scripts / "combination_versions.py",
         scripts / "run_collection.py",
         scripts / "collect_lineage.py",
         scripts / "audit_opencodex.py",
@@ -196,11 +199,16 @@ def merge_inventory(kind: str, runtime: dict, baseline: dict) -> None:
             current.clear()
             current.update(incoming)
             continue
-        for field in ("repo", "family_id", "root_project_id", "project_id", "ref"):
+        for field in ("repo", "family_id", "root_project_id", "project_id", "ref", "component_id"):
             if field in incoming and current.get(field) != incoming[field]:
                 raise SyncError(f"conflicting {kind} identity: {item_id}.{field}")
         if kind == "families":
             current["members"] = list(dict.fromkeys(current["members"] + incoming["members"]))
+        if kind in ("combinations", "overlays"):
+            # Relationships follow the reviewed catalog. Keep local deployment/freeze state.
+            for field in ("core", "manager", "applies_to"):
+                if field in incoming:
+                    current[field] = incoming[field]
 
 
 def write_runtime_bytes(path: Path, content: bytes) -> None:
@@ -235,13 +243,13 @@ def reconcile_runtime_taxonomy(release_dir: Path) -> dict[Path, tuple[bytes | No
     root = release_dir / "research_lab" / "antigravity_pool"
     source = root / "ledger"
     scripts = root / "scripts"
-    kinds = ("families", "projects", "components", "branches", "lineage")
+    kinds = ("families", "projects", "components", "branches", "lineage", "combinations", "overlays")
     names = [f"{kind}.json" for kind in kinds] + ["research-taxonomy.json"]
     backups: dict[Path, tuple[bytes | None, bytes]] = {}
     with tempfile.TemporaryDirectory() as directory:
         staged = Path(directory)
         previous = {}
-        for name in names + ["combinations.json", "overlays.json"]:
+        for name in names:
             path = RUNTIME_LEDGER_DIR / name
             if path.is_symlink():
                 raise SyncError(f"unexpected ledger symlink: {name}")

@@ -488,6 +488,8 @@
       *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
     }
   </style>
+  <link rel="stylesheet" href="updates.css">
+  <script defer src="updates.js"></script>
 </head>
 <body>
   <div class="shell">
@@ -499,7 +501,8 @@
         <p class="nav-label">Directory</p>
         <nav class="nav-list">
           <a class="nav-link is-active" href="#overview"><span>研究所总览</span><span>01</span></a>
-          <a class="nav-link" href="#automation"><span>自动化维护</span><span>02</span></a>
+          <a class="nav-link" href="#updates"><span>组合更新</span><span id="updates-counter">02</span></a>
+          <a class="nav-link" href="#automation"><span>自动化策略</span><span>02b</span></a>
           <a class="nav-link" href="#projects"><span>反重力号池</span><span>03</span></a>
           <a class="nav-link" href="#taxonomy"><span>三层研究谱系</span><span>04</span></a>
           <a class="nav-link" href="#combinations"><span>组合台账</span><span>05</span></a>
@@ -507,7 +510,7 @@
           <a class="nav-link" href="#boundary"><span>研究边界</span><span>07</span></a>
         </nav>
       </div>
-      <div class="rail-footer">AGY-POOL / INTERNAL NAV<br>Ledger snapshot · 2026-12-30</div>
+      <div class="rail-footer">AGY-POOL / INTERNAL NAV<br>OAEI · 研究版本管理</div>
     </aside>
 
     <main>
@@ -530,9 +533,34 @@
           </div>
         </section>
 
+        <section class="section" id="updates" aria-labelledby="versions-title">
+          <div class="section-head">
+            <div><p class="section-kicker">02 · Source versions</p><h2 id="versions-title">组合更新</h2></div>
+            <p class="section-note">勾选组件或整组，更新服务器研究源码。每组独立留存版本，运行中的 Docker 保持原状。</p>
+          </div>
+          <div class="versions">
+            <div class="v-intro">
+              <div><strong id="v-stats">正在读取组合台账…</strong><span id="v-time"></span></div>
+              <button type="button" id="v-refresh">刷新状态</button>
+            </div>
+            <div class="v-tools">
+              <div id="v-tabs" aria-label="筛选组合" role="group"></div>
+              <input id="v-query" type="search" placeholder="搜索组合、仓库或插件" aria-label="搜索组合、仓库或插件">
+            </div>
+            <div class="v-action">
+              <div id="v-count" aria-live="polite">未选择组件</div>
+              <button type="button" id="v-clear" disabled>清空</button>
+              <button type="button" id="v-apply" disabled>更新所选</button>
+            </div>
+            <div id="v-message" role="status"></div>
+            <div id="v-list" aria-label="组合和上游版本"></div>
+            <details class="v-history"><summary>最近操作与回滚记录</summary><div id="v-history"></div></details>
+          </div>
+        </section>
+
         <section class="section" id="automation" aria-labelledby="automation-title">
           <div class="section-head">
-            <div><p class="section-kicker">02 · Maintenance control</p><h2 id="automation-title">自动化维护控制面</h2></div>
+            <div><p class="section-kicker">02b · Maintenance policy</p><h2 id="automation-title">自动化策略</h2></div>
             <p class="section-note">事件先提醒，低成本元数据可以自动采集，高消耗谱系和源码审计只生成计划。一键应用必须经过明确批准并保留回滚点。</p>
           </div>
           <div class="automation-shell">
