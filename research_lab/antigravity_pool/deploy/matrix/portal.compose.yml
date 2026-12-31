@@ -1,0 +1,30 @@
+name: oaei-agy-matrix-portal
+services:
+  navigation:
+    image: ${NAV_IMAGE:?Use the locked entry image}
+    pull_policy: never
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18500:8080"
+    environment:
+      OAEI_NODE: ${OAEI_NODE:?A verified hostname is required}
+      GOMAXPROCS: "1"
+    volumes:
+      - ./published:/srv:ro
+      - ./portal.Caddyfile:/etc/caddy/Caddyfile:ro
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    mem_limit: 64m
+    cpus: 0.25
+    pids_limit: 64
+    read_only: true
+    tmpfs:
+      - /config:size=4m
+      - /data:size=4m
+      - /tmp:size=4m
+    logging:
+      driver: local
+      options:
+        max-size: "2m"
+        max-file: "2"

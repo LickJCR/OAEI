@@ -8,6 +8,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 from research_lab.antigravity_pool.deploy.matrix import matrix
+from research_lab.antigravity_pool.deploy.matrix.install_tunnel_macos import (
+    forwarding,
+    ports_for,
+)
 from research_lab.antigravity_pool.deploy.matrix.render import render
 from research_lab.antigravity_pool.scripts.validate_ledgers import validate
 
@@ -39,6 +43,7 @@ class MatrixTests(unittest.TestCase):
         self.report = {
             "observed_at": "2026-12-31T07:00:00+00:00",
             "check_scope": "server_loopback",
+            "server_name": "matrix-example",
             "isolation_passed": True,
             "groups": [
                 {
@@ -82,10 +87,39 @@ class MatrixTests(unittest.TestCase):
         self.report["groups"][0]["unexpected"] = "exclude-this"
         html = render(self.ledger, self.report)
         self.assertNotIn("exclude-this", html)
+        self.assertIn("const server = 'matrix-example';", html)
+        self.assertNotIn("@@SERVER@@", html)
+        self.assertNotIn("{id}.oaei.localhost", html)
         self.assertNotIn("credential-slot-", html)
         data = json.loads(html.split('<script id="data" type="application/json">')[1].split("</script>")[0])
         self.assertEqual(len(data), 16)
         self.assertEqual([r["port"] for r in data if not r["active"]], [18507])
+
+    def test_server_identity_cannot_be_empty_or_inject_urls(self):
+        for invalid in ("", "https://another.test", "a.b", "</script>", "localhost:80", None):
+            with (
+                self.subTest(host=invalid),
+                patch.dict(self.report, {"server_name": invalid}),
+                self.assertRaises(ValueError),
+            ):
+                render(self.ledger, self.report)
+
+    def test_tunnel_uses_verified_loopback_ports_only(self):
+        ports = ports_for("matrix-example", self.report)
+        self.assertEqual(ports, [n for n in range(18500, 18517) if n != 18507])
+        arguments = forwarding(ports)
+        self.assertEqual(arguments.count("-L"), 16)
+        self.assertIn("ExitOnForwardFailure=yes", arguments)
+        self.assertIn("GatewayPorts=no", arguments)
+        self.assertNotIn("-R", arguments)
+        for port in ports:
+            self.assertIn(f"127.0.0.1:{port}:127.0.0.1:{port}", arguments)
+        with self.assertRaises(ValueError):
+            ports_for("different-host", self.report)
+        with patch.dict(self.report["groups"][0], {"port": 22}), self.assertRaises(ValueError):
+            ports_for("matrix-example", self.report)
+        with patch.dict(self.report["groups"][0], {"state": "failed"}), self.assertRaises(ValueError):
+            ports_for("matrix-example", self.report)
 
     def test_refuse_stale_snapshot_or_partial_success(self):
         row = self.report["groups"][0]

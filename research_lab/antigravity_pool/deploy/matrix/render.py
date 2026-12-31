@@ -11,6 +11,9 @@ HERE = Path(__file__).resolve().parent
 
 
 def render(ledger, audit):
+    server = audit.get("server_name", "")
+    if not isinstance(server, str) or not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", server):
+        raise ValueError("Missing or invalid server name")
     groups = sorted(ledger["groups"], key=lambda g: g["sequence"])
     observed = {r["sequence"]: r for r in audit["groups"]}
     if (
@@ -63,6 +66,7 @@ def render(ledger, audit):
     return (
         (HERE / "navigation.html")
         .read_text(encoding="utf-8")
+        .replace("@@SERVER@@", server)
         .replace("@@ROWS@@", data)
         .replace("@@TIME@@", when.strftime("%Y-%m-%d %H:%M"))
     )

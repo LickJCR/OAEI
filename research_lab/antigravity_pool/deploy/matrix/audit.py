@@ -199,6 +199,7 @@ def main():
             {
                 "observed_at": datetime.now(UTC).isoformat(timespec="seconds"),
                 "check_scope": "server_loopback",
+                "server_name": socket.gethostname().split(".")[0].lower(),
                 "isolation_passed": ok,
                 "provider_tested": False,
                 "containers": len(ids),

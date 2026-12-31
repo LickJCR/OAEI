@@ -1,13 +1,15 @@
 # AGY-Pool first-wave runtime
 
-This directory describes the first real runtime on the GHELP server.
+The first-wave runtime uses the SSH alias `thinklog-claude-test`.
+The [L2 test matrix](../matrix/README.md) runs separately on the verified G.Help application host.
+Check the host identity before operating either stack.
 
 The stack keeps every project on a loopback-only host port and serves one
 navigation page through a small Caddy portal on `127.0.0.1:18400`. The portal
 uses `*.oaei.localhost` hostnames so each upstream keeps its own root-relative
 dashboard paths and websocket behavior.
 
-Open the portal from macOS with one SSH tunnel.
+Use this first-wave command only if the authorized SSH profile permits local forwarding.
 
 ```sh
 ssh -N -L 18400:127.0.0.1:18400 thinklog-claude-test
@@ -15,7 +17,7 @@ ssh -N -L 18400:127.0.0.1:18400 thinklog-claude-test
 
 Then open `http://oaei.localhost:18400/`. The page links to the six hostnames
 below. Each link remains local to the tunnel and reaches only the matching
-loopback service on GHELP.
+loopback service on the first-wave host.
 
 | hostname | service | source | host port |
 | --- | --- | --- | --- |

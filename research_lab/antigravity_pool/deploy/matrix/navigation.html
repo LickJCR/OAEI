@@ -151,7 +151,7 @@ dialog label{font-weight:600;display:block;margin:22px 0 6px;color:var(--ink)}
 <main>
  <section class="title" aria-label="访问方式">
   <div class="heading"><h1>测试组导航</h1>
-   <p id="notice">应用运行在服务器上。打开前需通过已授权网络映射对应端口。</p>
+   <p id="notice">导航页与应用部署在 @@SERVER@@，通过授权的 SSH 连接访问。</p>
   </div>
   <div class="linkbar">
    <button type="button" class="configure" id="configure" aria-haspopup="dialog">
@@ -185,7 +185,7 @@ dialog label{font-weight:600;display:block;margin:22px 0 6px;color:var(--ink)}
 <dialog id="settings" aria-labelledby="net-title">
  <form id="address">
   <h2 id="net-title">访问地址</h2>
-  <p>导航页只拼接链接。请使用已有的授权映射，每组端口保持不变。默认按组使用独立的本机域名，避免共用登录 Cookie。</p>
+  <p>目标服务器为 @@SERVER@@。默认链接使用 SSH 本地转发，各组有独立的浏览器域名，避免共用登录 Cookie。只有另有授权入口时才需更改。</p>
   <label for="host">地址模板</label>
   <input id="host" required autocomplete="off" spellcheck="false" maxlength="180" aria-describedby="problem example">
   <p id="example"></p>
@@ -200,7 +200,10 @@ dialog label{font-weight:600;display:block;margin:22px 0 6px;color:var(--ink)}
 'use strict';
 const byId = id => document.getElementById(id);
 const rows = JSON.parse(byId('data').textContent);
-const defaults = 'http://{id}.oaei.localhost';
+const server = '@@SERVER@@';
+const defaults = location.protocol === 'https:' && !location.hostname.endsWith('.localhost')
+  ? 'https://' + location.hostname
+  : 'http://{id}.' + server + '.localhost';
 const groups = byId('groups'), settings = byId('settings'), field = byId('host');
 const search = byId('search'), filters = [...document.querySelectorAll('[data-view]')];
 let host = defaults, mode = 'all', timer;
@@ -300,9 +303,13 @@ function render() {
       }
     });
   }
-  byId('notice').textContent = host === defaults
-    ? '应用运行在服务器上。打开前需通过已授权网络，将对应端口映射到本机。'
-    : '当前访问地址为 ' + host + '。使用前请确认授权映射已生效。';
+  let route = '通过 SSH 访问，浏览器中的 localhost 是隧道入口。';
+  if (location.protocol === 'file:') route = '离线快照，访问应用需要已连接的 SSH 隧道。';
+  if (host !== defaults || host.startsWith('https:')) route = '访问地址为 ' + host + '。';
+  byId('notice').replaceChildren();
+  element(byId('notice'), 'span', '部署主机 ');
+  element(byId('notice'), 'strong', server);
+  element(byId('notice'), 'span', '　' + route);
 }
 function preview() {
   const issue = byId('problem');

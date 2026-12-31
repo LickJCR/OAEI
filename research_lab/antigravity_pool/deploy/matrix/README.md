@@ -4,6 +4,10 @@
 
 本批固定为 18501–18516。新测试组从 18517 追加，单独更新分配表、端口范围和测试断言。不要根据项目热度、列表排序或某组暂停而重排端口。07 为预留，只有 reservation.json，不启动监听。上游的 [Codex API 架构说明](https://github.com/jlcodes99/cockpit-tools/blob/eb7aed938cb2ba10b774bb83a9dd65c8a6b4c87c/docs/CODEX_API_SERVICE_HANDOFF.md) 描述了 Tauri 桌面端与本地网关的协作，仍需确认可单独部署的 Web 控制面。13 暂按 yetone/magpie 评估。研究候选、历史归属、许可证与供应商验收保留原台账结论。
 
+## 主机范围
+
+本批矩阵和 18500 导航服务暂时部署在 G.Help 应用服务器。原研究控制面和 18400 首批门户保留在 `thinklog-claude-test`。两台机器各自独立。部署前用已授权的 SSH 身份核对短主机名、G.Help 应用健康状态、已有容器、候选网段、端口与资源余量。新建测试机使用独立的本地管理凭据，禁止复制其他机器上的运行密钥。
+
 ## 服务器布局
 
 - 独立目录 `/data/oaei-agy-pool/matrix-v1` 由 root 持有，权限 0700。按组建立 `groups/NN`，包括端口预留、Compose 定义、本组的入口配置和本地管理凭据。私有配置、初始密码、认证链接及环境文件仅留在服务器，不纳入 Git、导航页和审计文件。
@@ -26,15 +30,22 @@ python3 audit.py > audit.next.json && mv audit.next.json audit.json
 
 `audit.py` 校验组归属、运行状态、锁定镜像、网络成员、独占数据卷、容器权限、端口绑定、管理凭据隔离、HTTP 响应和组标头。04 和 13 额外检查未登录与本组登录后的响应。脚本只跟随同源重定向。快照如有异常会以非零状态结束。对照测试和上游验收独立进行。
 
-## 导航页
+## 服务器导航页与 Mac 访问
 
-在 Mac 仓库的本目录中，用服务器导出的脱敏 audit.json 和本地台账生成单文件页面。页面只显示上次核验结果，不主动跨网访问应用。
+将 `portal.compose.yml`、`portal.Caddyfile`、`publish.sh`、`render.py`、`navigation.html`、`audit.py` 放在服务器矩阵目录。将 `MATRIX_NODE` 设为已经独立核对的服务器短主机名。发布步骤会检查主机是否相符、重新检查所有应用、生成导航页，并从服务器 18500 读回 HTML 和主机标头。导航容器只读挂载生成目录，使用独立的 Compose 项目。它不接入原业务反向代理或各测试组的网络。页面上的时间代表上一次完整核验的时间。
 
 ```sh
-mkdir -p "$HOME/Library/Application Support/OAEI/navigation"
-python3 render.py audit.json "$HOME/Library/Application Support/OAEI/navigation/index.html"
+cd /data/oaei-agy-pool/matrix-v1
+bash publish.sh "$MATRIX_NODE"
 ```
 
-只将生成的单个 HTML 文件放入静态根目录。导航服务仅监听 Mac 的 127.0.0.1:18500，可用只读挂载的 Caddy file-server 提供。也可直接打开生成的 HTML。服务器现有门户中 `/matrix.html` 是相同静态副本。刷新快照后应核对两份页面哈希。
+Mac 只运行 SSH 本地转发。使用有权限读取目标机脱敏审计文件并获准转发的已有 SSH 配置，指定同一短主机名和已有 SSH 目标，按需传入 `--identity` 和 `--port`。密钥路径、实际地址和启动项保留在 Mac。安装器按服务端核验结果选择 18500 与已部署的组，跳过预留项。用户登录后由 launchd 维护 SSH 连接，断线时自动重新连接。
 
-默认链接按组使用 `http://{id}.oaei.localhost` 和本组端口。浏览器实际访问应用需要已获授权的同端口映射。使用其他获授权的 HTTPS 入口时可在“访问地址”中临时改写主机模板。建议每个组使用独立主机名，避免同一主机下不同端口共用 Cookie。页面不会设置转发、代理或访问控制。
+```sh
+python3 install_tunnel_macos.py "$MATRIX_NODE" "$MATRIX_SSH_TARGET"
+launchctl print "gui/$(id -u)/org.lickjcr.oaei.matrix-ssh"
+```
+
+浏览器打开安装器输出的 `http://<主机名>.localhost:18500/`。每组使用独立浏览器主机名，减少不同应用共用登录 Cookie 的影响。localhost 是 SSH 的本机端点。服务器与本机各自只绑定回环地址。通过 SSH 读回的导航页应与服务器 `published/index.html` 的 SHA-256 相同，`X-OAEI-Node` 应等于期望短主机名，每组入口的 `X-OAEI-Group` 应对应原台账编号。打开 18504 和 18513 时，未登录会先收到 401。
+
+临时停用转发可执行 `launchctl bootout "gui/$(id -u)/org.lickjcr.oaei.matrix-ssh"`。若需同时取消登录自启，将用户目录 `Library/LaunchAgents/org.lickjcr.oaei.matrix-ssh.plist` 移出 LaunchAgents。停用转发不会停止远端服务。

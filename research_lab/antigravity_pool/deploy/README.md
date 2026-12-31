@@ -1,6 +1,9 @@
 # AGY-Pool server deployment
 
-The first deployment target is the SSH alias `thinklog-claude-test`.
+The research control plane and first-wave portal use the SSH alias `thinklog-claude-test`.
+The [L2 test matrix and its navigation page](matrix/README.md) run on the separate G.Help application server.
+Verify the intended server with its short hostname and local service health before deploying.
+The Mac reaches the matrix through authorized SSH port forwarding.
 
 The combination catalog keeps six distinct gateway and management stacks. `ledger/overlays.json` records plugins and desktop companions, while Home database choices and CPAMP modes stay under each combination's variants. The current compose stack materializes only `stack-cpa-native` as deployed, together with the separate official project containers documented by the navigation page. Candidate combinations are research records and are not started automatically.
 
