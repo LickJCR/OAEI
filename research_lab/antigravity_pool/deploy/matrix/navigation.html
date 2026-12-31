@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src http://127.0.0.1:18402; base-uri 'none'; form-action https://*.oaei.it.sc.cn">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'self' http://127.0.0.1:18402; base-uri 'none'; form-action 'self'">
 <title>测试组导航 · 反重力号池</title>
 <style>
 :root{
@@ -94,12 +94,18 @@ tbody tr:hover td{background:#f5f9f5}
 .credentials button[aria-busy=true]{opacity:1;color:var(--accent)}
 #copy-note{margin:14px 0 0;font-size:13px;color:var(--muted)}
 .off{color:#7c7161;font-size:13px}
+#profile{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--muted)}
+#operator{max-width:24vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono)}
+#profile button{padding:7px 12px;font-size:13px}
+html.secure-nav .server{display:none}
+html.secure-nav .secret:disabled:not([aria-busy]){background:transparent;color:#66756e;border-color:#dde4df;cursor:default}
+html.secure-nav .credentials{gap:6px}
 html.secure-nav col:nth-child(1){width:16%}
 html.secure-nav col:nth-child(2){width:21%}
 html.secure-nav col:nth-child(3){width:13%}
 html.secure-nav col:nth-child(4){width:9%}
-html.secure-nav col:nth-child(5){width:21%}
-html.secure-nav col:nth-child(6){width:20%}
+html.secure-nav col:nth-child(5){width:27%}
+html.secure-nav col:nth-child(6){width:14%}
 .signin{margin:0 auto 0 0}
 .signin button{display:flex;align-items:center;justify-content:center;gap:5px;height:33px;padding:0 11px;font-size:13px;font-weight:600;line-height:1;color:#fff;background:var(--green);border-radius:7px;box-shadow:0 1px 2px #103f3212}
 .signin button:hover{background:var(--deep)}
@@ -136,7 +142,8 @@ dialog label{font-weight:600;display:block;margin:22px 0 6px;color:var(--ink)}
  html.secure-nav col:nth-child(1){width:15%}
  html.secure-nav col:nth-child(2){width:18%}
  html.secure-nav col:nth-child(3){width:14%}
- html.secure-nav col:nth-child(6){width:23%}
+ html.secure-nav col:nth-child(5){width:29%}
+ html.secure-nav col:nth-child(6){width:15%}
  html.secure-nav .open svg{display:none}
  html.secure-nav .signin button{padding:0 8px}
 }
@@ -160,13 +167,16 @@ dialog label{font-weight:600;display:block;margin:22px 0 6px;color:var(--ink)}
  .l2{grid-column:span 2;font-size:15px}
  .l2::before{content:"第二层";font-size:12px;margin-right:12px;color:var(--muted);font-weight:450}
  .port,html.secure-nav .state{grid-row:auto;grid-column:2;justify-self:end}
- html.secure-nav .login-cell{order:1;grid-column:span 2}
+ html.secure-nav .login-cell{order:0;grid-column:1/-1}
  html.secure-nav .entry-cell{grid-column:span 2}
- html.secure-nav .access{border-top:1px dashed #dce5de;padding-top:9px;gap:17px}
- html.secure-nav .signin button{height:38px;padding:0 16px;font-size:14px}
+ html.secure-nav .access{padding-top:3px}
+ html.secure-nav .signin,html.secure-nav .secret{flex:1;justify-content:center}
+ html.secure-nav .signin button{width:100%;height:38px;padding:0 16px;font-size:14px}
  html.secure-nav .reserve .access{justify-content:flex-start}
  html.secure-nav .pair{margin-left:0}
- html.secure-nav .credentials{border-top:0;margin-top:0;padding-top:0}
+ html.secure-nav .credentials{gap:8px}
+ html.secure-nav .secret{min-height:36px}
+ #profile{gap:8px}
  .state{font-size:13px}.access{gap:12px}
  .login-cell{grid-row:auto;grid-column:span 2;order:1}
  .credentials{gap:4px 14px;border-top:1px dashed #e2eae4;margin-top:3px;padding-top:9px}
@@ -194,6 +204,11 @@ dialog label{font-weight:600;display:block;margin:22px 0 6px;color:var(--ink)}
   <strong>OAEI</strong><span class="divider"></span>反重力号池
  </div>
  <div class="server"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg><span>服务器核验</span><time>@@TIME@@</time> UTC+8</div>
+ <form id="profile" action="/_oaei/logout" method="post" hidden>
+  <span id="operator"></span>
+  <input type="hidden" name="action" value="logout">
+  <button class="configure" type="submit">退出登录</button>
+ </form>
 </header>
 <main>
  <section class="title" aria-label="访问方式">
@@ -268,6 +283,16 @@ if (secure) {
   search.setAttribute('aria-label', search.placeholder);
   byId('configure').parentNode.hidden = true;
   settings.hidden = true;
+  byId('profile').hidden = false;
+  async function checkSession() {
+    try {
+      const reply = await fetch('/_oaei/who', {cache:'no-store', redirect:'error', headers:{'X-OAEI-Page':'1'}});
+      if (reply.status === 401) return location.replace('/_oaei/auth');
+      if (!reply.ok) throw Error();
+      byId('operator').textContent = (await reply.json()).user;
+    } catch { announce('暂时无法核对登录会话，请刷新页面。'); }
+  }
+  window.addEventListener('pageshow', checkSession);
   document.querySelector('.footnote span:last-child').remove();
 }
 function target(row, base = host) {
@@ -358,10 +383,64 @@ function loginButton(parent, row, field, label, cls) {
     }
   };
 }
+function portalButton(parent, row, field) {
+  const account = field === 'account';
+  const label = account ? '账号' : '密钥';
+  const detail = account ? label : ['pair', 'password'].includes(row.login.kind) ? '登录密码' : '管理密钥';
+  const b = element(parent, 'button', '复制' + label, 'secret');
+  b.type = 'button';
+  b.dataset.field = field;
+  b.disabled = account && row.login.kind !== 'pair';
+  b.title = b.disabled ? '此组无需账号' : '复制' + detail;
+  b.setAttribute('aria-label', b.title + ' · ' + row.code);
+  icon(b, 'sheets');
+  if (b.disabled) return;
+  b.onclick = async event => {
+    if (!event.isTrusted || busy || document.hidden || window.top !== window) return;
+    busy = b.disabled = true;
+    b.setAttribute('aria-busy', 'true');
+    const limit = new AbortController();
+    const timeout = setTimeout(() => limit.abort(), 12000);
+    async function readField() {
+      const res = await fetch('/_oaei/copy', {
+        method:'POST', credentials:'same-origin', cache:'no-store', redirect:'error',
+        headers:{'Content-Type':'application/x-www-form-urlencoded', 'X-OAEI-Copy':'1'},
+        body:new URLSearchParams({group:row.code, field}).toString(), signal:limit.signal
+      });
+      if (res.status === 401) location.replace('/_oaei/auth');
+      if (!res.ok || !res.headers.get('content-type')?.startsWith('text/plain')) throw Error();
+      const value = await res.text();
+      if (!value || document.hidden) throw Error();
+      return value;
+    }
+    try {
+      if (window.ClipboardItem && navigator.clipboard?.write) {
+        const data = readField().then(v => new Blob([v], {type:'text/plain'}));
+        data.catch(() => {});
+        await navigator.clipboard.write([new ClipboardItem({'text/plain':data})]);
+      } else {
+        await navigator.clipboard.writeText(await readField());
+      }
+      announce(row.code + ' 已复制' + detail);
+    } catch {
+      announce('复制未完成，请确认登录有效并允许浏览器写入剪贴板。');
+    } finally {
+      clearTimeout(timeout);
+      limit.abort();
+      b.removeAttribute('aria-busy');
+      busy = b.disabled = false;
+    }
+  };
+}
 function loginControls(cell, row) {
   if (!row.active) return element(cell, 'span', '—', 'off');
   if (!copyEnabled()) return element(cell, 'span', '需默认 SSH 入口', 'off');
   const controls = element(cell, 'div', null, 'credentials');
+  if (secure) {
+    portalButton(controls, row, 'key');
+    portalButton(controls, row, 'account');
+    return;
+  }
   const labels = {key:'管理密钥', password:'密码', pair:'登录信息', link:'登录链接'};
   loginButton(controls, row, 'login', labels[row.login.kind], 'secret');
   if (row.login.kind === 'pair') {
@@ -416,7 +495,7 @@ function render() {
           form.method = 'post';
           form.target = '_blank';
           form.rel = 'noopener';
-          form.action = new URL('/_oaei/login', url).href;
+          form.action = '/_oaei/enter';
           const submit = element(form, 'button', '一键登录');
           submit.type = 'submit';
           submit.name = 'group';
@@ -428,6 +507,7 @@ function render() {
             if (!event.isTrusted || document.hidden || window.top !== window ||
                 !navigator.userActivation?.isActive) event.preventDefault();
           });
+          return;
         }
         const a = element(actions, 'a', '打开', 'open');
         a.setAttribute('aria-label', '打开 ' + fullName(r) + (secure ? '' : ' 端口 ' + r.port));
@@ -446,9 +526,9 @@ function render() {
   element(byId('notice'), 'span', '部署主机 ');
   element(byId('notice'), 'strong', server);
   element(byId('notice'), 'span', '　' + route);
-  if (secure) byId('notice').textContent = '点击「一键登录」直接进入对应后台。需要手动登录时，选择「打开」。';
+  if (secure) byId('notice').textContent = '点击「一键登录」在新标签页打开管理后台。无需账号的组仅需密钥。';
   byId('copy-note').textContent = secure
-    ? '一键登录仅供授权设备使用。手动复制的登录信息会在 60 秒后从本机剪贴板清除，期间复制的新内容会保留。'
+    ? '「复制密钥」会复制该组的管理密钥或登录密码。使用后请清空剪贴板，离开时请退出登录。'
     : copyEnabled()
     ? '「复制登录信息」包含账号和密码。也可点击账号单独复制，或选择「复制密码」。敏感内容在本机剪贴板保留 60 秒，期间复制的新内容会保留。'
     : '请从本机默认 SSH 导航页打开并恢复默认地址，才可复制管理登录信息。';

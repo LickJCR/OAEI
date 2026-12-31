@@ -18,18 +18,23 @@ func fixture() *service {
 			c.Groups[i] = credential{"operator", fmt.Sprintf("test-secret-%02d", i)}
 		}
 	}
-	return newService(c)
+	s := newService(c)
+	s.sessions.logins["parent"] = loginRecord{"operator", time.Now().Add(time.Hour)}
+	return s
 }
 
 func (s *service) request(n int, path string) *http.Request {
 	method, body := "GET", ""
 	if path == start {
 		method = "POST"
-		body = "group=" + code(n)
+		body = "group=" + code(n) + "&ticket=" + s.issue(s.groups[host(n)], "parent", "handoff", time.Minute)
 	}
 	r := httptest.NewRequest(method, "https://"+host(n)+path, strings.NewReader(body))
 	r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	r.Header.Set("X-OAEI-Device", strings.Repeat("1", 40))
+	if path == "/resolve" {
+		r.Header.Set("X-OAEI-Internal", "check")
+		r.AddCookie(&http.Cookie{Name: childCookie, Value: s.issue(s.groups[host(n)], "parent", "site", time.Hour)})
+	}
 	r.Header.Set("X-OAEI-Gate", s.gate)
 	if path == start {
 		r.Header.Set("Origin", navOrigin)
@@ -60,7 +65,7 @@ func TestStartBoundary(t *testing.T) {
 		func(r *http.Request) { r.Host = host(7) }, func(r *http.Request) { r.Host = host(2) },
 		func(r *http.Request) { r.Host = domain }, func(r *http.Request) { r.Method = "GET" },
 		func(r *http.Request) { r.URL.RawQuery = "next=https://other.example/" },
-		func(r *http.Request) { r.Header.Del("X-OAEI-Device") }, func(r *http.Request) { r.Header.Del("X-OAEI-Gate") },
+		func(r *http.Request) { r.Header.Del("Content-Type") }, func(r *http.Request) { r.Header.Del("X-OAEI-Gate") },
 		func(r *http.Request) { r.Header.Set("Origin", "null") }, func(r *http.Request) { r.Header.Del("Origin") },
 		func(r *http.Request) { r.Header.Set("Origin", navOrigin+".invalid") },
 		func(r *http.Request) { r.Header.Set("Sec-Fetch-Site", "cross-site") },
@@ -75,8 +80,10 @@ func TestStartBoundary(t *testing.T) {
 		alter(r)
 		s.send(t, r, 403)
 	}
-	if len(s.grants) != 0 {
-		t.Fatal("unexpected session")
+	for _, x := range s.grants {
+		if x.kind != "handoff" {
+			t.Fatal("unexpected session")
+		}
 	}
 }
 func TestEntryIsSingleUseAndBound(t *testing.T) {
@@ -85,15 +92,15 @@ func TestEntryIsSingleUseAndBound(t *testing.T) {
 	if res.Header.Get("Location") != finish {
 		t.Fatal("variable redirect")
 	}
-	c := res.Cookies()[0]
+	site, c := res.Cookies()[0], res.Cookies()[1]
 	if c.Name != entryCookie || c.Domain != "" || c.Path != "/" || !c.Secure || !c.HttpOnly || c.SameSite != http.SameSiteStrictMode || c.MaxAge != 60 {
 		t.Fatal("cookie flags")
 	}
-	next := func(n int) *http.Request { r := s.request(n, finish); r.AddCookie(c); return r }
-	s.send(t, next(2), 403)
+	next := func(n int) *http.Request { r := s.request(n, finish); r.AddCookie(c); r.AddCookie(site); return r }
+	s.send(t, next(2), 401)
 	r := next(4)
-	r.Header.Set("X-OAEI-Device", strings.Repeat("2", 40))
-	s.send(t, r, 403)
+	r.AddCookie(site)
+	s.send(t, r, 401)
 	r = next(4)
 	r.AddCookie(c)
 	s.send(t, r, 403)
@@ -114,7 +121,7 @@ func TestBoundHeaders(t *testing.T) {
 			path = "/v8/management/config"
 		}
 		r.Header.Set("X-OAEI-Path", path+"?a=b")
-		dev := r.Header.Get("X-OAEI-Device")
+		dev := "parent"
 		if n == 4 || n == 13 {
 			r.AddCookie(&http.Cookie{Name: relayCookie, Value: s.issue(g, dev, "relay", time.Hour)})
 		} else {
@@ -142,11 +149,12 @@ func TestBoundHeaders(t *testing.T) {
 		r.Header.Set("Sec-Fetch-Site", "cross-site")
 		s.send(t, r, 403)
 		r.Header.Del("Sec-Fetch-Site")
-		r.Header.Set("X-OAEI-Device", strings.Repeat("2", 40))
-		s.send(t, r, 403)
-		r.Header.Set("X-OAEI-Device", dev)
+		cookies := r.Header.Get("Cookie")
+		r.Header.Del("Cookie")
+		s.send(t, r, 401)
+		r.Header.Set("Cookie", cookies)
 		r.Host = host(n%2 + 1)
-		s.send(t, r, 403)
+		s.send(t, r, 401)
 		r.Host = g.Host
 		r.Header.Set("X-OAEI-Path", "/v8/management/%2E%2E/inference")
 		s.send(t, r, 403)
@@ -155,7 +163,7 @@ func TestBoundHeaders(t *testing.T) {
 	r := s.request(1, "/resolve")
 	r.Header.Set("X-OAEI-Path", "/v8/management/config")
 	for _, d := range []time.Duration{-1, time.Hour} {
-		r.Header.Set("Authorization", "Bearer "+s.issue(g, r.Header.Get("X-OAEI-Device"), "key", d))
+		r.Header.Set("Authorization", "Bearer "+s.issue(g, "parent", "key", d))
 		if d > 0 {
 			r.Header.Set("X-OAEI-Path", "/v1/chat/completions")
 		}
@@ -207,9 +215,11 @@ func TestNativeProtocols(t *testing.T) {
 			}
 			return &http.Response{StatusCode: 200, Header: h, Body: io.NopCloser(strings.NewReader(body))}, nil
 		})
-		c := s.send(t, s.request(n, start), 303).Cookies()[0]
+		cookies := s.send(t, s.request(n, start), 303).Cookies()
 		r := s.request(n, finish)
-		r.AddCookie(c)
+		for _, c := range cookies {
+			r.AddCookie(c)
+		}
 		want := 200
 		if n == 4 || n == 10 || n == 11 || n == 13 {
 			want = 303

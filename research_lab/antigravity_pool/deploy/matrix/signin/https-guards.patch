@@ -1,0 +1,23 @@
+--- a/https/deploy-gateway.py
++++ b/https/deploy-gateway.py
+@@ -59,3 +59,3 @@
+   sys.exit()
+- if mode=='challenge' and old and b'ssl_verify_client on;' in old:raise ValueError("refuse downgrade")
++ if mode=='challenge' and old and (b'ssl_certificate_key ' in old or b'auth_request ' in old):raise ValueError("refuse downgrade")
+  updated=plan.nginx(endpoints,address,mode).encode()
+@@ -87,4 +87,4 @@
+    for domain in endpoints:
+-    code=run("curl","--noproxy","*","-sS","--max-time","8","--resolve",domain+":443:"+address,"-o","/dev/null","-w","%{http_code}","https://"+domain+"/")
+-    assert code in ('400','403'),(domain,code)
++    code=run("curl","--noproxy","*","-sS","--max-time","8","--resolve",domain+":443:"+address,"-o","/dev/null","-w","%{http_code}|%{redirect_url}","https://"+domain+"/")
++    assert code == '303|https://oaei.it.sc.cn/_oaei/auth',(domain,code)
+   status()
+--- a/https/publish-tls.py
++++ b/https/publish-tls.py
+@@ -30,4 +30,4 @@
+         code = run('curl','--noproxy','*','-sS','--max-time','7','--resolve',
+-                   host+':443:'+addr,'-o','/dev/null','-w','%{http_code}','https://'+host+'/')
+-        need(code in ('400','403'))
++                   host+':443:'+addr,'-o','/dev/null','-w','%{http_code}|%{redirect_url}','https://'+host+'/')
++        need(code == '303|https://oaei.it.sc.cn/_oaei/auth')
+     need(json.loads(run('curl','--noproxy','*','-sf','--max-time','6','-H','Host: g.help',

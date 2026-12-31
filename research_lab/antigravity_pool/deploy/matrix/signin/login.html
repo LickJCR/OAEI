@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin"><title>登录 · OAEI 测试组导航</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f4;color:#15312a;font:15px/1.55 system-ui,"PingFang SC",sans-serif;min-height:100svh;display:grid;place-items:center;padding:22px}
+main{width:min(100%,414px);padding:36px 32px;background:#fff;border:1px solid #d8e5dc;border-radius:16px;box-shadow:0 14px 45px #173e3209}
+header{display:flex;gap:11px;align-items:center;margin-bottom:32px;font-weight:600;font-size:14px;color:#48635b}
+b{color:#12382e;letter-spacing:.06em;font-size:18px;border-right:1px solid #cad8ce;padding-right:14px}
+svg{width:35px;height:35px}
+h1{font-size:26px;margin:0 0 23px;letter-spacing:-.02em}
+label{display:block;font-weight:550;font-size:14px;margin:16px 0 7px}
+input,button{font:inherit;border-radius:8px;width:100%;height:46px}
+input{border:1px solid #c7d7cd;padding:0 12px;color:#16372d;background:white}
+input:focus-visible,button:focus-visible{outline:3px solid #b5d8c9;outline-offset:2px}
+button{margin-top:24px;background:#11654f;border:0;color:#fff;font-weight:600;cursor:pointer}
+button:hover{background:#0e4235}
+p{font-size:13px;color:#547066;text-align:center;margin:20px 0 0}
+[role=alert]{text-align:left;color:#9e3a19;margin:11px 0 0}
+[role=alert]:empty{display:none}
+</style></head>
+<body><main>
+<header><svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#103f32"/><path d="m7 14 11-6 11 6-11 6zM7 19l11 6 11-6M7 24l9 5" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="27" r="3" fill="#eead69"/></svg><b>OAEI</b>反重力号池</header>
+<h1>登录测试组导航</h1>
+<form action="/_oaei/auth" method="post" target="_self">
+<label for="user">账号</label><input name="user" id="user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="48" required>
+<label for="password">密码</label><input name="password" type="password" id="password" autocomplete="current-password" maxlength="72" required>
+<p role="alert">@@NOTICE@@</p>
+<button type="submit">登录</button>
+</form>
+<p>仅限已开通的 OAEI 账号使用</p>
+</main></body></html>

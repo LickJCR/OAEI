@@ -5,6 +5,23 @@ function connect(options) {
   // selected from a saved connection or a different application's form.
   document.currentScript.remove();
   history.replaceState(null, '', path);
+  if (n === 14) {
+    sessionStorage.setItem('abv_admin_api_key', key);
+    return;
+  }
+  // CPAMP omits credentials on its native key-authenticated API calls.
+  // Preserve its headers and payload, but include the gateway's HttpOnly
+  // session for this exact origin and path. Never attach it cross-origin.
+  if (n === 3) {
+    const original = window.fetch.bind(window);
+    window.fetch = (resource, init) => {
+      const url = new URL(resource instanceof Request ? resource.url : resource, location.href);
+      if (url.origin === location.origin && url.pathname.startsWith('/console/api/')) {
+        return original(resource, {...init, credentials:'same-origin'});
+      }
+      return original(resource, init);
+    };
+  }
   let until;
   const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
   function update(input, value) {
@@ -32,6 +49,8 @@ function connect(options) {
       [...scope.querySelectorAll('button')].find(b =>
         /^(login|log in|sign in|connect|登录|登入|连接|連接|登錄)$/i.test(b.innerText.trim()));
     if (!submit && !password.form) return setTimeout(attempt, 150);
+    password.autocomplete = 'off';
+    if (password.form) password.form.autocomplete = 'off';
     update(password, key);
     key = '';
     setTimeout(() => {

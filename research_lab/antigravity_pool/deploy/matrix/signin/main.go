@@ -1,5 +1,5 @@
-// The service is private to the mTLS proxy. No browser supplies a server,
-// credential, callback URL, upstream path or database filename.
+// The service is private to the portal gateway. No browser selects a server,
+// application credential, callback URL, upstream path or database filename.
 package main
 
 import (
@@ -15,7 +15,6 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -36,6 +35,7 @@ type credential struct{ User, Secret string }
 type config struct {
 	Gate   string
 	Groups map[int]credential
+	Users  map[string]string
 }
 type group struct {
 	N          int
@@ -53,15 +53,16 @@ func known(n int) bool  { return n >= 1 && n <= 16 && n != 7 }
 func host(n int) string { return strings.ReplaceAll(strings.ToLower(code(n)), ".", "-") + "." + domain }
 
 type grant struct {
-	host, device, kind string
-	until              time.Time
+	host, sessionID, kind string
+	until                 time.Time
 }
 type service struct {
-	gate   string
-	groups map[string]group
-	mu     sync.Mutex
-	grants map[string]grant
-	client *http.Client
+	gate     string
+	sessions *sessions
+	groups   map[string]group
+	mu       sync.Mutex
+	grants   map[string]grant
+	client   *http.Client
 }
 
 func nonce() string {
@@ -75,7 +76,7 @@ func newService(c config) *service {
 	if len(c.Gate) != 64 || len(c.Groups) != 15 {
 		panic("invalid inventory")
 	}
-	s := &service{gate: c.Gate, groups: map[string]group{}, grants: map[string]grant{}, client: &http.Client{
+	s := &service{sessions: newSessions(c.Users), gate: c.Gate, groups: map[string]group{}, grants: map[string]grant{}, client: &http.Client{
 		Timeout: 12 * time.Second, Transport: &http.Transport{MaxIdleConnsPerHost: 2, IdleConnTimeout: 30 * time.Second, MaxResponseHeaderBytes: 64 << 10},
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}}
@@ -87,7 +88,7 @@ func newService(c config) *service {
 	}
 	return s
 }
-func (s *service) issue(g group, dev, kind string, ttl time.Duration) string {
+func (s *service) issue(g group, sessionID, kind string, ttl time.Duration) string {
 	now := time.Now()
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -100,14 +101,14 @@ func (s *service) issue(g group, dev, kind string, ttl time.Duration) string {
 		return ""
 	}
 	id := marker + nonce()
-	s.grants[id] = grant{g.Host, dev, kind, now.Add(ttl)}
+	s.grants[id] = grant{g.Host, sessionID, kind, now.Add(ttl)}
 	return id
 }
-func (s *service) valid(id string, g group, dev, kind string, consume bool) bool {
+func (s *service) valid(id string, g group, sessionID, kind string, consume bool) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	v, ok := s.grants[id]
-	if !ok || v.host != g.Host || v.device != dev || v.kind != kind || !v.until.After(time.Now()) {
+	if !ok || v.host != g.Host || v.sessionID != sessionID || v.kind != kind || !v.until.After(time.Now()) {
 		return false
 	}
 	if consume {
@@ -128,7 +129,7 @@ func (s *service) upstream(ctx context.Context, g group, path string, body map[s
 		return nil, errors.New("request")
 	}
 	req.Host = g.Host
-	if path == "/console" || path == "/management.html" {
+	if path == "/" || path == "/console" || path == "/management.html" {
 		req.Header.Set("Accept", "text/html,application/xhtml+xml,*/*;q=0.8")
 	}
 	req.Header.Set("Origin", "https://"+g.Host)
@@ -163,50 +164,63 @@ func denied(w http.ResponseWriter, status int) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'; base-uri 'none'")
 	w.WriteHeader(status)
-	io.WriteString(w, "<!doctype html><meta charset=utf-8><title>登录未完成</title><h2>登录未完成</h2><p>请从授权设备重新点击「一键登录」。如仍失败，请使用「打开」手动登录。</p><a href=\"https://oaei.it.sc.cn/\">返回测试组导航</a>")
+	io.WriteString(w, "<!doctype html><meta charset=utf-8><title>登录未完成</title><h2>登录未完成</h2><p>请返回导航页，登录 OAEI 后重新点击「一键登录」。</p><a href=\"https://oaei.it.sc.cn/\">返回测试组导航</a>")
 }
-
-var certID = regexp.MustCompile("^[0-9a-fA-F]{40}$")
 
 func (s *service) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store, private")
 	w.Header().Set("Referrer-Policy", "no-referrer")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("X-Frame-Options", "DENY")
-	g, exists := s.groups[r.Host]
-	dev := r.Header.Get("X-OAEI-Device")
-	if !exists || !certID.MatchString(dev) || subtle.ConstantTimeCompare([]byte(r.Header.Get("X-OAEI-Gate")), []byte(s.gate)) != 1 || r.URL.RawQuery != "" {
+	if subtle.ConstantTimeCompare([]byte(r.Header.Get("X-OAEI-Gate")), []byte(s.gate)) != 1 || r.URL.RawQuery != "" {
 		denied(w, 403)
 		return
 	}
-	if r.URL.Path == "/resolve" {
-		s.resolve(w, r, g, dev)
-		return
-	}
-	if r.Method == "POST" && r.URL.Path == start {
-		if r.Header.Get("Origin") != navOrigin || r.Header.Get("Content-Type") != "application/x-www-form-urlencoded" || r.ContentLength < 1 || r.ContentLength > 96 || !navigation(r) {
+	check := r.URL.Path == "/resolve" && r.Header.Get("X-OAEI-Internal") == "check" && r.Method == "GET"
+	if r.Host == domain {
+		if r.URL.Path == start {
 			denied(w, 403)
 			return
 		}
-		if err := r.ParseForm(); err != nil || len(r.PostForm) != 1 || len(r.PostForm["group"]) != 1 || r.PostForm.Get("group") != g.Code {
-			denied(w, 403)
+		if check {
+			if _, ok := s.sessions.lookup(cookieValue(r, portalCookie)); !ok {
+				w.WriteHeader(401)
+				return
+			}
+			w.WriteHeader(204)
 			return
 		}
-		id := s.issue(g, dev, "entry", time.Minute)
-		if id == "" {
-			denied(w, 429)
-			return
-		}
-		sessionCookie(w, entryCookie, id, 60)
-		http.Redirect(w, r, finish, http.StatusSeeOther)
+		s.portal(w, r)
 		return
 	}
-	if r.Method != "GET" || r.URL.Path != finish || !navigation(r) || !s.valid(cookieValue(r, entryCookie), g, dev, "entry", true) {
+	g, exists := s.groups[r.Host]
+	if !exists {
+		denied(w, 403)
+		return
+	}
+	if r.URL.Path == start {
+		s.receive(w, r, g)
+		return
+	}
+	sessionID := s.parent(g, cookieValue(r, childCookie), "site", false)
+	if sessionID == "" {
+		denied(w, 401)
+		return
+	}
+	if check {
+		s.resolve(w, r, g, sessionID)
+		return
+	}
+	if r.URL.Path == "/compat" && r.Header.Get("X-OAEI-Internal") == "compat" {
+		s.compat(w, r, g, sessionID)
+		return
+	}
+	if r.Method != "GET" || r.URL.Path != finish || !navigation(r) || !s.valid(cookieValue(r, entryCookie), g, sessionID, "entry", true) {
 		denied(w, 403)
 		return
 	}
 	sessionCookie(w, entryCookie, "", -1)
-	if !s.signin(w, r, g, dev) {
+	if !s.signin(w, r, g, sessionID) {
 		denied(w, 502)
 		log.Printf("%s login unavailable", g.Code)
 		return
@@ -223,7 +237,7 @@ func basic(g group) string {
 	return "Basic " + base64.StdEncoding.EncodeToString([]byte(g.User+":"+g.Secret))
 }
 
-func (s *service) resolve(w http.ResponseWriter, r *http.Request, g group, dev string) {
+func (s *service) resolve(w http.ResponseWriter, r *http.Request, g group, sessionID string) {
 	// This response is consumed only by nginx's internal auth_request location.
 	// The actual application authenticates every relayed request normally.
 	if r.Method != "GET" {
@@ -237,8 +251,11 @@ func (s *service) resolve(w http.ResponseWriter, r *http.Request, g group, dev s
 		w.WriteHeader(403)
 		return
 	}
-	if g.N == 4 || g.N == 13 {
-		if !s.valid(cookieValue(r, relayCookie), g, dev, "relay", false) {
+	// Forward only application cookies. The portal and site cookies must
+	// never be visible to the upstream app, even on ordinary static requests.
+	w.Header().Set("X-OAEI-Cookie", filteredCookies(r))
+	if (g.N == 4 || g.N == 13) && cookieValue(r, relayCookie) != "" {
+		if !s.valid(cookieValue(r, relayCookie), g, sessionID, "relay", false) {
 			w.WriteHeader(403)
 			return
 		}
@@ -247,9 +264,9 @@ func (s *service) resolve(w http.ResponseWriter, r *http.Request, g group, dev s
 		} else {
 			w.Header().Set("X-OAEI-Cookie", "magpie_web_3430="+g.Secret)
 		}
-	} else {
+	} else if strings.HasPrefix(r.Header.Get("Authorization"), "Bearer "+marker) {
 		token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
-		if !ok || !allowedPath(g.N, uri.Path) || !s.valid(token, g, dev, "key", false) {
+		if !ok || !allowedPath(g.N, uri.Path) || !s.valid(token, g, sessionID, "key", false) {
 			w.WriteHeader(403)
 			return
 		}
@@ -283,11 +300,15 @@ func main() {
 		panic("could not remove temporary inventory")
 	}
 	var cfg config
-	if json.Unmarshal(data, &cfg) != nil {
+	if json.Unmarshal(data, &cfg) != nil || len(cfg.Users) == 0 {
 		panic("invalid configuration")
 	}
 	clear(data)
-	srv := &http.Server{Addr: "127.0.0.1:18486", Handler: newService(cfg), ReadHeaderTimeout: 4 * time.Second, ReadTimeout: 6 * time.Second, WriteTimeout: 25 * time.Second, IdleTimeout: 10 * time.Second, MaxHeaderBytes: 32 << 10, ErrorLog: log.New(io.Discard, "", 0)}
+	address := "127.0.0.1:18486"
+	if os.Getenv("OAEI_STAGE") == "1" {
+		address = "127.0.0.1:18487"
+	}
+	srv := &http.Server{Addr: address, Handler: newService(cfg), ReadHeaderTimeout: 4 * time.Second, ReadTimeout: 6 * time.Second, WriteTimeout: 25 * time.Second, IdleTimeout: 10 * time.Second, MaxHeaderBytes: 32 << 10, ErrorLog: log.New(io.Discard, "", 0)}
 	if srv.ListenAndServe() != nil {
 		log.Fatal("sign-in service stopped")
 	}

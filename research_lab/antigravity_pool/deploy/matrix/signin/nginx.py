@@ -1,23 +1,6 @@
-"""Add only to the matrix's own mTLS server. No global authentication rules."""
+"""Require a portal or site session before proxying any matrix traffic."""
 
 MAPS = r"""
-map $http_authorization $oaei_handle {
-    default 0;
-    "~^Bearer oa1_[A-Za-z0-9_-]{43}$" 1;
-}
-map "$oaei_port:$http_cookie" $oaei_relay {
-    default 0;
-    "~^185(?:04|13):(?:[^;]+; *)*__Host-oaei-relay=oa1_[A-Za-z0-9_-]{43}(?:;|$)" 1;
-}
-map "$oaei_handle:$oaei_relay" $oaei_check {
-    "0:0" 0;
-    default 1;
-}
-map "$oaei_port:$oaei_relay" $oaei_cookie {
-    default $http_cookie;
-    "18504:1" "";
-    "18513:1" $oaei_cookie_result;
-}
 map $oaei_auth_result $oaei_auth {
     "" $http_authorization;
     default $oaei_auth_result;
@@ -26,13 +9,31 @@ map $oaei_key_result $oaei_key {
     "" $http_x_api_key;
     default $oaei_key_result;
 }
+map "$oaei_port:$request_method:$uri" $oaei_patch {
+    default 0;
+    ~^18503:GET:/console/api/v2/cpamp/v8/management/(server/latest-version|config/api-keys)$ 1;
+    ~^18505:GET:/v8/management/(server/latest-version|config/api-keys/(gemini|interactions|codex|xai|claude|meta|vertex|openai-compatibility))$ 1;
+    18514:POST:/api/system/updates/check 1;
+}
+# These two apps omit a tab icon. Use the public portal emblem for
+# precisely those browser requests and the login screen. No upstream.
+map "$oaei_port:$request_method:$uri" $oaei_icon {
+    default 0;
+    18500:GET:/favicon.ico 1;
+    18504:GET:/favicon.ico 1;
+    18516:GET:/favicon.ico 1;
+}
+map "$oaei_port:$status:$uri" $oaei_cache {
+    default "no-store";
+    "~^185(03|09|14):200:/(console/)?assets/[a-zA-Z0-9._-]+-[a-zA-Z0-9_-]{8,}[.](js|css)$" "private, max-age=604800, immutable";
+}
 """
-# Only the protected gateway can send the private transport header.
+
 HEADERS = r"""
         proxy_pass_request_headers off;
         include /etc/nginx/tls/oaei/signin-private.conf;
         proxy_set_header Host $host;
-        proxy_set_header X-OAEI-Device $ssl_client_fingerprint;
+        proxy_set_header X-OAEI-Address $remote_addr;
         proxy_set_header Origin $http_origin;
         proxy_set_header Cookie $http_cookie;
         proxy_set_header Sec-Fetch-Site $http_sec_fetch_site;
@@ -42,54 +43,75 @@ HEADERS = r"""
         proxy_read_timeout 25s;
 """
 LOCATIONS = r"""
+    location = /_internal_oaei_icon {
+        internal;
+        default_type image/svg+xml;
+        return 200 '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#103f32"/><path d="m8 14 10-6 10 6-10 6zM8 19l10 6 10-6M8 24l10 6 10-6" fill="none" stroke="#fff" stroke-width="2"/><circle cx="26" cy="26" r="3" fill="#f0ae66"/></svg>';
+    }
     location ^~ /_oaei/ {
-        if ($host = oaei.it.sc.cn) { return 404; }
-        client_max_body_size 96;
+        client_max_body_size 512;
         proxy_pass http://127.0.0.1:18486;
         proxy_set_header Content-Type $content_type;
-        gzip on;
-        gzip_min_length 1200;
-        gzip_comp_level 4;
+        proxy_set_header X-OAEI-Copy $http_x_oaei_copy;
+        proxy_set_header X-OAEI-Page $http_x_oaei_page;
         @HEADERS@
     }
     location = /_internal_oaei_auth {
         internal;
-        if ($oaei_check = 0) { return 204; }
         proxy_pass http://127.0.0.1:18486/resolve;
         proxy_method GET;
         proxy_pass_request_body off;
         proxy_set_header Content-Length "";
+        proxy_set_header X-OAEI-Internal check;
         proxy_set_header Authorization $http_authorization;
         proxy_set_header X-Api-Key $http_x_api_key;
         proxy_set_header X-OAEI-Path $request_uri;
         @HEADERS@
     }
+    location = /_internal_oaei_compat {
+        internal;
+        client_max_body_size 1024;
+        proxy_pass http://127.0.0.1:18486/compat;
+        proxy_set_header X-OAEI-Internal compat;
+        proxy_set_header Authorization $http_authorization;
+        proxy_set_header X-OAEI-Path $request_uri;
+        @HEADERS@
+    }
+    location @oaei_signin {
+        if ($request_method != GET) { return 401; }
+        if ($http_sec_fetch_dest = document) { return 303 https://oaei.it.sc.cn/_oaei/auth; }
+        if ($request_uri = /) { return 303 https://oaei.it.sc.cn/_oaei/auth; }
+        return 401;
+    }
 """.replace("        @HEADERS@", HEADERS.strip("\n"))
 AUTH = r"""
-        # Several consoles must download a multi-megabyte bundle before the
-        # login form exists. Compress static scripts and styles at this edge.
-        gzip on;
-        gzip_min_length 1200;
-        gzip_comp_level 4;
-        gzip_types application/javascript text/javascript text/css image/svg+xml;
-        gzip_vary on;
+        if ($oaei_icon) { rewrite ^ /_internal_oaei_icon last; }
+        if ($oaei_patch) { rewrite ^ /_internal_oaei_compat last; }
         auth_request /_internal_oaei_auth;
+        error_page 401 = @oaei_signin;
         auth_request_set $oaei_cookie_result $upstream_http_x_oaei_cookie;
-        proxy_set_header Cookie $oaei_cookie;
+        proxy_set_header Cookie $oaei_cookie_result;
         auth_request_set $oaei_auth_result $upstream_http_x_oaei_authorization;
         auth_request_set $oaei_key_result $upstream_http_x_oaei_api_key;
         proxy_set_header Authorization $oaei_auth;
         proxy_set_header X-Api-Key $oaei_key;
         proxy_set_header X-OAEI-Gate "";
-        proxy_set_header X-OAEI-Device "";
+        proxy_set_header X-OAEI-Internal "";
+        proxy_set_header X-OAEI-Address "";
+        proxy_hide_header Cache-Control;
+        proxy_hide_header Expires;
+        proxy_hide_header Set-Cookie2;
 """
 
 
 def attach(config):
     point = "    location / {\n        proxy_http_version 1.1;"
-    if (config.count(point) != 1 or "ssl_verify_client on;" not in config
-            or 'if ($ssl_client_verify != SUCCESS)' not in config
-            or "if ($ssl_server_name != $host)" not in config
-            or "signin-private" in config):
-        raise ValueError("Unexpected mTLS server")
+    if (
+        config.count(point) != 1
+        or "ssl_certificate_key " not in config
+        or "if ($ssl_server_name != $host)" not in config
+        or 'if ($oaei_port = "")' not in config
+        or "signin-private" in config
+    ):
+        raise ValueError("Unexpected HTTPS server")
     return MAPS + config.replace(point, LOCATIONS + point + AUTH)

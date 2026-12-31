@@ -184,6 +184,12 @@ def provision(group, lock):
     if number in (1, 2, 4, 6, 8):
         panel = number in (1, 6, 8)
         settings = cpa_config(panel)
+        if number == 4:
+            # The dashboard reads the native log API of this group only.
+            # Do not enable detailed request/response logging.
+            settings["observability"] = {
+                "logs": {"logging-to-file": True, "logs-max-total-size-mb": 32, "request-log": False}
+            }
         mounts = [
             "./config.yaml:/CLIProxyAPI/config.yaml:ro",
             "auth:/root/.cli-proxy-api",
@@ -238,6 +244,7 @@ def provision(group, lock):
         )
         target = 18317
     elif number == 4:
+        save(folder / "dashboard_logs.py", (ROOT / "dashboard_logs.py").read_text(), 0o644)
         add(
             "app",
             "04",
@@ -251,7 +258,9 @@ def provision(group, lock):
                 "CPA_AUTH_DIR": "/tmp/empty-auth",
             },
             depends_on=["cpa"],
-            mounts=["quota:/var/cache/agy"],
+            mounts=["quota:/var/cache/agy", "./dashboard_logs.py:/srv/dashboard/dashboard_logs.py:ro"],
+            command=["gunicorn", "--workers", "1", "--threads", "3", "--bind", "0.0.0.0:5000",
+                     "dashboard_logs:app"],
             tmpfs=["/tmp:size=16m"],
         )
         target = 5000

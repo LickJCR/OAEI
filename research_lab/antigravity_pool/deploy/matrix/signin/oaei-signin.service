@@ -1,5 +1,5 @@
 [Unit]
-Description=OAEI dashboard sign-in for verified client devices
+Description=OAEI portal and dashboard sign-in
 After=network.target
 
 [Service]

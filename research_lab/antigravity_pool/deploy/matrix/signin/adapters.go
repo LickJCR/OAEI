@@ -20,12 +20,15 @@ var heads = regexp.MustCompile("(?i)<head[^a-zA-Z>]*>")
 // These upstreams authenticate each management request with a static secret.
 // Submit a short-lived handle through the real application's login form.
 // Only nginx's internal subrequest can exchange it for the appropriate header.
-func (s *service) keyPanel(w http.ResponseWriter, r *http.Request, g group, dev string) bool {
+func (s *service) keyPanel(w http.ResponseWriter, r *http.Request, g group, sessionID string) bool {
 	path := "/management.html"
 	route := path
 	if g.N == 3 {
 		path = "/console"
 		route = path
+	}
+	if g.N == 14 {
+		path, route = "/", "/"
 	}
 	if g.N == 5 {
 		route += "#/admin/connect"
@@ -58,7 +61,7 @@ func (s *service) keyPanel(w http.ResponseWriter, r *http.Request, g group, dev 
 		attr = " nonce=\"" + m[1] + "\""
 		w.Header().Set("Content-Security-Policy", csp)
 	}
-	id := s.issue(g, dev, "key", lifetime)
+	id := s.issue(g, sessionID, "key", lifetime)
 	if id == "" {
 		return false
 	}
@@ -66,6 +69,26 @@ func (s *service) keyPanel(w http.ResponseWriter, r *http.Request, g group, dev 
 	script := "<script" + attr + ">(" + connect + ")(" + string(input) + ");</script>"
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Write(html[:head[1]])
+	if g.N == 3 {
+		d := metadata(3)
+		if bundleFile.MatchString(d.Bundle) && bytes.Contains(html, []byte(d.Bundle)) {
+			for _, asset := range d.Assets {
+				if !bundleFile.MatchString(asset) {
+					continue
+				}
+				rel := "modulepreload"
+				if strings.HasSuffix(asset, ".css") {
+					rel = `preload" as="style`
+				}
+				io.WriteString(w, `<link rel="`+rel+`" href="`+asset+`"`+attr+`>`)
+			}
+		}
+	}
+	// Resolve relative preload URLs against the real app root, even when
+	// the speculative parser runs before history.replaceState.
+	if g.N == 14 && !bytes.Contains(html, []byte("<base ")) {
+		io.WriteString(w, "<base href=\"/\">")
+	}
 	if g.N == 9 && !bytes.Contains(html, []byte("<base ")) {
 		io.WriteString(w, `<base href="/management.html">`)
 	}
@@ -101,23 +124,18 @@ func goTo(w http.ResponseWriter, path string) bool {
 	w.WriteHeader(http.StatusSeeOther)
 	return true
 }
-func (s *service) signin(w http.ResponseWriter, r *http.Request, g group, dev string) bool {
+func (s *service) signin(w http.ResponseWriter, r *http.Request, g group, sessionID string) bool {
 	switch g.N {
-	case 1, 2, 3, 5, 6, 8, 9:
-		return s.keyPanel(w, r, g, dev)
+	case 1, 2, 3, 5, 6, 8, 9, 14:
+		return s.keyPanel(w, r, g, sessionID)
 	case 4, 13:
-		id := s.issue(g, dev, "relay", lifetime)
+		id := s.issue(g, sessionID, "relay", lifetime)
 		if id == "" {
 			return false
 		}
 		sessionCookie(w, relayCookie, id, int(lifetime.Seconds()))
 		return goTo(w, "/")
-	case 14:
-		id := s.issue(g, dev, "key", lifetime)
-		if id == "" {
-			return false
-		}
-		return setupBrowser(w, "/", map[string]string{"abv_admin_api_key": id}, true)
+
 	}
 	path := "/api/auth/login"
 	form := map[string]string{"password": g.Secret}

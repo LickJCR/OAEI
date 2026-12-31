@@ -1,0 +1,2 @@
+# Stable release metadata only. Keep the last successful result on failure.
+27 */8 * * * root /usr/bin/python3 -I -B /data/oaei-agy-pool/matrix-v1/https/signin/versions.py 2>&1 | /usr/bin/logger -t oaei-portal-versions

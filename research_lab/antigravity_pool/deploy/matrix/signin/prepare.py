@@ -17,9 +17,14 @@ def main():
         raise ValueError
     sys.path.insert(0, str(ROOT))
     import login
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import versions
 
     match = re.fullmatch(r'proxy_set_header X-OAEI-Gate "([a-f0-9]{64})";\n', login.private_text(EDGE))
     if not match or RUNTIME.is_symlink() or RUNTIME.stat().st_mode & 0o077:
+        raise ValueError
+    users = json.loads(login.private_text(ROOT / "https/portal-users.json"))
+    if not users or not isinstance(users, dict):
         raise ValueError
     items = {}
     for code, n in login.NUMBERS.items():
@@ -31,6 +36,7 @@ def main():
         items[n] = {"User": login.ACCOUNTS.get(n, ""), "Secret": secret}
     if set(items) != set(range(1, 17)) - {7}:
         raise ValueError
+    versions.sync(RUNTIME)
     st = RUNTIME.stat()
     if st.st_uid == 0:
         raise ValueError
@@ -38,7 +44,7 @@ def main():
     path = RUNTIME / "input.json"
     path.unlink(missing_ok=True)
     with path.open("x") as stream:
-        json.dump({"Gate": match[1], "Groups": items}, stream)
+        json.dump({"Gate": match[1], "Groups": items, "Users": users}, stream)
         stream.flush()
         os.fchown(stream.fileno(), st.st_uid, st.st_gid)
 

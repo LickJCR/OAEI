@@ -88,20 +88,23 @@ server {{
     error_log /dev/null crit;
     ssl_certificate {PREFIX}/public/fullchain.pem;
     ssl_certificate_key {PREFIX}/public/privkey.pem;
-    ssl_client_certificate {PREFIX}/client-ca.pem;
-    ssl_verify_client on;
-    ssl_verify_depth 1;
+    http2 on;
+    gzip on;
+    gzip_min_length 1200;
+    gzip_comp_level 5;
+    gzip_types application/javascript text/javascript text/css image/svg+xml;
+    gzip_vary on;
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_session_tickets off;
-    ssl_session_cache off;
+    ssl_session_cache shared:OAEISessions:4m;
+    ssl_session_timeout 30m;
     if ($ssl_server_name != $host) {{ return 421; }}
-    if ($ssl_client_verify != SUCCESS) {{ return 403; }}
     if ($oaei_port = "") {{ return 404; }}
     client_max_body_size 64m;
-    add_header Referrer-Policy no-referrer always;
+    add_header Referrer-Policy strict-origin always;
     add_header X-Content-Type-Options nosniff always;
     add_header X-Frame-Options SAMEORIGIN always;
-    add_header Cache-Control "no-store" always;
+    add_header Cache-Control $oaei_cache always;
     location / {{
         proxy_http_version 1.1;
         proxy_set_header Host $host;
