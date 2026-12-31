@@ -1,0 +1,11 @@
+[Unit]
+Description=Check OAEI source revision every six hours without applying updates
+
+[Timer]
+OnCalendar=*-*-* 00/6:20:00 UTC
+RandomizedDelaySec=2min
+Persistent=true
+Unit=oaei-agy-pool-source-watch.service
+
+[Install]
+WantedBy=timers.target

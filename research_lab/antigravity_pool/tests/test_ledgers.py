@@ -11,6 +11,7 @@ from research_lab.antigravity_pool.scripts.collect_lineage import collect_lineag
 from research_lab.antigravity_pool.scripts import sync_oaei_repo
 from research_lab.antigravity_pool.scripts.sync_taxonomy import reconcile_taxonomy
 from research_lab.antigravity_pool.scripts.automation_plan import build_plan, current_inventory
+from research_lab.antigravity_pool.scripts.automation_watch import build_status
 from research_lab.antigravity_pool.scripts.validate_ledgers import validate
 
 
@@ -41,6 +42,26 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(job["estimated_api_requests"], 125)
         self.assertEqual(job["decision"], "allow")
         self.assertFalse(plan["apply"]["allowed"])
+
+    def test_automation_watch_only_prepares_update_and_never_auto_applies(self) -> None:
+        unchanged = build_status(
+            "a" * 40,
+            "a" * 40,
+            checked_at="2026-12-31T00:00:00Z",
+            repository="https://github.com/LickJCR/OAEI.git",
+            branch="main",
+        )
+        self.assertEqual(unchanged["status"], "unchanged")
+        self.assertFalse(unchanged["update_plan"]["auto_apply"])
+        changed = build_status(
+            "b" * 40,
+            "a" * 40,
+            checked_at="2026-12-31T00:00:00Z",
+            repository="https://github.com/LickJCR/OAEI.git",
+            branch="main",
+        )
+        self.assertEqual(changed["status"], "update_available")
+        self.assertTrue(changed["update_plan"]["requires_explicit_approval"])
 
     def test_priority_projects_and_research_candidates_are_recorded(self) -> None:
         projects = json.loads((ROOT / "ledger" / "projects.json").read_text(encoding="utf-8"))["projects"]

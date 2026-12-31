@@ -690,6 +690,7 @@
       "../research_lab/antigravity_pool/ledger/automation-policy.json",
       "automation-policy.json"
     ];
+    const automationStatusCandidates = ["automation-status.json"];
     const automationModeLabels = { automatic: "自动", prepare_only: "只生成计划", manual: "人工批准", disabled: "关闭" };
     const automationQuotaLabels = { none: "不消耗 API", low: "低消耗", event_scoped: "按事件", guarded: "受控", manual: "手动", blocked: "阻断" };
     // Embedded baseline keeps the table visible when index.html is opened directly.
@@ -820,7 +821,7 @@
     loadTaxonomy();
     window.setInterval(loadTaxonomy, 60_000);
 
-    function renderAutomation(policy) {
+    function renderAutomation(policy, status = null) {
       const jobs = policy.jobs || [];
       const enabled = jobs.filter((job) => job.enabled).length;
       const guarded = jobs.filter((job) => ["prepare_only", "manual"].includes(job.default_mode)).length;
@@ -847,7 +848,14 @@
         </article>`;
       }).join("");
       const auth = policy.credentials || {};
-      automationNote.textContent = `策略 ${policy.policy_id || "未标记"} · 服务器 GitHub 认证 ${auth.server_auth_status === "configured" ? "已配置" : "需回读"} · 全量递归 Fork 扫描和全局代码搜索保持关闭。当前页面生成维护计划，不直接执行发布。`;
+      const statusText = status?.status === "update_available"
+        ? `检测到 OAEI 新版本 ${String(status.source_revision || "unknown").slice(0, 12)}，当前版本 ${String(status.active_revision || "unknown").slice(0, 12)}，等待批准。`
+        : status?.status === "unchanged"
+          ? `OAEI 源码版本 ${String(status.active_revision || "unknown").slice(0, 12)} 与远端一致。`
+          : status?.status === "unavailable"
+            ? "OAEI 源码版本巡检暂不可用，保留当前版本。"
+            : "OAEI 源码版本状态等待服务器回读。";
+      automationNote.textContent = `策略 ${policy.policy_id || "未标记"} · 服务器 GitHub 认证 ${auth.server_auth_status === "configured" ? "已配置" : "需回读"} · ${statusText} 全量递归 Fork 扫描和全局代码搜索保持关闭。当前页面生成维护计划，不直接执行发布。`;
       document.documentElement.dataset.automationState = "loaded";
     }
 
@@ -857,7 +865,20 @@
         try {
           const response = await fetch(source, { cache: "no-store" });
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
-          renderAutomation(await response.json());
+          const policy = await response.json();
+          let status = null;
+          for (const statusSource of automationStatusCandidates) {
+            try {
+              const statusResponse = await fetch(statusSource, { cache: "no-store" });
+              if (statusResponse.ok) {
+                status = await statusResponse.json();
+                break;
+              }
+            } catch (_error) {
+              // A missing status file is expected on a fresh local checkout.
+            }
+          }
+          renderAutomation(policy, status);
           return;
         } catch (error) {
           errors.push(`${source}: ${error.message}`);

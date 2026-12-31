@@ -49,4 +49,6 @@ The services call the public GitHub REST API. They load an optional root-owned e
 
 The automation control policy is published beside the portal as `automation-policy.json`. The default profile keeps the webhook receiver, targeted metadata collection, six-hour cached metadata collection, synthetic regression and local plan generation automatic. Weekly lineage and OpenCodex source audit are `prepare_only` and remain disabled as unattended timers until an operator approves the generated plan. Release application is manual and must keep an atomic rollback point. Recursive fork sweeps and global code search are disabled.
 
+`oaei-agy-pool-source-watch.timer` runs `automation_watch.py` every six hours. It compares the public OAEI `main` revision with `/var/lib/oaei-agy-pool/deploy/active.json` and writes `/var/lib/oaei-agy-pool/deploy/update-plan.json` plus the read-only portal status at `automation-status.json`. A detected update stays pending until the operator starts the validated synchroniser.
+
 All three metadata writers fail closed. A partial GitHub response or an unauthenticated rate-limit response leaves the previous valid ledger snapshot in place and marks the systemd unit failed for operator review. The repository synchroniser also fails closed and keeps the previous application release active when candidate validation fails.

@@ -5,8 +5,8 @@
     {
       "id": "oaei_source_update_watch",
       "cadence": "every 6 hours or on demand",
-      "systemd_unit": "manual-plan-only",
-      "command": "compare the OAEI origin revision with the active release and create a read-only update plan",
+      "systemd_unit": "oaei-agy-pool-source-watch.timer",
+      "command": "/usr/bin/python3 /opt/oaei-agy-pool/app/scripts/automation_watch.py --source-dir /opt/oaei-agy-pool/source/OAEI --active-state /var/lib/oaei-agy-pool/deploy/active.json --output /var/lib/oaei-agy-pool/deploy/update-plan.json --portal-output /data/oaei-agy-pool/first-wave/portal/site/automation-status.json",
       "network_required": true,
       "automation_mode": "automatic",
       "quota_class": "none",

@@ -40,6 +40,7 @@
       "enabled": true,
       "approval_required": false,
       "action": "compare origin/main with the active release and create an update plan",
+      "systemd_unit": "oaei-agy-pool-source-watch.timer",
       "writes": ["automation plan artifact only"],
       "failure_action": "keep_current_release_and_mark_watch_unavailable",
       "reason_for_guard": "git metadata watch does not publish or restart services"

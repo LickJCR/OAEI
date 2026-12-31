@@ -1,0 +1,22 @@
+[Unit]
+Description=Watch OAEI source revision and publish a read-only update plan
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/opt/oaei-agy-pool/app/scripts/automation_watch.py
+ConditionPathExists=/opt/oaei-agy-pool/source/OAEI/.git
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+WorkingDirectory=/opt/oaei-agy-pool/app
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/oaei-agy-pool/app/scripts/automation_watch.py --source-dir /opt/oaei-agy-pool/source/OAEI --active-state /var/lib/oaei-agy-pool/deploy/active.json --output /var/lib/oaei-agy-pool/deploy/update-plan.json --portal-output /data/oaei-agy-pool/first-wave/portal/site/automation-status.json
+NoNewPrivileges=no
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/oaei-agy-pool/deploy /data/oaei-agy-pool/first-wave/portal/site
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+TimeoutStartSec=60s
