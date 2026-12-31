@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "observed_at": "2026-12-31T05:21:19Z",
-  "definition": "三层研究谱系。第一层记录 CPA 核心谱系，第二层记录归属于第一层的管理器和行为控制面，第三层记录归属于第二层的界面、部署变体、策略和运维工具。",
-  "relationship_rule": "每个第二层节点必须有 parent_id 指向第一层。每个第三层节点必须有 parent_id 指向第二层。跨多个父节点的扩展使用 also_applies_to 记录附加关系。",
+  "definition": "三层研究谱系。第一层记录 CPA 核心谱系，第二层记录归属于第一层的管理器和行为控制面；第一层没有独立管理器时，第二层必须保留该第一层的原生控制面。第三层记录归属于第二层的界面、部署变体、策略和运维工具。",
+  "relationship_rule": "每个第一层节点至少有一个第二层节点。第二层节点必须有 parent_id 指向第一层，若没有独立管理器则使用该第一层的原生节点。每个第三层节点必须有 parent_id 指向第二层。跨多个父节点的扩展使用 also_applies_to 记录附加关系。",
   "levels": [
     {
       "id": "L1",
@@ -360,6 +360,105 @@
           "relation_type": "control_plane_candidate",
           "license_status": "source_declared_cc_by_nc_sa_4_0",
           "observed_at": "2026-12-31T05:21:19Z"
+        },
+        {
+          "id": "native-core-cpa-lts",
+          "parent_id": "core-cpa-lts",
+          "name": "CPA Core LTS + CPA Panel LTS 原生",
+          "repo": "BlueSkyXN/CPA-Core-LTS",
+          "repo_url": "https://github.com/BlueSkyXN/CPA-Core-LTS",
+          "status": "native",
+          "evidence": "native_layer_rule",
+          "runtime_effect": "第一层自身的原生管理、认证、配额和调度入口",
+          "relation_type": "native_control_surface"
+        },
+        {
+          "id": "native-core-cliproxy-rs-watch",
+          "parent_id": "core-cliproxy-rs-watch",
+          "name": "cliproxy-rs Rust 移植线 原生",
+          "repo": "router-for-me/CLIProxyAPI discussion 6358",
+          "repo_url": "https://github.com/router-for-me/CLIProxyAPI/discussions/6358",
+          "status": "native",
+          "evidence": "native_layer_rule",
+          "runtime_effect": "第一层自身的原生管理、认证、配额和调度入口",
+          "relation_type": "native_control_surface"
+        },
+        {
+          "id": "native-core-omniroute",
+          "parent_id": "core-omniroute",
+          "name": "OmniRoute 原生",
+          "repo": "cheaper-inference/OmniRoute",
+          "repo_url": "https://github.com/cheaper-inference/OmniRoute",
+          "status": "native",
+          "evidence": "native_layer_rule",
+          "runtime_effect": "第一层自身的原生管理、认证、配额和调度入口",
+          "relation_type": "native_control_surface"
+        },
+        {
+          "id": "native-core-9router",
+          "parent_id": "core-9router",
+          "name": "9router 原生",
+          "repo": "decolua/9router",
+          "repo_url": "https://github.com/decolua/9router",
+          "status": "native",
+          "evidence": "native_layer_rule",
+          "runtime_effect": "第一层自身的原生管理、认证、配额和调度入口",
+          "relation_type": "native_control_surface"
+        },
+        {
+          "id": "native-core-sub2api",
+          "parent_id": "core-sub2api",
+          "name": "Sub2API 原生",
+          "repo": "Wei-Shaw/sub2api",
+          "repo_url": "https://github.com/Wei-Shaw/sub2api",
+          "status": "native",
+          "evidence": "native_layer_rule",
+          "runtime_effect": "第一层自身的原生管理、认证、配额和调度入口",
+          "relation_type": "native_control_surface"
+        },
+        {
+          "id": "native-core-magpie",
+          "parent_id": "core-magpie",
+          "name": "magpie 原生",
+          "repo": "yetone/magpie",
+          "repo_url": "https://github.com/yetone/magpie",
+          "status": "native",
+          "evidence": "native_layer_rule",
+          "runtime_effect": "第一层自身的原生管理、认证、配额和调度入口",
+          "relation_type": "native_control_surface"
+        },
+        {
+          "id": "native-core-antigravity-manager",
+          "parent_id": "core-antigravity-manager",
+          "name": "Antigravity-Manager 原生",
+          "repo": "lbjlaq/Antigravity-Manager",
+          "repo_url": "https://github.com/lbjlaq/Antigravity-Manager",
+          "status": "native",
+          "evidence": "native_layer_rule",
+          "runtime_effect": "第一层自身的原生管理、认证、配额和调度入口",
+          "relation_type": "native_control_surface"
+        },
+        {
+          "id": "native-core-aiclient2api",
+          "parent_id": "core-aiclient2api",
+          "name": "AIClient2API 原生",
+          "repo": "justlovemaki/AIClient2API",
+          "repo_url": "https://github.com/justlovemaki/AIClient2API",
+          "status": "native",
+          "evidence": "native_layer_rule",
+          "runtime_effect": "第一层自身的原生管理、认证、配额和调度入口",
+          "relation_type": "native_control_surface"
+        },
+        {
+          "id": "native-core-claude-relay-service",
+          "parent_id": "core-claude-relay-service",
+          "name": "claude-relay-service 原生",
+          "repo": "Wei-Shaw/claude-relay-service",
+          "repo_url": "https://github.com/Wei-Shaw/claude-relay-service",
+          "status": "native",
+          "evidence": "native_layer_rule",
+          "runtime_effect": "第一层自身的原生管理、认证、配额和调度入口",
+          "relation_type": "native_control_surface"
         }
       ]
     },
@@ -4970,5 +5069,6 @@
       "source": "lineage.json.relationship_records",
       "observed_at": "2026-12-31T05:21:19Z"
     }
-  }
+  },
+  "native_layer_rule": "第一层没有独立管理器时，以同一项目的“原生”第二层作为归属占位。该节点不代表新增项目，只表示第一层自身的管理、认证、配额或调度入口。"
 }

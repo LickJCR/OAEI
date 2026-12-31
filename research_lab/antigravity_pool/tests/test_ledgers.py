@@ -137,6 +137,9 @@ class LedgerTests(unittest.TestCase):
         self.assertTrue(levels["L1"])
         self.assertTrue(levels["L2"])
         self.assertTrue(levels["L3"])
+        l1_ids = {node["id"] for node in levels["L1"]}
+        l2_parent_ids = {node["parent_id"] for node in levels["L2"]}
+        self.assertTrue(l1_ids <= l2_parent_ids)
         for node_id, (level_id, node) in nodes.items():
             if level_id == "L1":
                 self.assertNotIn("parent_id", node)
@@ -154,6 +157,7 @@ class LedgerTests(unittest.TestCase):
             (release / "site").mkdir(parents=True)
             (release / "research_lab" / "antigravity_pool" / "ledger").mkdir(parents=True)
             (release / "site" / "index.html").write_text("new page", encoding="utf-8")
+            (release / "site" / "taxonomy.html").write_text("new taxonomy page", encoding="utf-8")
             (release / "research_lab" / "antigravity_pool" / "ledger" / "research-taxonomy.json").write_text("{\"schema_version\": \"1.0\"}", encoding="utf-8")
             (release / "research_lab" / "antigravity_pool" / "ledger" / "automation-policy.json").write_text("{\"schema_version\": \"1.0\"}", encoding="utf-8")
             portal.mkdir(parents=True)
@@ -162,9 +166,11 @@ class LedgerTests(unittest.TestCase):
             try:
                 backups = sync_oaei_repo.sync_portal_assets(release)
                 self.assertEqual((portal / "index.html").read_text(encoding="utf-8"), "new page")
+                self.assertEqual((portal / "taxonomy.html").read_text(encoding="utf-8"), "new taxonomy page")
                 self.assertEqual(json.loads((portal / "research-taxonomy.json").read_text(encoding="utf-8"))["schema_version"], "1.0")
                 sync_oaei_repo.restore_portal_assets(backups)
                 self.assertEqual((portal / "index.html").read_text(encoding="utf-8"), "old page")
+                self.assertFalse((portal / "taxonomy.html").exists())
                 self.assertFalse((portal / "research-taxonomy.json").exists())
             finally:
                 sync_oaei_repo.PORTAL_SITE_DIR = original_portal_dir
@@ -215,7 +221,7 @@ class LedgerTests(unittest.TestCase):
             (ledger / "branches.json").write_text(json.dumps({"branches": []}), encoding="utf-8")
             (ledger / "lineage.json").write_text(json.dumps({"families": [], "relationship_records": []}), encoding="utf-8")
             output = reconcile_taxonomy(ledger, taxonomy_path=ledger / "research-taxonomy.json", template_path=ROOT / "ledger" / "research-taxonomy.json", observed_at="2026-12-31T00:00:00Z")
-            self.assertEqual([(level["id"], len(level["nodes"])) for level in output["levels"]], [("L1", 10), ("L2", 7), ("L3", 12)])
+            self.assertEqual([(level["id"], len(level["nodes"])) for level in output["levels"]], [("L1", 10), ("L2", 16), ("L3", 12)])
             self.assertEqual(len(output["pending_nodes"]), 2)
 
     def test_collector_updates_observed_metadata_without_credentials(self) -> None:

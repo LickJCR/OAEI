@@ -271,6 +271,14 @@ def validate(ledger_dir: Path = LEDGER) -> list[str]:
                 expected_parent_level = {"L2": "L1", "L3": "L2"}.get(level_id)
                 if expected_parent_level and node_level[parent_id] != expected_parent_level:
                     errors.append(f"taxonomy node {node_id} must point to {expected_parent_level}, found {node_level[parent_id]}")
+            l1_ids = {node_id for node_id, level_id in node_level.items() if level_id == "L1"}
+            l2_parent_ids = {
+                node.get("parent_id")
+                for node_id, node in nodes_by_id.items()
+                if node_level[node_id] == "L2" and node.get("parent_id")
+            }
+            for l1_id in sorted(l1_ids - l2_parent_ids):
+                errors.append(f"taxonomy L1 node {l1_id} must have an explicit native or managed L2 node")
             for pending in taxonomy.get("pending_nodes", []):
                 if not isinstance(pending, dict):
                     errors.append("each pending taxonomy node must be an object")

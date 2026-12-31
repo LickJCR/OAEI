@@ -38,6 +38,7 @@ WEBHOOK_UNIT = "oaei-agy-pool-webhook.service"
 PORTAL_SITE_DIR = Path(os.environ.get("OAEI_PORTAL_SITE_DIR", "/data/oaei-agy-pool/first-wave/portal/site"))
 PORTAL_ASSETS = {
     "index.html": Path("site/index.html"),
+    "taxonomy.html": Path("site/taxonomy.html"),
     "research-taxonomy.json": Path("research_lab/antigravity_pool/ledger/research-taxonomy.json"),
     "automation-policy.json": Path("research_lab/antigravity_pool/ledger/automation-policy.json"),
 }

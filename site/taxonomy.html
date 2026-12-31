@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>三层归属表</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f7f4;
+      color: #17241f;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; }
+    .taxonomy-page { width: min(1180px, 100%); margin: 0 auto; }
+    .taxonomy-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      background: #fff;
+      border: 1px solid #cfd9d2;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .taxonomy-table th,
+    .taxonomy-table td {
+      border: 1px solid #d9e1dc;
+      padding: 14px 16px;
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+    .taxonomy-table th {
+      background: #eaf1ec;
+      color: #163a2c;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .taxonomy-table td {
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .taxonomy-table th:nth-child(1),
+    .taxonomy-table td:nth-child(1) { width: 33%; }
+    .taxonomy-table th:nth-child(2),
+    .taxonomy-table td:nth-child(2) { width: 33%; }
+    .taxonomy-table th:nth-child(3),
+    .taxonomy-table td:nth-child(3) { width: 34%; }
+    .taxonomy-table a { color: inherit; text-decoration: none; }
+    .taxonomy-table a:hover { text-decoration: underline; }
+    .taxonomy-table .empty { color: #84918a; font-weight: 400; }
+    .taxonomy-table.is-loading td,
+    .taxonomy-table.is-error td { color: #66756c; font-weight: 400; }
+    @media (max-width: 720px) {
+      body { padding: 10px; }
+      .taxonomy-table th,
+      .taxonomy-table td { padding: 10px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="taxonomy-page">
+    <table class="taxonomy-table is-loading" id="taxonomy-table" data-taxonomy-table="standalone-grouped" aria-label="三层归属表">
+      <thead>
+        <tr><th scope="col">第一层</th><th scope="col">第二层</th><th scope="col">第三层</th></tr>
+      </thead>
+      <tbody id="taxonomy-table-body">
+        <tr><td colspan="3">正在加载三层归属表</td></tr>
+      </tbody>
+    </table>
+  </main>
+  <script>
+    // The embedded snapshot keeps direct file:// viewing useful. HTTP loads the canonical JSON.
+    const taxonomyFallback = {"levels":[{"id":"L1","label":"第一层","kind":"core_line","nodes":[{"id":"core-cliproxyapi","name":"CLIProxyAPI","repo":"router-for-me/CLIProxyAPI","repo_url":"https://github.com/router-for-me/CLIProxyAPI","status":"baseline","evidence":"source_verified","runtime_effect":"CPA 上游网关核心、凭据加载和原生调度基线","component_id":"cliproxyapi-core","observed":{"component_id":"cliproxyapi-core","name":"CLIProxyAPI","repo":"router-for-me/CLIProxyAPI","kind":"core","tracking_state":"source_audited","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"core-cpa-lts","name":"CPA Core LTS + CPA Panel LTS","repo":"BlueSkyXN/CPA-Core-LTS","repo_url":"https://github.com/BlueSkyXN/CPA-Core-LTS","paired_repo":"https://github.com/BlueSkyXN/CPA-Panel-LTS","status":"candidate","evidence":"source_found","runtime_effect":"独立核心 fork 和匹配面板，可能改变统计、兼容和错误路径","component_id":"cpa-core-lts","component_ids":["cpa-core-lts","cpa-panel-lts"],"observed":{"component_id":"cpa-panel-lts","name":"CPA Panel LTS","repo":"BlueSkyXN/CPA-Panel-LTS","kind":"manager","tracking_state":"source_found","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"core-cliproxy-rs-watch","name":"cliproxy-rs Rust 移植线","repo":"router-for-me/CLIProxyAPI discussion 6358","repo_url":"https://github.com/router-for-me/CLIProxyAPI/discussions/6358","status":"watch","evidence":"partial_source_evidence","runtime_effect":"移植核心，Home 模式和 Antigravity 能力仍需完成复核"},{"id":"core-omniroute","name":"OmniRoute","repo":"cheaper-inference/OmniRoute","repo_url":"https://github.com/cheaper-inference/OmniRoute","status":"candidate","evidence":"readme_and_github_api","runtime_effect":"TypeScript gateway fork with quota-aware routing and fallback. README relates it to 9router and CLIProxyAPI.","relation_type":"derived_from_9router_and_implementation_source_cliproxyapi","family_id":"router9","license_status":"confirmed_mit","observed_at":"2026-12-31T05:21:19Z"},{"id":"core-9router","name":"9router","repo":"decolua/9router","repo_url":"https://github.com/decolua/9router","status":"candidate","evidence":"readme_and_github_api","runtime_effect":"Independent AI router with multi-provider fallback. README identifies OmniRoute as a full-featured TypeScript fork.","relation_type":"lineage_anchor_for_omniroute","family_id":"router9","license_status":"confirmed_mit","observed_at":"2026-12-31T05:21:19Z"},{"id":"core-sub2api","name":"Sub2API","repo":"Wei-Shaw/sub2api","repo_url":"https://github.com/Wei-Shaw/sub2api","status":"candidate","evidence":"readme_and_github_api","runtime_effect":"Subscription quota distribution gateway with Antigravity endpoints, provider pools and failover.","relation_type":"independent_core_candidate","family_id":"sub2api","license_status":"confirmed_lgpl_3_0","observed_at":"2026-12-31T05:21:19Z"},{"id":"core-magpie","name":"magpie","repo":"yetone/magpie","repo_url":"https://github.com/yetone/magpie","status":"candidate","evidence":"assumed_repo_readme_and_github_api","runtime_effect":"Subscription pool and local gateway candidate with quota and route-group behavior. Identity is assumed from the project name.","relation_type":"independent_core_candidate_identity_assumed","family_id":"magpie","license_status":"confirmed_mit_assumed_repo","identity_assumption":"用户项目名暂按 yetone/magpie，待确认","observed_at":"2026-12-31T05:21:19Z"},{"id":"core-antigravity-manager","name":"Antigravity-Manager","repo":"lbjlaq/Antigravity-Manager","repo_url":"https://github.com/lbjlaq/Antigravity-Manager","status":"candidate","evidence":"readme_and_github_api","runtime_effect":"Desktop account manager and local API gateway with quota-aware routing. Desktop, headless, Docker and Termux boundaries need source review.","relation_type":"independent_gateway_candidate","family_id":"antigravity_manager","license_status":"pending_api_noassertion","observed_at":"2026-12-31T05:21:19Z"},{"id":"core-aiclient2api","name":"AIClient2API","repo":"justlovemaki/AIClient2API","repo_url":"https://github.com/justlovemaki/AIClient2API","status":"candidate","evidence":"readme_and_github_api","runtime_effect":"Multi-protocol provider-pool proxy with smart routing and automatic failover. Fingerprint-bypass claims stay outside deployable OAEI scope.","relation_type":"independent_core_candidate_boundary_review","family_id":"aiclient2api","license_status":"confirmed_gpl_3_0","observed_at":"2026-12-31T05:21:19Z"},{"id":"core-claude-relay-service","name":"claude-relay-service（历史前身）","repo":"Wei-Shaw/claude-relay-service","repo_url":"https://github.com/Wei-Shaw/claude-relay-service","status":"historical","evidence":"readme_and_github_api","runtime_effect":"CRS historical gateway predecessor. README directs migration to CRS 2.0, Sub2API, so it remains a family member rather than a new active architecture.","relation_type":"historical_predecessor_of_core-sub2api","family_id":"sub2api","license_status":"confirmed_mit","observed_at":"2026-12-31T05:21:19Z"}]},{"id":"L2","label":"第二层","kind":"behavior_control","nodes":[{"id":"manager-native","parent_id":"core-cliproxyapi","name":"CPA 内置管理面","repo":"router-for-me/CLIProxyAPI","repo_url":"https://github.com/router-for-me/CLIProxyAPI","status":"control","evidence":"source_verified","runtime_effect":"作为账号加载、OAuth 刷新和请求调度的基准组","component_id":"cliproxyapi-native-panel","observed":{"component_id":"cliproxyapi-native-panel","name":"CPA bundled management panel","repo":"router-for-me/CLIProxyAPI","kind":"manager","tracking_state":"runtime_verified","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"manager-legacy","parent_id":"core-cliproxyapi","name":"CPA-Manager Legacy","repo":"seakee/CPA-Manager","repo_url":"https://github.com/seakee/CPA-Manager","status":"maintenance_hold","evidence":"source_found","runtime_effect":"独立账号管理路径，处于维护冻结，保留历史兼容对照","component_id":"cpa-manager-legacy","observed":{"component_id":"cpa-manager-legacy","name":"CPA-Manager","repo":"seakee/CPA-Manager","kind":"manager","tracking_state":"maintenance_hold","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"manager-cpamp-server","parent_id":"core-cliproxyapi","name":"CPA Manager Plus Manager Server","repo":"seakee/CPA-Manager-Plus","repo_url":"https://github.com/seakee/CPA-Manager-Plus","status":"candidate","evidence":"source_verified","runtime_effect":"中央队列、账号分发和管理服务，可能改变请求排队和账号选择","component_id":"cpamp-manager-server","observed":{"component_id":"cpamp-manager-server","name":"CPA Manager Plus Manager Server","repo":"seakee/CPA-Manager-Plus","kind":"manager","tracking_state":"source_found","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"manager-dashboard","parent_id":"core-cliproxyapi","name":"CPA-Dashboard","repo":"dongshuyan/CPA-Dashboard","repo_url":"https://github.com/dongshuyan/CPA-Dashboard","status":"candidate","evidence":"source_found","runtime_effect":"账号、配额、刷新并发和 401 重新登录控制","component_id":"cpa-dashboard","observed":{"component_id":"cpa-dashboard","name":"CPA-Dashboard","repo":"dongshuyan/CPA-Dashboard","kind":"manager","tracking_state":"source_found","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"manager-home-hmc","parent_id":"core-cliproxyapi","name":"CPA Home + HMC","repo":"router-for-me/CLIProxyAPIHome","repo_url":"https://github.com/router-for-me/CLIProxyAPIHome","status":"candidate","evidence":"source_verified","runtime_effect":"凭据并发限制、中央调度和多节点分发控制","component_id":"home-management-center","observed":{"component_id":"home-management-center","name":"Home Management Center","repo":"router-for-me/Home-Management-Center","kind":"home_frontend","tracking_state":"source_found","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"},"component_ids":["cliproxyapi-home","home-management-center"]},{"id":"manager-antigravity-priority","parent_id":"core-cliproxyapi","name":"antigravity-priority 调度扩展","repo":"ygq-future/antigravity-priority","repo_url":"https://github.com/ygq-future/antigravity-priority","status":"candidate","evidence":"source_found","runtime_effect":"配额探测、优先级选择和写回，作为行为扩展挂接到多个管理器","also_applies_to":["manager-cpamp-server","manager-dashboard","manager-home-hmc"],"component_id":"antigravity-priority","observed":{"component_id":"antigravity-priority","name":"antigravity-priority","repo":"ygq-future/antigravity-priority","kind":"plugin","tracking_state":"source_found","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"manager-cockpit-tools","parent_id":"core-cliproxyapi","name":"cockpit-tools 控制面候选","repo":"jlcodes99/cockpit-tools","repo_url":"https://github.com/jlcodes99/cockpit-tools","status":"candidate","evidence":"readme_and_github_api","runtime_effect":"Multi-account, quota-monitoring, wake-up and multi-instance controls may change authentication and admission behavior. Direct dependency on CLIProxyAPI remains pending.","also_applies_to":["core-antigravity-manager"],"relation_type":"control_plane_candidate","license_status":"source_declared_cc_by_nc_sa_4_0","observed_at":"2026-12-31T05:21:19Z"},{"id":"native-core-cpa-lts","parent_id":"core-cpa-lts","name":"CPA Core LTS + CPA Panel LTS 原生","repo":"BlueSkyXN/CPA-Core-LTS","repo_url":"https://github.com/BlueSkyXN/CPA-Core-LTS","status":"native","evidence":"native_layer_rule","runtime_effect":"第一层自身的原生管理、认证、配额和调度入口","relation_type":"native_control_surface"},{"id":"native-core-cliproxy-rs-watch","parent_id":"core-cliproxy-rs-watch","name":"cliproxy-rs Rust 移植线 原生","repo":"router-for-me/CLIProxyAPI discussion 6358","repo_url":"https://github.com/router-for-me/CLIProxyAPI/discussions/6358","status":"native","evidence":"native_layer_rule","runtime_effect":"第一层自身的原生管理、认证、配额和调度入口","relation_type":"native_control_surface"},{"id":"native-core-omniroute","parent_id":"core-omniroute","name":"OmniRoute 原生","repo":"cheaper-inference/OmniRoute","repo_url":"https://github.com/cheaper-inference/OmniRoute","status":"native","evidence":"native_layer_rule","runtime_effect":"第一层自身的原生管理、认证、配额和调度入口","relation_type":"native_control_surface"},{"id":"native-core-9router","parent_id":"core-9router","name":"9router 原生","repo":"decolua/9router","repo_url":"https://github.com/decolua/9router","status":"native","evidence":"native_layer_rule","runtime_effect":"第一层自身的原生管理、认证、配额和调度入口","relation_type":"native_control_surface"},{"id":"native-core-sub2api","parent_id":"core-sub2api","name":"Sub2API 原生","repo":"Wei-Shaw/sub2api","repo_url":"https://github.com/Wei-Shaw/sub2api","status":"native","evidence":"native_layer_rule","runtime_effect":"第一层自身的原生管理、认证、配额和调度入口","relation_type":"native_control_surface"},{"id":"native-core-magpie","parent_id":"core-magpie","name":"magpie 原生","repo":"yetone/magpie","repo_url":"https://github.com/yetone/magpie","status":"native","evidence":"native_layer_rule","runtime_effect":"第一层自身的原生管理、认证、配额和调度入口","relation_type":"native_control_surface"},{"id":"native-core-antigravity-manager","parent_id":"core-antigravity-manager","name":"Antigravity-Manager 原生","repo":"lbjlaq/Antigravity-Manager","repo_url":"https://github.com/lbjlaq/Antigravity-Manager","status":"native","evidence":"native_layer_rule","runtime_effect":"第一层自身的原生管理、认证、配额和调度入口","relation_type":"native_control_surface"},{"id":"native-core-aiclient2api","parent_id":"core-aiclient2api","name":"AIClient2API 原生","repo":"justlovemaki/AIClient2API","repo_url":"https://github.com/justlovemaki/AIClient2API","status":"native","evidence":"native_layer_rule","runtime_effect":"第一层自身的原生管理、认证、配额和调度入口","relation_type":"native_control_surface"},{"id":"native-core-claude-relay-service","parent_id":"core-claude-relay-service","name":"claude-relay-service 原生","repo":"Wei-Shaw/claude-relay-service","repo_url":"https://github.com/Wei-Shaw/claude-relay-service","status":"native","evidence":"native_layer_rule","runtime_effect":"第一层自身的原生管理、认证、配额和调度入口","relation_type":"native_control_surface"}]},{"id":"L3","label":"第三层","kind":"overlay_variant","nodes":[{"id":"variant-cpamp-panel","parent_id":"manager-cpamp-server","name":"CPA Manager Plus Panel Mode","repo":"seakee/CPA-Manager-Plus","repo_url":"https://github.com/seakee/CPA-Manager-Plus","status":"variant","evidence":"source_verified","runtime_effect":"主要是 CPA 管理面板，独立调度变化有限","component_id":"cpamp-panel-mode","observed":{"component_id":"cpamp-panel-mode","name":"CPA Manager Plus panel mode","repo":"seakee/CPA-Manager-Plus","kind":"manager","tracking_state":"source_found","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"variant-home-embedded-hmc","parent_id":"manager-home-hmc","name":"Home 内嵌 HMC","repo":"router-for-me/CLIProxyAPIHome","repo_url":"https://github.com/router-for-me/CLIProxyAPIHome","status":"variant","evidence":"source_verified","runtime_effect":"HMC 打包方式变体"},{"id":"variant-home-separate-hmc","parent_id":"manager-home-hmc","name":"Home 独立 HMC","repo":"router-for-me/CLIProxyAPIHome","repo_url":"https://github.com/router-for-me/CLIProxyAPIHome","status":"variant","evidence":"source_verified","runtime_effect":"HMC 前端拆分变体"},{"id":"variant-home-sqlite","parent_id":"manager-home-hmc","name":"Home local SQLite","repo":"router-for-me/CLIProxyAPIHome","repo_url":"https://github.com/router-for-me/CLIProxyAPIHome","status":"variant","evidence":"source_found","runtime_effect":"单节点存储变体"},{"id":"variant-home-sqlite-cluster","parent_id":"manager-home-hmc","name":"Home SQLite cluster","repo":"router-for-me/CLIProxyAPIHome","repo_url":"https://github.com/router-for-me/CLIProxyAPIHome","status":"variant","evidence":"source_found","runtime_effect":"集群存储变体，需要单独验证锁和恢复"},{"id":"variant-home-postgres-cluster","parent_id":"manager-home-hmc","name":"Home PostgreSQL cluster","repo":"router-for-me/CLIProxyAPIHome","repo_url":"https://github.com/router-for-me/CLIProxyAPIHome","status":"variant","evidence":"source_found","runtime_effect":"多节点存储变体，需要单独验证锁和一致性"},{"id":"overlay-key-billing","parent_id":"manager-native","name":"cpa-plugin-key-billing","repo":"haowang02/cpa-plugin-key-billing","repo_url":"https://github.com/haowang02/cpa-plugin-key-billing","status":"overlay","evidence":"source_found","runtime_effect":"客户端 API Key 限额和访问策略","also_applies_to":["manager-cpamp-server"],"component_id":"cpa-plugin-key-billing","observed":{"component_id":"cpa-plugin-key-billing","name":"cpa-plugin-key-billing","repo":"haowang02/cpa-plugin-key-billing","kind":"plugin","tracking_state":"source_found","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"overlay-credential-converter","parent_id":"manager-native","name":"antigravity-cpa-converter","repo":"connectedGraph/antigravity-cpa-converter","repo_url":"https://github.com/connectedGraph/antigravity-cpa-converter","status":"overlay","evidence":"source_found","runtime_effect":"凭据格式转换，不负责调度","component_id":"antigravity-cpa-converter","observed":{"component_id":"antigravity-cpa-converter","name":"antigravity-cpa-converter","repo":"connectedGraph/antigravity-cpa-converter","kind":"utility","tracking_state":"source_found","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"companion-zero-limit","parent_id":"manager-dashboard","name":"ZeroLimit","repo":"0xtbug/zero-limit","repo_url":"https://github.com/0xtbug/zero-limit","status":"companion","evidence":"source_found","runtime_effect":"桌面配额观察和本地代理控制","also_applies_to":["manager-native","manager-cpamp-server"],"component_id":"zero-limit","observed":{"component_id":"zero-limit","name":"ZeroLimit","repo":"0xtbug/zero-limit","kind":"monitor","tracking_state":"source_found","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"companion-quotio","parent_id":"manager-dashboard","name":"Quotio","repo":"nguyenphutrong/quotio","repo_url":"https://github.com/nguyenphutrong/quotio","status":"companion","evidence":"source_found","runtime_effect":"本地配额、账号和 CLIProxyAPI 运维入口","also_applies_to":["manager-native","manager-cpamp-server"],"component_id":"quotio","observed":{"component_id":"quotio","name":"Quotio","repo":"nguyenphutrong/quotio","kind":"monitor","tracking_state":"source_found","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"overlay-usage-keeper","parent_id":"manager-native","name":"cpa-usage-keeper","repo":"Willxup/cpa-usage-keeper","repo_url":"https://github.com/Willxup/cpa-usage-keeper","status":"overlay","evidence":"source_found","runtime_effect":"SQLite 用量持久化和报表观察"},{"id":"overlay-balance-monitor","parent_id":"manager-dashboard","name":"dsh-balance-monitor","repo":"alanzhao0128/dsh-balance-monitor","repo_url":"https://github.com/alanzhao0128/dsh-balance-monitor","status":"overlay","evidence":"source_found","runtime_effect":"配额、余额和健康状态观察"}]}]};
+    const taxonomySources = ["research-taxonomy.json", "../research_lab/antigravity_pool/ledger/research-taxonomy.json"];
+    const table = document.querySelector("#taxonomy-table");
+    const body = document.querySelector("#taxonomy-table-body");
+
+    function nativeNode(core) {
+      const baseName = String(core.name || core.id).replace("（历史前身）", "").trim();
+      return {
+        id: `native-${core.id}`,
+        parent_id: core.id,
+        name: `${baseName} 原生`,
+        repo_url: core.repo_url,
+        status: "native",
+        evidence: "native_layer_rule",
+        runtime_effect: "第一层自身的原生管理、认证、配额和调度入口"
+      };
+    }
+
+    function normaliseTaxonomy(ledger) {
+      const levels = Object.fromEntries((ledger.levels || []).map((level) => [level.id, level]));
+      const cores = [...(levels.L1?.nodes || [])];
+      const managers = [...(levels.L2?.nodes || [])];
+      const managerParents = new Set(managers.map((node) => node.parent_id));
+      cores.forEach((core) => {
+        if (!managerParents.has(core.id)) managers.push(nativeNode(core));
+      });
+      levels.L2 = { ...(levels.L2 || { id: "L2", label: "第二层" }), nodes: managers };
+      return { ...ledger, levels: [levels.L1 || { id: "L1", nodes: cores }, levels.L2, levels.L3 || { id: "L3", nodes: [] }] };
+    }
+
+    function appendNodeCell(row, node, className, rowSpan) {
+      const cell = document.createElement("td");
+      cell.className = className;
+      if (rowSpan > 1) cell.rowSpan = rowSpan;
+      if (!node) {
+        cell.classList.add("empty");
+        cell.textContent = "—";
+      } else if (node.repo_url) {
+        const link = document.createElement("a");
+        link.href = node.repo_url;
+        link.target = "_blank";
+        link.rel = "noreferrer";
+        link.textContent = node.name || node.id;
+        cell.appendChild(link);
+      } else {
+        cell.textContent = node.name || node.id;
+      }
+      if (node?.id) cell.dataset.nodeId = node.id;
+      row.appendChild(cell);
+    }
+
+    function renderTaxonomy(source) {
+      const ledger = normaliseTaxonomy(source);
+      const levels = Object.fromEntries(ledger.levels.map((level) => [level.id, level.nodes || []]));
+      const cores = levels.L1 || [];
+      const managersByCore = (levels.L2 || []).reduce((groups, node) => {
+        (groups[node.parent_id] ||= []).push(node);
+        return groups;
+      }, {});
+      const variantsByManager = (levels.L3 || []).reduce((groups, node) => {
+        (groups[node.parent_id] ||= []).push(node);
+        return groups;
+      }, {});
+      body.replaceChildren();
+      cores.forEach((core) => {
+        const managers = managersByCore[core.id] || [nativeNode(core)];
+        const rowsForCore = managers.reduce((total, manager) => total + Math.max((variantsByManager[manager.id] || []).length, 1), 0);
+        let coreCellPending = true;
+        managers.forEach((manager) => {
+          const variants = variantsByManager[manager.id] || [];
+          const rowsForManager = Math.max(variants.length, 1);
+          (variants.length ? variants : [null]).forEach((variant, index) => {
+            const row = document.createElement("tr");
+            row.dataset.taxonomyRow = "true";
+            row.dataset.coreId = core.id;
+            row.dataset.managerId = manager.id;
+            if (coreCellPending) {
+              appendNodeCell(row, core, "taxonomy-core-cell", rowsForCore);
+              coreCellPending = false;
+            }
+            if (index === 0) appendNodeCell(row, manager, "taxonomy-manager-cell", rowsForManager);
+            appendNodeCell(row, variant, "taxonomy-variant-cell", 1);
+            body.appendChild(row);
+          });
+        });
+      });
+      table.classList.remove("is-loading", "is-error");
+      document.documentElement.dataset.taxonomyState = "loaded";
+      document.documentElement.dataset.taxonomySource = "canonical";
+    }
+
+    async function loadTaxonomy() {
+      if (window.location.protocol === "file:") {
+        renderTaxonomy(taxonomyFallback);
+        document.documentElement.dataset.taxonomySource = "embedded-fallback";
+        return;
+      }
+      for (const source of taxonomySources) {
+        try {
+          const response = await fetch(source, { cache: "no-store" });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          renderTaxonomy(await response.json());
+          return;
+        } catch (error) {
+          // Try the next same-origin location before using the embedded snapshot.
+        }
+      }
+      renderTaxonomy(taxonomyFallback);
+      document.documentElement.dataset.taxonomySource = "embedded-fallback";
+    }
+
+    loadTaxonomy();
+  </script>
+</body>
+</html>
