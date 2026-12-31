@@ -32,14 +32,14 @@ python3 audit.py > audit.next.json && mv audit.next.json audit.json
 
 ## 服务器导航页与 Mac 访问
 
-将 `portal.compose.yml`、`portal.Caddyfile`、`publish.sh`、`render.py`、`navigation.html`、`audit.py` 放在服务器矩阵目录。将 `MATRIX_NODE` 设为已经独立核对的服务器短主机名。发布步骤会检查主机是否相符、重新检查所有应用、生成导航页，并从服务器 18500 读回 HTML 和主机标头。导航容器只读挂载生成目录，使用独立的 Compose 项目。它不接入原业务反向代理或各测试组的网络。页面上的时间代表上一次完整核验的时间。
+将 `portal.compose.yml`、`portal.Caddyfile`、`publish.sh`、`render.py`、`login.py`、`navigation.html`、`audit.py` 放在服务器矩阵目录。将 `MATRIX_NODE` 设为已经独立核对的服务器短主机名。发布步骤会检查主机是否相符、重新检查所有应用、生成导航页，并从服务器 18500 读回 HTML 和主机标头。导航容器只读挂载生成目录，使用独立的 Compose 项目。它不接入原业务反向代理或各测试组的网络。页面上的时间代表上一次完整核验的时间。
 
 ```sh
 cd /data/oaei-agy-pool/matrix-v1
 bash publish.sh "$MATRIX_NODE"
 ```
 
-Mac 只运行 SSH 本地转发。使用有权限读取目标机脱敏审计文件并获准转发的已有 SSH 配置，指定同一短主机名和已有 SSH 目标，按需传入 `--identity` 和 `--port`。密钥路径、实际地址和启动项保留在 Mac。安装器按服务端核验结果选择 18500 与已部署的组，跳过预留项。用户登录后由 launchd 维护 SSH 连接，断线时自动重新连接。
+Mac 使用 SSH 本地转发访问页面。使用有权限读取目标机脱敏审计文件并获准转发的已有 SSH 配置，指定同一短主机名和已有 SSH 目标，按需传入 `--identity` 和 `--port`。密钥路径、实际地址和启动项保留在 Mac。安装器按服务端核验结果选择 18500 与已部署的组，跳过预留项。用户登录后由 launchd 维护 SSH 连接，断线时自动重新连接。
 
 ```sh
 python3 install_tunnel_macos.py "$MATRIX_NODE" "$MATRIX_SSH_TARGET"
@@ -49,3 +49,28 @@ launchctl print "gui/$(id -u)/org.lickjcr.oaei.matrix-ssh"
 浏览器打开安装器输出的 `http://<主机名>.localhost:18500/`。每组使用独立浏览器主机名，减少不同应用共用登录 Cookie 的影响。localhost 是 SSH 的本机端点。服务器与本机各自只绑定回环地址。通过 SSH 读回的导航页应与服务器 `published/index.html` 的 SHA-256 相同，`X-OAEI-Node` 应等于期望短主机名，每组入口的 `X-OAEI-Group` 应对应原台账编号。打开 18504 和 18513 时，未登录会先收到 401。
 
 临时停用转发可执行 `launchctl bootout "gui/$(id -u)/org.lickjcr.oaei.matrix-ssh"`。若需同时取消登录自启，将用户目录 `Library/LaunchAgents/org.lickjcr.oaei.matrix-ssh.plist` 移出 LaunchAgents。停用转发不会停止远端服务。
+
+## 管理登录与剪贴板
+
+每组使用一个主机名，第一层和第二层编号合在同一个标签内，例如 `agy-01-03.<主机名>.localhost:18503/console`。端口保持固定，路径留给应用自己的页面、接口和回调。只换端口不能隔离同主机的 Cookie，详见 [RFC 6265 §8.5](https://www.rfc-editor.org/rfc/rfc6265#section-8.5)。本批导航直接指向 05 的管理员连接页、12 的登录页和 16 的管理后台，保留台账里的应用根入口用于服务审计。
+
+| 端口尾号 | 复制内容 | 使用方法 |
+| --- | --- | --- |
+| 01、02、03、05、06、08、09 | 管理密钥 | 粘贴到本组的管理密钥框。03 使用 CPAMP 初始化后的管理员密钥。 |
+| 04、12、16 | 账号和密码 | 04、16 为 `admin`，12 为 `admin@agy12.test`。可点击账号或「复制密码」分开填写。04 是浏览器认证弹窗。 |
+| 10、11、14、15 | 管理密码 | 14 使用 Web 管理密码。15 使用应用签发的初始控制台密码。 |
+| 13 | 专属登录链接 | 首次登录时把链接粘贴到浏览器地址栏并回车。链接含密钥，建议使用无痕窗口，勿发送或保存。 |
+| 07 | 无 | 预留，无管理凭据。 |
+
+在已经装好转发的 Mac 上，用当前登录用户运行安装器。需要 Python 3、Xcode 命令行工具和已有的服务器 SSH 授权。服务器端的 `login.py` 与私有配置放在一起，禁止放入 `published`。
+
+```sh
+python3 install_copy_macos.py "$MATRIX_NODE"
+launchctl print "gui/$(id -u)/org.lickjcr.oaei.matrix-copy"
+```
+
+只有默认的 `http://<主机名>.localhost:18500/` 启用复制。离线快照和自定义主机不启用。Mac 用户级服务仅监听 `127.0.0.1:18402`，校验来源、当前用户的浏览器连接和 SSH 监听进程。点击后按固定编号和字段通过 SSH 请求本组管理信息。服务端检查主机、审计记录、预留信息与私有文件权限。浏览器只接收结果标志，不接收密码或密钥。不要直接运行 SSH 读取命令、记录标准输出或开启请求追踪。
+
+本机助手把本次内容标为敏感且仅限本机，60 秒后检查剪贴板版本，只清除这次写入且尚未替换的内容。第三方剪贴板工具和浏览器历史仍可能留存信息。修改管理员密码后，需由运维同步更新对应私有文件，按钮不会从应用反查新密码。不要将管理密码、客户端 API Key 和供应商账号混用。
+
+单独停用复制可执行 `launchctl bootout "gui/$(id -u)/org.lickjcr.oaei.matrix-copy"`。如需取消登录自启，再将用户目录 `Library/LaunchAgents/org.lickjcr.oaei.matrix-copy.plist` 移出 LaunchAgents。助手程序位于用户目录 `Library/Application Support/OAEI/matrix-copy`。安装器会拒绝覆盖已有启动项或目录。

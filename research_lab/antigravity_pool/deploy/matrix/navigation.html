@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src http://127.0.0.1:18402; base-uri 'none'; form-action 'none'">
 <title>测试组导航 · 反重力号池</title>
 <style>
 :root{
@@ -23,7 +23,7 @@ a{text-decoration:none}
 svg{width:17px;height:17px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:3px solid #c27733;outline-offset:3px}
 [hidden]{display:none!important}
-header,main,footer{width:min(1176px,calc(100% - 112px));margin:0 auto}
+header,main,footer{width:min(1280px,calc(100% - 80px));margin:0 auto}
 header,.identity,.server,.title,.toolbar,nav,.search,.access,.open,.code,.copy,.actions,.legend,.linkbar,.footnote{display:flex;align-items:center}
 header{justify-content:space-between;height:76px;border-bottom:1px solid #d5dfd8}
 .identity{gap:11px;font-weight:660;letter-spacing:.01em}
@@ -51,9 +51,9 @@ nav button:hover:not([aria-pressed="true"]){background:#dce6de}
 kbd{font:13px var(--mono);color:#73827b;padding:2px 6px;border:1px solid var(--line);border-radius:5px}
 .sheet{background:var(--paper);border-radius:12px;overflow:hidden;border:1px solid #d4ded6;box-shadow:0 2px 4px #123f3104}
 table{width:100%;border-spacing:0;table-layout:fixed;text-align:left}
-col:nth-child(1){width:22%}col:nth-child(2){width:30%}col:nth-child(3){width:16%}
-col:nth-child(4){width:10%}col:nth-child(5){width:10%}col:nth-child(6){width:12%}
-th,td{padding:0 18px;overflow-wrap:anywhere;text-align:left}
+col:nth-child(1){width:18%}col:nth-child(2){width:22%}col:nth-child(3){width:13%}
+col:nth-child(4){width:8%}col:nth-child(5){width:8%}col:nth-child(6){width:20%}col:nth-child(7){width:11%}
+th,td{padding:0 13px;overflow-wrap:anywhere;text-align:left}
 thead th{height:42px;font-weight:580;font-size:13px;color:#476057;background:#eaf0ea}
 thead th:last-child{text-align:right;padding-right:23px}
 tbody th,tbody td{border-top:1px solid #e4eae5}
@@ -80,6 +80,19 @@ tbody tr:hover td{background:#f5f9f5}
 .open svg{width:16px;height:16px}
 .copy{height:30px;width:30px;justify-content:center;border-radius:6px;color:#5f766a;border:1px solid #dee7df}
 .copy svg{width:15px;height:15px}
+.credentials,.pair,.secret,.account{display:flex;align-items:center}
+.credentials{gap:4px 10px;flex-wrap:wrap}
+.secret{gap:6px;padding:6px 10px;font-size:13px;line-height:18px;font-weight:560;color:#155c47;border-radius:6px;background:#eef6f0;border:1px solid #d6e5da;white-space:nowrap}
+.secret svg{width:14px;height:14px}
+.secret:hover{background:#dceee2;border-color:#a7c5b2}
+.pair{gap:5px 12px;flex-wrap:wrap}
+.account,.only{color:var(--green);font-size:13px;line-height:24px}
+.account{gap:5px;font-family:var(--mono);color:#45675a;font-size:12px}
+.account svg{width:12px;height:12px}
+.only:hover,.account:hover{text-decoration:underline;text-underline-offset:3px}
+.credentials button:disabled{opacity:.58;cursor:wait}
+.credentials button[aria-busy=true]{opacity:1;color:var(--accent)}
+#copy-note{margin:14px 0 0;font-size:13px;color:var(--muted)}
 .off{color:#7c7161;font-size:13px}
 #empty{text-align:center;padding:48px 20px;color:var(--muted)}
 #empty button{color:var(--green);font-weight:560;margin-left:12px;text-decoration:underline}
@@ -98,14 +111,15 @@ dialog label{font-weight:600;display:block;margin:22px 0 6px;color:var(--ink)}
 .actions button:first-child{margin-right:auto;font-size:14px;color:var(--green)}
 .primary{background:var(--deep);color:#fff;border-color:var(--deep)}
 #toast{position:fixed;z-index:2;bottom:22px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;background:var(--deep);color:white;padding:12px 18px;border-radius:10px;box-shadow:0 6px 28px #143a3220;font-size:14px;overflow-wrap:anywhere}
-@media(max-width:1000px){
+@media(max-width:1140px){
  header,main,footer{width:calc(100% - 40px)}
- th,td{padding-left:11px;padding-right:11px}
+ th,td{padding-left:8px;padding-right:8px}
  .code{font-size:12px;gap:5px}
- col:nth-child(1){width:21%}col:nth-child(2){width:28%}col:nth-child(3){width:16%}
- col:nth-child(4){width:10%}col:nth-child(5){width:11%}col:nth-child(6){width:14%}
+ col:nth-child(1){width:17%}col:nth-child(2){width:19%}col:nth-child(3){width:14%}
+ col:nth-child(4){width:8%}col:nth-child(5){width:9%}col:nth-child(6){width:20%}col:nth-child(7){width:13%}
+ .secret{padding:6px 7px}.credentials{gap:3px 7px}.access{gap:7px}
 }
-@media(max-width:790px){
+@media(max-width:880px){
  header,main,footer{width:calc(100% - 32px)}
  header{height:62px}.identity{gap:7px;font-size:14px}.identity strong{font-size:16px}.logo{width:29px;height:29px}
  .server{font-size:11px;gap:4px}.server svg,.server span{display:none}
@@ -126,6 +140,10 @@ dialog label{font-weight:600;display:block;margin:22px 0 6px;color:var(--ink)}
  .l2::before{content:"第二层";font-size:12px;margin-right:12px;color:var(--muted);font-weight:450}
  .port{grid-row:auto;grid-column:2;justify-self:end}
  .state{font-size:13px}.access{gap:12px}
+ .login-cell{grid-row:auto;grid-column:span 2;order:1}
+ .credentials{gap:4px 14px;border-top:1px dashed #e2eae4;margin-top:3px;padding-top:9px}
+ .reserve .login-cell{display:none}
+ .secret{padding:7px 11px}.pair{margin-left:auto}
  .reserve,.reserve td{background:#fffcf4}
  .reason{margin-top:6px}
  .code{font-size:13px}
@@ -173,13 +191,14 @@ dialog label{font-weight:600;display:block;margin:22px 0 6px;color:var(--ink)}
  </div>
  <div class="sheet">
   <table id="groups" aria-label="测试组端口与归属">
-   <colgroup><col><col><col><col><col><col></colgroup>
+   <colgroup><col><col><col><col><col><col><col></colgroup>
    <thead><tr><th scope="col">第一层 · 核心</th><th scope="col">第二层 · 控制面</th>
-    <th scope="col">内部编号</th><th scope="col">端口</th><th scope="col">服务器</th><th scope="col">访问入口</th></tr></thead>
+    <th scope="col">内部编号</th><th scope="col">端口</th><th scope="col">服务器</th><th scope="col">管理登录</th><th scope="col">访问入口</th></tr></thead>
   </table>
   <div id="empty" hidden>没有匹配的测试组<button type="button" id="clear">显示全部</button></div>
   <noscript>请启用 JavaScript 以显示导航表。</noscript>
  </div>
+ <p id="copy-note"></p>
 </main>
 <footer><p class="footnote"><span>点击编号复制完整称呼。小数点前后分别是第一层和第二层编号。</span><span>端口 <code>18501 – 18516</code>　下一组从 <code>18517</code> 追加</span></p></footer>
 <dialog id="settings" aria-labelledby="net-title">
@@ -217,7 +236,9 @@ function target(row, base = host) {
   if (url.origin !== raw || (!local && url.protocol !== 'https:') ||
       !url.hostname.split('.').every(part => /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(part))) throw Error();
   url.port = row.port;
-  url.pathname = row.path;
+  const [path, hash = ''] = row.path.split('#');
+  url.pathname = path;
+  url.hash = hash;
   return url.href;
 }
 function element(parent, tag, text, cls) {
@@ -242,11 +263,14 @@ async function copy(value, label) {
     window.prompt('复制' + label, value);
     return;
   }
+  announce('已复制' + label + '　' + value);
+}
+function announce(message, duration = 3600) {
   const toast = byId('toast');
   clearTimeout(timer);
-  toast.textContent = '已复制' + label + '　' + value;
+  toast.textContent = message;
   toast.hidden = false;
-  timer = setTimeout(() => toast.hidden = true, 3200);
+  timer = setTimeout(() => toast.hidden = true, duration);
 }
 function button(parent, cls, text, label, value, glyph) {
   const b = element(parent, 'button', text, cls);
@@ -254,6 +278,55 @@ function button(parent, cls, text, label, value, glyph) {
   b.setAttribute('aria-label', b.title);
   b.onclick = () => copy(value, label);
   icon(b, glyph);
+}
+let busy = false;
+const onTunnel = () => location.origin === 'http://' + server + '.localhost:18500' && host === defaults;
+function loginButton(parent, row, field, label, cls) {
+  const b = element(parent, 'button', '复制' + label, cls);
+  if (cls === 'secret') icon(b, 'sheets');
+  b.title = '复制登录信息 · ' + row.port + ' · ' + label;
+  b.setAttribute('aria-label', b.title);
+  b.disabled = busy;
+  b.onclick = async event => {
+    if (!event.isTrusted || busy || !onTunnel() || document.hidden || window.top !== window) return;
+    busy = true;
+    b.setAttribute('aria-busy', 'true');
+    document.querySelectorAll('.credentials button').forEach(x => x.disabled = true);
+    announce(row.port + ' 正在通过 SSH 复制' + label + '…', 34000);
+    const limit = new AbortController();
+    const timeout = setTimeout(() => limit.abort(), 33000);
+    try {
+      // Only the group code and choice of field travel through the browser.
+      const reply = await fetch('http://127.0.0.1:18402/v1/copy', {
+        method:'POST', credentials:'omit', cache:'no-store', redirect:'error',
+        headers:{'Content-Type':'application/json', 'X-OAEI-Copy':'1'},
+        body:JSON.stringify({node:server, code:row.code, field}), signal:limit.signal
+      });
+      if (!reply.ok || (await reply.json()).ok !== true) throw Error();
+      const next = row.login.kind === 'link' ? '请粘贴到地址栏并回车。' : '';
+      announce(row.port + ' 已复制' + label + '。' + next + '剪贴板将在 60 秒后清除。', 5500);
+    } catch {
+      announce('未确认复制成功。请检查本机复制服务和 SSH 连接，复制期间请勿改动剪贴板。', 6500);
+    } finally {
+      clearTimeout(timeout);
+      b.removeAttribute('aria-busy');
+      busy = false;
+      document.querySelectorAll('.credentials button').forEach(x => x.disabled = false);
+    }
+  };
+}
+function loginControls(cell, row) {
+  if (!row.active) return element(cell, 'span', '—', 'off');
+  if (!onTunnel()) return element(cell, 'span', '需默认 SSH 入口', 'off');
+  const controls = element(cell, 'div', null, 'credentials');
+  const labels = {key:'管理密钥', password:'密码', pair:'登录信息', link:'登录链接'};
+  loginButton(controls, row, 'login', labels[row.login.kind], 'secret');
+  if (row.login.kind === 'pair') {
+    loginButton(controls, row, 'password', '密码', 'only');
+    const line = element(controls, 'div', null, 'pair');
+    button(line, 'account', row.login.account, '账号', row.login.account, 'sheets');
+    line.querySelector('button').disabled = busy;
+  }
 }
 function matches(row, view) {
   return view === 'all' || row.active === (view === 'active');
@@ -286,10 +359,11 @@ function render() {
       }
       const second = element(tr, 'td', r.second, r.second === '原生' ? 'l2 native' : 'l2');
       if (!r.active) element(second, 'span', r.reason, 'reason');
-      if (r.port === 18513) element(second, 'span', '首次登录需使用本组专属 Web 链接', 'login');
+      if (r.login?.kind === 'link') element(second, 'span', '首次请将登录链接粘贴到地址栏', 'login');
       button(element(tr, 'td'), 'code', r.code, '全称', fullName(r), 'sheets');
       element(tr, 'td', String(r.port), 'port');
       element(tr, 'td', r.active ? '已部署' : '预留', 'state');
+      loginControls(element(tr, 'td', null, 'login-cell'), r);
       const actions = element(element(tr, 'td'), 'div', null, 'access');
       if (r.active) {
         const url = target(r);
@@ -310,6 +384,9 @@ function render() {
   element(byId('notice'), 'span', '部署主机 ');
   element(byId('notice'), 'strong', server);
   element(byId('notice'), 'span', '　' + route);
+  byId('copy-note').textContent = onTunnel()
+    ? '「复制登录信息」包含账号和密码。也可点击账号单独复制，或选择「复制密码」。敏感内容在本机剪贴板保留 60 秒，期间复制的新内容会保留。'
+    : '请从本机默认 SSH 导航页打开并恢复默认地址，才可复制管理登录信息。';
 }
 function preview() {
   const issue = byId('problem');

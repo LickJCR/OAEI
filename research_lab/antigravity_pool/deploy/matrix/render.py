@@ -7,6 +7,11 @@ import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+if __package__:
+    from .login import ADMIN_PATHS, public_login
+else:
+    from login import ADMIN_PATHS, public_login
+
 HERE = Path(__file__).resolve().parent
 
 
@@ -56,7 +61,8 @@ def render(ledger, audit):
                 "first": first,
                 "second": second,
                 "port": a["port"],
-                "path": a["path"],
+                "path": ADMIN_PATHS.get(n, a["path"]),
+                "login": public_login(stem, a["port"]) if verified else None,
                 "active": verified,
                 "reason": result.get("reason", ""),
             }
