@@ -59,7 +59,7 @@ python3 research_lab/antigravity_pool/scripts/automation_plan.py --json
 python3 research_lab/antigravity_pool/scripts/automation_plan.py --job github_metadata_6h --json
 ```
 
-规划器只读取本地台账和策略文件，不请求 GitHub，也不改写运行中的版本。服务器上的 GitHub PAT 只允许通过 `/etc/oaei-agy-pool/github.env` 注入。认证失败或额度状态未知时，网络任务应停在计划阶段并保留上一份有效快照。
+规划器只读取本地台账和策略文件，不请求 GitHub，也不改写运行中的版本。服务器上的 GitHub PAT 只允许通过 `/etc/oaei-agy-pool/github.env` 注入。认证失败或额度状态未知时，网络任务应停在计划阶段并保留上一份有效快照。当前 collector 已有单轮内 URL 缓存，跨轮 ETag 条件请求仍列为下一版优化，策略文件不会把它标记成已经完成。
 
 ## 常用命令
 

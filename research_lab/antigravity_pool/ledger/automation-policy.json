@@ -15,7 +15,7 @@
     "internal_automatic_request_budget_per_run": 150,
     "internal_automatic_hourly_budget": 500,
     "secondary_limit_response": "pause_and_retry_after_backoff",
-    "conditional_requests": true,
+    "conditional_requests": "planned_for_next_collector_revision",
     "webhook_preferred_over_polling": true,
     "full_recursive_fork_scan": "disabled",
     "global_code_search": "disabled",
