@@ -94,6 +94,12 @@ tbody tr:hover td{background:#f5f9f5}
 .credentials button[aria-busy=true]{opacity:1;color:var(--accent)}
 #copy-note{margin:14px 0 0;font-size:13px;color:var(--muted)}
 .off{color:#7c7161;font-size:13px}
+html.secure-nav col:nth-child(1){width:19%}
+html.secure-nav col:nth-child(2){width:25%}
+html.secure-nav col:nth-child(3){width:15%}
+html.secure-nav col:nth-child(4){width:10%}
+html.secure-nav col:nth-child(5){width:19%}
+html.secure-nav col:nth-child(6){width:12%}
 #empty{text-align:center;padding:48px 20px;color:var(--muted)}
 #empty button{color:var(--green);font-weight:560;margin-left:12px;text-decoration:underline}
 footer{padding:18px 0 32px;font-size:13px;color:var(--muted)}
@@ -119,6 +125,11 @@ dialog label{font-weight:600;display:block;margin:22px 0 6px;color:var(--ink)}
  col:nth-child(4){width:8%}col:nth-child(5){width:9%}col:nth-child(6){width:20%}col:nth-child(7){width:13%}
  .secret{padding:6px 7px}.credentials{gap:3px 7px}.access{gap:7px}
 }
+@media(min-width:881px) and (max-width:1050px){
+ html.secure-nav col:nth-child(2){width:22%}
+ html.secure-nav col:nth-child(5){width:21%}
+ html.secure-nav col:nth-child(6){width:13%}
+}
 @media(max-width:880px){
  header,main,footer{width:calc(100% - 32px)}
  header{height:62px}.identity{gap:7px;font-size:14px}.identity strong{font-size:16px}.logo{width:29px;height:29px}
@@ -138,7 +149,9 @@ dialog label{font-weight:600;display:block;margin:22px 0 6px;color:var(--ink)}
  tbody td{padding:0;height:auto;border:0}
  .l2{grid-column:span 2;font-size:15px}
  .l2::before{content:"第二层";font-size:12px;margin-right:12px;color:var(--muted);font-weight:450}
- .port{grid-row:auto;grid-column:2;justify-self:end}
+ .port,html.secure-nav .state{grid-row:auto;grid-column:2;justify-self:end}
+ html.secure-nav .login-cell{order:0;grid-column:1}
+ html.secure-nav .credentials{border-top:0;margin-top:0;padding-top:0}
  .state{font-size:13px}.access{gap:12px}
  .login-cell{grid-row:auto;grid-column:span 2;order:1}
  .credentials{gap:4px 14px;border-top:1px dashed #e2eae4;margin-top:3px;padding-top:9px}
@@ -220,13 +233,25 @@ dialog label{font-weight:600;display:block;margin:22px 0 6px;color:var(--ink)}
 const byId = id => document.getElementById(id);
 const rows = JSON.parse(byId('data').textContent);
 const server = '@@SERVER@@';
-const defaults = location.protocol === 'https:' && !location.hostname.endsWith('.localhost')
-  ? 'https://' + location.hostname
+const secure = location.origin === 'https://oaei.it.sc.cn';
+const defaults = secure ? 'https://{id}.oaei.it.sc.cn'
   : 'http://{id}.' + server + '.localhost';
 const groups = byId('groups'), settings = byId('settings'), field = byId('host');
 const search = byId('search'), filters = [...document.querySelectorAll('[data-view]')];
 let host = defaults, mode = 'all', timer;
 const fullName = row => row.code + ' · ' + row.first + ' / ' + row.second;
+const labelFor = row => secure ? row.code : row.port;
+if (secure) {
+  document.documentElement.classList.add('secure-nav');
+  groups.querySelector('col:nth-child(4)').remove();
+  groups.querySelector('thead th:nth-child(4)').remove();
+  groups.setAttribute('aria-label', '测试组归属和管理入口');
+  search.placeholder = '搜索项目或内部编号';
+  search.setAttribute('aria-label', search.placeholder);
+  byId('configure').parentNode.hidden = true;
+  settings.hidden = true;
+  document.querySelector('.footnote span:last-child').remove();
+}
 function target(row, base = host) {
   const name = row.code.toLowerCase().replace('.', '-');
   const raw = base.trim().toLowerCase().replace(/\/$/, '').replace('{id}', name);
@@ -235,7 +260,7 @@ function target(row, base = host) {
   const local = url.hostname === 'localhost' || url.hostname.endsWith('.localhost') || url.hostname === '127.0.0.1';
   if (url.origin !== raw || (!local && url.protocol !== 'https:') ||
       !url.hostname.split('.').every(part => /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(part))) throw Error();
-  url.port = row.port;
+  if (!secure) url.port = row.port;
   const [path, hash = ''] = row.path.split('#');
   url.pathname = path;
   url.hash = hash;
@@ -280,19 +305,19 @@ function button(parent, cls, text, label, value, glyph) {
   icon(b, glyph);
 }
 let busy = false;
-const onTunnel = () => location.origin === 'http://' + server + '.localhost:18500' && host === defaults;
+const copyEnabled = () => (secure || location.origin === 'http://' + server + '.localhost:18500') && host === defaults;
 function loginButton(parent, row, field, label, cls) {
   const b = element(parent, 'button', '复制' + label, cls);
   if (cls === 'secret') icon(b, 'sheets');
-  b.title = '复制登录信息 · ' + row.port + ' · ' + label;
+  b.title = '复制登录信息 · ' + labelFor(row) + ' · ' + label;
   b.setAttribute('aria-label', b.title);
   b.disabled = busy;
   b.onclick = async event => {
-    if (!event.isTrusted || busy || !onTunnel() || document.hidden || window.top !== window) return;
+    if (!event.isTrusted || busy || !copyEnabled() || document.hidden || window.top !== window) return;
     busy = true;
     b.setAttribute('aria-busy', 'true');
     document.querySelectorAll('.credentials button').forEach(x => x.disabled = true);
-    announce(row.port + ' 正在通过 SSH 复制' + label + '…', 34000);
+    announce(labelFor(row) + ' 正在通过 SSH 复制' + label + '…', 34000);
     const limit = new AbortController();
     const timeout = setTimeout(() => limit.abort(), 33000);
     try {
@@ -304,7 +329,7 @@ function loginButton(parent, row, field, label, cls) {
       });
       if (!reply.ok || (await reply.json()).ok !== true) throw Error();
       const next = row.login.kind === 'link' ? '请粘贴到地址栏并回车。' : '';
-      announce(row.port + ' 已复制' + label + '。' + next + '剪贴板将在 60 秒后清除。', 5500);
+      announce(labelFor(row) + ' 已复制' + label + '。' + next + '剪贴板将在 60 秒后清除。', 5500);
     } catch {
       announce('未确认复制成功。请检查本机复制服务和 SSH 连接，复制期间请勿改动剪贴板。', 6500);
     } finally {
@@ -317,7 +342,7 @@ function loginButton(parent, row, field, label, cls) {
 }
 function loginControls(cell, row) {
   if (!row.active) return element(cell, 'span', '—', 'off');
-  if (!onTunnel()) return element(cell, 'span', '需默认 SSH 入口', 'off');
+  if (!copyEnabled()) return element(cell, 'span', '需默认 SSH 入口', 'off');
   const controls = element(cell, 'div', null, 'credentials');
   const labels = {key:'管理密钥', password:'密码', pair:'登录信息', link:'登录链接'};
   loginButton(controls, row, 'login', labels[row.login.kind], 'secret');
@@ -351,7 +376,8 @@ function render() {
     const body = groups.createTBody();
     members.forEach((r, i) => {
       const tr = element(body, 'tr', null, r.active ? 'active' : 'reserve');
-      tr.dataset.port = r.port;
+      if (secure) tr.dataset.code = r.code;
+      else tr.dataset.port = r.port;
       if (!i) {
         const first = element(tr, 'th', r.first);
         first.rowSpan = members.length;
@@ -361,14 +387,14 @@ function render() {
       if (!r.active) element(second, 'span', r.reason, 'reason');
       if (r.login?.kind === 'link') element(second, 'span', '首次请将登录链接粘贴到地址栏', 'login');
       button(element(tr, 'td'), 'code', r.code, '全称', fullName(r), 'sheets');
-      element(tr, 'td', String(r.port), 'port');
+      if (!secure) element(tr, 'td', String(r.port), 'port');
       element(tr, 'td', r.active ? '已部署' : '预留', 'state');
       loginControls(element(tr, 'td', null, 'login-cell'), r);
       const actions = element(element(tr, 'td'), 'div', null, 'access');
       if (r.active) {
         const url = target(r);
         const a = element(actions, 'a', '打开', 'open');
-        a.setAttribute('aria-label', '打开 ' + fullName(r) + ' 端口 ' + r.port);
+        a.setAttribute('aria-label', '打开 ' + fullName(r) + (secure ? '' : ' 端口 ' + r.port));
         a.title = url; a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
         icon(a, 'io');
         button(actions, 'copy', '', '地址', url, 'chain');
@@ -384,7 +410,8 @@ function render() {
   element(byId('notice'), 'span', '部署主机 ');
   element(byId('notice'), 'strong', server);
   element(byId('notice'), 'span', '　' + route);
-  byId('copy-note').textContent = onTunnel()
+  if (secure) byId('notice').textContent = 'oaei.it.sc.cn　每组使用独立的 HTTPS 地址。点击「打开」进入管理后台。';
+  byId('copy-note').textContent = copyEnabled()
     ? '「复制登录信息」包含账号和密码。也可点击账号单独复制，或选择「复制密码」。敏感内容在本机剪贴板保留 60 秒，期间复制的新内容会保留。'
     : '请从本机默认 SSH 导航页打开并恢复默认地址，才可复制管理登录信息。';
 }

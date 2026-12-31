@@ -20,6 +20,7 @@ else:
 
 PORT = 18402
 LOOPBACK = "127.0.0.1"
+HTTPS_NAV = "https://oaei.it.sc.cn"
 TUNNEL = Path.home() / "Library/LaunchAgents/org.lickjcr.oaei.matrix-ssh.plist"
 PASTE = HERE / "matrix-paste"
 REMOTE = "/usr/bin/python3 -I -B /data/oaei-agy-pool/matrix-v1/login.py"
@@ -140,9 +141,18 @@ def expire(stamp):
         pass
 
 
-def copy_login(request, node):
+def landing_value(value, request, node, origin):
+    if origin == HTTPS_NAV and request["code"] == "AGY-07.01":
+        expected = f"http://agy-07-01.{node}.localhost:18513/?k=".encode()
+        if not value.startswith(expected) or not re.fullmatch(rb"[A-Za-z0-9._~%-]+", value[len(expected) :]):
+            raise ValueError("Invalid Web link")
+        return b"https://agy-07-01.oaei.it.sc.cn/?k=" + value[len(expected) :]
+    return value
+
+
+def copy_login(request, node, origin):
     previous = paste("stamp")
-    value = fetch_one(request, node)
+    value = landing_value(fetch_one(request, node), request, node, origin)
     stamp = paste("put", previous, data=value)
     if not stamp.isdigit():
         raise ValueError("Clipboard failure")
@@ -163,7 +173,7 @@ class ClipboardHandler(BaseHTTPRequestHandler):
             self.client_address[0] == LOOPBACK
             and self.path == "/v1/copy"
             and self.headers.get_all("Host") == [f"{LOOPBACK}:{PORT}"]
-            and self.headers.get_all("Origin") == [self.server.origin]
+            and self.headers.get_all("Origin") in ([self.server.origin], [HTTPS_NAV])
             and self.headers.get_all("Sec-Fetch-Mode") == ["cors"]
         )
 
@@ -175,11 +185,13 @@ class ClipboardHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         if cors:
-            self.send_header("Access-Control-Allow-Origin", self.server.origin)
+            self.send_header("Access-Control-Allow-Origin", self.headers["Origin"])
             self.send_header("Vary", "Origin")
             if status == 204:
                 self.send_header("Access-Control-Allow-Methods", "POST")
                 self.send_header("Access-Control-Allow-Headers", "Content-Type, X-OAEI-Copy")
+                if self.headers.get("Access-Control-Request-Private-Network") == "true":
+                    self.send_header("Access-Control-Allow-Private-Network", "true")
         self.end_headers()
         self.wfile.write(body)
 
@@ -214,7 +226,7 @@ class ClipboardHandler(BaseHTTPRequestHandler):
             return self.finish_request(409, cors=True)
         try:
             if same_user(self.client_address[1]):
-                copy_login(request, self.server.node)
+                copy_login(request, self.server.node, self.headers["Origin"])
                 status = 200
             else:
                 status = 403

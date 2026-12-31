@@ -152,6 +152,17 @@ class LoginTests(unittest.TestCase):
 
 
 class ClipboardHTTPTests(unittest.TestCase):
+    def test_exact_https_magpie_target(self):
+        link = b"http://agy-07-01.example.localhost:18513/?k=sample%26link"
+        info = request("AGY-07.01")
+        self.assertEqual(
+            matrix_copy.landing_value(link, info, NODE, matrix_copy.HTTPS_NAV),
+            b"https://agy-07-01.oaei.it.sc.cn/?k=sample%26link",
+        )
+        self.assertEqual(matrix_copy.landing_value(link, info, NODE, "http://example.localhost:18500"), link)
+        with self.assertRaises(ValueError):
+            matrix_copy.landing_value(link + b"&next=x", info, NODE, matrix_copy.HTTPS_NAV)
+
     def test_only_allowed_page_and_no_secret_in_http(self):
         with patch.object(matrix_copy, "PORT", 0), matrix_copy.ClipboardServer(NODE) as server:
             threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -198,6 +209,8 @@ class ClipboardHTTPTests(unittest.TestCase):
             self.assertEqual(send(request(field="client")), 400)
             copy.assert_not_called()
             self.assertEqual(send(request()), 200)
-            copy.assert_called_once_with(request(), NODE)
+            copy.assert_called_once_with(request(), NODE, server.origin)
+            self.assertEqual(send(request(), Origin=matrix_copy.HTTPS_NAV), 200)
+            self.assertEqual(send(request(), Origin="https://agy-01-01.oaei.it.sc.cn"), 403)
             copy.side_effect = ValueError("sensitive error")
             self.assertEqual(send(request()), 503)
