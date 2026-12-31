@@ -116,6 +116,25 @@ class LedgerTests(unittest.TestCase):
             self.assertEqual(output["dynamic_updates"]["relationship_records"][0]["relationship_id"], "rel-test")
             self.assertTrue(any(item["id"] == "pending-component-new-plugin" for item in output["pending_nodes"]))
 
+    def test_taxonomy_reconciler_merges_new_template_nodes_into_old_runtime_snapshot(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory)
+            template = json.loads((ROOT / "ledger" / "research-taxonomy.json").read_text(encoding="utf-8"))
+            old_runtime = json.loads(json.dumps(template))
+            old_runtime["levels"] = [
+                {"id": level["id"], "nodes": level["nodes"][:count]}
+                for level, count in zip(old_runtime["levels"], (3, 6, 12))
+            ]
+            old_runtime["pending_nodes"] = old_runtime["pending_nodes"][:1]
+            (ledger / "research-taxonomy.json").write_text(json.dumps(old_runtime), encoding="utf-8")
+            (ledger / "projects.json").write_text(json.dumps({"projects": []}), encoding="utf-8")
+            (ledger / "components.json").write_text(json.dumps({"components": []}), encoding="utf-8")
+            (ledger / "branches.json").write_text(json.dumps({"branches": []}), encoding="utf-8")
+            (ledger / "lineage.json").write_text(json.dumps({"families": [], "relationship_records": []}), encoding="utf-8")
+            output = reconcile_taxonomy(ledger, taxonomy_path=ledger / "research-taxonomy.json", template_path=ROOT / "ledger" / "research-taxonomy.json", observed_at="2026-12-31T00:00:00Z")
+            self.assertEqual([(level["id"], len(level["nodes"])) for level in output["levels"]], [("L1", 10), ("L2", 7), ("L3", 12)])
+            self.assertEqual(len(output["pending_nodes"]), 2)
+
     def test_collector_updates_observed_metadata_without_credentials(self) -> None:
         project = {"repo": "example/project", "activity": {"grade": "B"}}
         responses = {

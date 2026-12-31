@@ -62,6 +62,41 @@ def taxonomy_nodes(taxonomy: dict[str, Any]) -> list[dict[str, Any]]:
     return [node for level in taxonomy.get("levels", []) for node in level.get("nodes", [])]
 
 
+def merge_taxonomy_baseline(taxonomy: dict[str, Any], template: dict[str, Any]) -> None:
+    """Add canonical manual nodes to an older mutable runtime snapshot.
+
+    Runtime ledgers are intentionally mutable and may have been created from
+    an earlier release. A new release must add its reviewed taxonomy baseline
+    before dynamic collector fields are refreshed, while retaining any runtime
+    observations already present.
+    """
+    levels_by_id = {level.get("id"): level for level in taxonomy.get("levels", []) if isinstance(level, dict)}
+    for template_level in template.get("levels", []):
+        level_id = template_level.get("id")
+        if not level_id:
+            continue
+        level = levels_by_id.get(level_id)
+        if level is None:
+            level = {"id": level_id, "label": template_level.get("label", level_id), "nodes": []}
+            taxonomy.setdefault("levels", []).append(level)
+            levels_by_id[level_id] = level
+        level.setdefault("nodes", [])
+        node_ids = {node.get("id") for node in level["nodes"] if isinstance(node, dict)}
+        for node in template_level.get("nodes", []):
+            if isinstance(node, dict) and node.get("id") not in node_ids:
+                level["nodes"].append(json.loads(json.dumps(node)))
+                node_ids.add(node.get("id"))
+
+    pending_by_id = {item.get("id"): item for item in taxonomy.get("pending_nodes", []) if isinstance(item, dict)}
+    for item in template.get("pending_nodes", []):
+        if isinstance(item, dict) and item.get("id") not in pending_by_id:
+            pending_by_id[item.get("id")] = json.loads(json.dumps(item))
+    taxonomy["pending_nodes"] = list(pending_by_id.values())
+    for key in ("schema_version", "definition", "relationship_rule"):
+        if key in template:
+            taxonomy.setdefault(key, template[key])
+
+
 def component_summary(component: dict[str, Any], observed_at: str) -> dict[str, Any]:
     activity = component.get("activity") or {}
     collection = component.get("collection") or {}
@@ -215,7 +250,9 @@ def _reconcile_taxonomy_unlocked(
     ledger_dir = ledger_dir.resolve()
     taxonomy_path = (taxonomy_path or ledger_dir / DEFAULT_TAXONOMY).resolve()
     template_path = (template_path or ROOT / "ledger" / DEFAULT_TAXONOMY).resolve()
-    taxonomy = read_json(taxonomy_path, read_json(template_path))
+    template = read_json(template_path)
+    taxonomy = read_json(taxonomy_path, template)
+    merge_taxonomy_baseline(taxonomy, template)
     taxonomy.setdefault("levels", [])
     taxonomy.setdefault("pending_nodes", [])
     nodes = taxonomy_nodes(taxonomy)

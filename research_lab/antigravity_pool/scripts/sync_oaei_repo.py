@@ -174,8 +174,24 @@ def reconcile_runtime_taxonomy(release_dir: Path) -> None:
     """Rebuild mutable taxonomy state from the validated release template."""
     script = release_dir / "research_lab" / "antigravity_pool" / "scripts" / "sync_taxonomy.py"
     template = release_dir / "research_lab" / "antigravity_pool" / "ledger" / "research-taxonomy.json"
+    template_lineage = release_dir / "research_lab" / "antigravity_pool" / "ledger" / "lineage.json"
     if not script.is_file() or not template.is_file():
         raise SyncError("release is missing taxonomy reconciliation inputs")
+    if template_lineage.is_file():
+        runtime_lineage = RUNTIME_LEDGER_DIR / "lineage.json"
+        template_doc = json.loads(template_lineage.read_text(encoding="utf-8"))
+        runtime_doc = json.loads(runtime_lineage.read_text(encoding="utf-8")) if runtime_lineage.is_file() else {}
+        records = {
+            record.get("id"): record
+            for record in runtime_doc.get("relationship_records", [])
+            if isinstance(record, dict) and record.get("id")
+        }
+        for record in template_doc.get("relationship_records", []):
+            if isinstance(record, dict) and record.get("id"):
+                records[record["id"]] = record
+        if records:
+            runtime_doc["relationship_records"] = list(records.values())
+            write_json(runtime_lineage, runtime_doc)
     run([
         sys.executable,
         str(script),
