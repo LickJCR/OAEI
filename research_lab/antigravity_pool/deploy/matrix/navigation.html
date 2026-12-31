@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>测试组导航 · 反重力号池</title>
+<style>
+:root{
+ color-scheme:light;
+ --ink:#152d26;--muted:#5b7068;--green:#12634d;--deep:#103f32;--line:#dce4de;
+ --paper:#fff;--accent:#b85f19;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+ color:var(--ink);background:#f5f7f4
+}
+*{box-sizing:border-box}
+body,h1,h2,p,dialog{margin:0}
+button,input,a{font:inherit;color:inherit}
+button,a{touch-action:manipulation}
+button{padding:0;background:none;cursor:pointer;border:0}
+a{text-decoration:none}
+svg{width:17px;height:17px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid #c27733;outline-offset:3px}
+[hidden]{display:none!important}
+header,main,footer{width:min(1176px,calc(100% - 112px));margin:0 auto}
+header,.identity,.server,.title,.toolbar,nav,.search,.access,.open,.code,.copy,.actions,.legend,.linkbar,.footnote{display:flex;align-items:center}
+header{justify-content:space-between;height:76px;border-bottom:1px solid #d5dfd8}
+.identity{gap:11px;font-weight:660;letter-spacing:.01em}
+.identity strong{font-size:18px;letter-spacing:.04em}
+.logo{width:34px;height:34px}
+.divider{height:16px;width:1px;background:#bdcfc4;margin:0 3px}
+.server{gap:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.server svg{width:16px}
+.title{justify-content:space-between;gap:20px;padding:30px 0 24px}
+h1{font-size:clamp(26px,2.5vw,34px);line-height:1.26;letter-spacing:-.045em;font-weight:700}
+.heading p{margin-top:8px;color:var(--muted);font-size:14px}
+.linkbar{gap:8px;justify-content:flex-end}
+.configure,.primary,.cancel{display:inline-flex;align-items:center;gap:7px;border:1px solid #cad8cf;border-radius:8px;background:white;padding:9px 14px;color:var(--deep);font-weight:560;font-size:14px}
+.configure:hover,.cancel:hover,.copy:hover{background:#ebf2ec;border-color:#a6beb1}
+.toolbar{justify-content:space-between;gap:12px;margin-bottom:14px}
+nav{background:#e7ece6;border-radius:9px;padding:4px;gap:3px}
+nav button{font-size:14px;display:flex;gap:8px;align-items:center;padding:7px 15px;line-height:20px;border-radius:6px;color:#476056;white-space:nowrap}
+nav b{font:600 13px/1 var(--mono);opacity:.81}
+nav button[aria-pressed="true"]{background:var(--deep);color:white;font-weight:580}
+nav button:hover:not([aria-pressed="true"]){background:#dce6de}
+.search{gap:8px;background:#fff;border:1px solid #cfdad2;height:42px;width:315px;border-radius:9px;padding:0 12px;color:var(--muted)}
+.search:focus-within{border-color:var(--green);box-shadow:0 0 0 3px #12634d18}
+.search input{flex:1;min-width:0;width:100%;background:transparent;color:var(--ink);outline:0;padding:0;border:0;font-size:14px}
+.search input::placeholder{color:#788780}
+kbd{font:13px var(--mono);color:#73827b;padding:2px 6px;border:1px solid var(--line);border-radius:5px}
+.sheet{background:var(--paper);border-radius:12px;overflow:hidden;border:1px solid #d4ded6;box-shadow:0 2px 4px #123f3104}
+table{width:100%;border-spacing:0;table-layout:fixed;text-align:left}
+col:nth-child(1){width:22%}col:nth-child(2){width:30%}col:nth-child(3){width:16%}
+col:nth-child(4){width:10%}col:nth-child(5){width:10%}col:nth-child(6){width:12%}
+th,td{padding:0 18px;overflow-wrap:anywhere;text-align:left}
+thead th{height:42px;font-weight:580;font-size:13px;color:#476057;background:#eaf0ea}
+thead th:last-child{text-align:right;padding-right:23px}
+tbody th,tbody td{border-top:1px solid #e4eae5}
+tbody th{font-size:15px;background:#fbfcfa;border-right:1px solid #e4eae5;font-weight:625;vertical-align:middle}
+tbody+tbody tr:first-child>*{border-top-color:#d2dfd5}
+tbody td{height:52px;padding-top:7px;padding-bottom:7px}
+tbody tr:hover td{background:#f5f9f5}
+.l2{font-size:14px;font-weight:510}
+.native{color:#485e54}
+.reason,.login{font-size:12px;line-height:1.5;display:block;margin-top:4px;color:#895319;font-weight:420}
+.login{margin-top:2px;color:var(--muted)}
+.code{font:550 13px var(--mono);color:#335f4e;white-space:nowrap;gap:8px;padding:6px 0}
+.code svg{color:#768e81;width:14px;height:14px}
+.code:hover,.code:hover svg{color:#007451;text-decoration:underline;text-underline-offset:4px}
+.port{font:600 15px var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.015em}
+.state{white-space:nowrap;color:var(--green);font-size:13px}
+.state::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#32946b;vertical-align:2px;margin-right:8px}
+.reserve .state,.reserve .port{color:#945117}
+.reserve .state::before{background:#d58636}
+.reserve td{background:#fffcf4}
+.access{justify-content:flex-end;gap:9px;white-space:nowrap}
+.open{gap:4px;color:var(--green);font-size:14px;font-weight:580;line-height:32px}
+.open:hover{text-decoration:underline;text-underline-offset:4px}
+.open svg{width:16px;height:16px}
+.copy{height:30px;width:30px;justify-content:center;border-radius:6px;color:#5f766a;border:1px solid #dee7df}
+.copy svg{width:15px;height:15px}
+.off{color:#7c7161;font-size:13px}
+#empty{text-align:center;padding:48px 20px;color:var(--muted)}
+#empty button{color:var(--green);font-weight:560;margin-left:12px;text-decoration:underline}
+footer{padding:18px 0 32px;font-size:13px;color:var(--muted)}
+.footnote{justify-content:space-between;gap:12px;flex-wrap:wrap}
+code{font:13px var(--mono)}
+dialog{margin:auto;width:min(468px,calc(100% - 32px));border:1px solid var(--line);border-radius:14px;color:var(--ink);padding:25px;box-shadow:0 12px 50px #0c332e25}
+dialog::backdrop{background:#102d2350}
+dialog h2{font-size:21px;margin-bottom:12px}
+dialog p,dialog label{color:var(--muted);font-size:14px}
+dialog label{font-weight:600;display:block;margin:22px 0 6px;color:var(--ink)}
+#host{font:14px var(--mono);padding:12px;width:100%;border-radius:7px;border:1px solid #9cb3a5}
+#example{overflow-wrap:anywhere;margin-top:10px;font:13px/1.5 var(--mono);color:var(--green)}
+#problem{color:#963c1a;margin-top:8px}
+.actions{gap:10px;margin-top:24px}
+.actions button:first-child{margin-right:auto;font-size:14px;color:var(--green)}
+.primary{background:var(--deep);color:#fff;border-color:var(--deep)}
+#toast{position:fixed;z-index:2;bottom:22px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;background:var(--deep);color:white;padding:12px 18px;border-radius:10px;box-shadow:0 6px 28px #143a3220;font-size:14px;overflow-wrap:anywhere}
+@media(max-width:1000px){
+ header,main,footer{width:calc(100% - 40px)}
+ th,td{padding-left:11px;padding-right:11px}
+ .code{font-size:12px;gap:5px}
+ col:nth-child(1){width:21%}col:nth-child(2){width:28%}col:nth-child(3){width:16%}
+ col:nth-child(4){width:10%}col:nth-child(5){width:11%}col:nth-child(6){width:14%}
+}
+@media(max-width:790px){
+ header,main,footer{width:calc(100% - 32px)}
+ header{height:62px}.identity{gap:7px;font-size:14px}.identity strong{font-size:16px}.logo{width:29px;height:29px}
+ .server{font-size:11px;gap:4px}.server svg,.server span{display:none}
+ .title{display:grid;grid-template-columns:1fr auto;padding:20px 0 16px;gap:9px}
+ .heading{display:contents}.heading p{grid-row:2;grid-column:span 2;margin:0;font-size:13px}
+ .configure{font-size:13px;padding:7px 10px}.toolbar{flex-direction:column-reverse;align-items:stretch;gap:11px;margin-bottom:12px}
+ .search{width:100%}.search input{font-size:16px}kbd{display:none}
+ nav button{flex:1;justify-content:center;padding:7px 5px}
+ table,tbody{display:block;width:100%}
+ colgroup,thead{display:none}
+ tbody{display:grid;grid-template-columns:minmax(0,1fr)}
+ tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:12px 14px;gap:5px 10px;border-top:1px solid #dce5de}
+ tbody:first-of-type tr:first-child{border-top:0}
+ tbody th{margin:-12px -14px 6px;padding:9px 14px;background:#eaf0ea;border:0;grid-column:span 2;font-size:14px}
+ tbody th::before{content:"第一层";font-size:12px;margin-right:12px;color:#52685c;font-weight:450}
+ tbody td{padding:0;height:auto;border:0}
+ .l2{grid-column:span 2;font-size:15px}
+ .l2::before{content:"第二层";font-size:12px;margin-right:12px;color:var(--muted);font-weight:450}
+ .port{grid-row:auto;grid-column:2;justify-self:end}
+ .state{font-size:13px}.access{gap:12px}
+ .reserve,.reserve td{background:#fffcf4}
+ .reason{margin-top:6px}
+ .code{font-size:13px}
+ tbody tr:hover td{background:transparent}
+ .footnote{display:block}.footnote span{display:block;margin-bottom:7px}
+}
+@media(max-width:450px){.identity .divider,.identity strong{display:none}.server svg{display:inline}.server{font-size:11px}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0">
+ <symbol id="io" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+ <symbol id="sheets" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4a2 2 0 0 0-2-1H5a2 2 0 0 0-2 2v9a2 2 0 0 0 1 2"/></symbol>
+ <symbol id="chain" viewBox="0 0 24 24"><path d="m10 14 4-4m-3.5-3 2.8-2.8a4.6 4.6 0 1 1 6.5 6.5L17 13.5M7 10.5l-2.8 2.8a4.6 4.6 0 1 0 6.5 6.5l2.8-2.8"/></symbol>
+</svg>
+<header>
+ <div class="identity">
+  <svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" stroke="none" fill="#133f32"/><path d="m8 14 10-6 10 6-10 6zM8 19l10 6 10-6M8 24l10 6" stroke="#f8faf7" stroke-width="1.9"/><circle cx="26" cy="26" r="3" stroke="none" fill="#f0ae66"/></svg>
+  <strong>OAEI</strong><span class="divider"></span>反重力号池
+ </div>
+ <div class="server"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg><span>服务器核验</span><time>@@TIME@@</time> UTC+8</div>
+</header>
+<main>
+ <section class="title" aria-label="访问方式">
+  <div class="heading"><h1>测试组导航</h1>
+   <p id="notice">应用运行在服务器上。打开前需通过已授权网络映射对应端口。</p>
+  </div>
+  <div class="linkbar">
+   <button type="button" class="configure" id="configure" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>
+    访问地址
+   </button>
+  </div>
+ </section>
+ <div class="toolbar">
+  <nav aria-label="按服务器核验结果筛选">
+   <button data-view="all" aria-pressed="true">全部 <b></b></button>
+   <button data-view="active" aria-pressed="false">已部署 <b></b></button>
+   <button data-view="reserved" aria-pressed="false">预留 <b></b></button>
+  </nav>
+  <label class="search">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+   <input type="search" id="search" aria-label="搜索项目、编号或端口" placeholder="搜索项目、编号或端口" autocomplete="off" spellcheck="false"><kbd>/</kbd>
+  </label>
+ </div>
+ <div class="sheet">
+  <table id="groups" aria-label="测试组端口与归属">
+   <colgroup><col><col><col><col><col><col></colgroup>
+   <thead><tr><th scope="col">第一层 · 核心</th><th scope="col">第二层 · 控制面</th>
+    <th scope="col">内部编号</th><th scope="col">端口</th><th scope="col">服务器</th><th scope="col">访问入口</th></tr></thead>
+  </table>
+  <div id="empty" hidden>没有匹配的测试组<button type="button" id="clear">显示全部</button></div>
+  <noscript>请启用 JavaScript 以显示导航表。</noscript>
+ </div>
+</main>
+<footer><p class="footnote"><span>点击编号复制完整称呼。小数点前后分别是第一层和第二层编号。</span><span>端口 <code>18501 – 18516</code>　下一组从 <code>18517</code> 追加</span></p></footer>
+<dialog id="settings" aria-labelledby="net-title">
+ <form id="address">
+  <h2 id="net-title">访问地址</h2>
+  <p>导航页只拼接链接。请使用已有的授权映射，每组端口保持不变。默认按组使用独立的本机域名，避免共用登录 Cookie。</p>
+  <label for="host">地址模板</label>
+  <input id="host" required autocomplete="off" spellcheck="false" maxlength="180" aria-describedby="problem example">
+  <p id="example"></p>
+  <p id="problem" role="alert" hidden></p>
+  <p style="margin-top:14px">可使用本机地址或授权的 HTTPS 域名。<code>{id}</code> 代表组编号，例如 <code>agy-01-01</code>。请勿填写密码、路径或端口。</p>
+  <div class="actions"><button type="button" id="reset">恢复默认</button><button type="button" class="cancel" id="cancel">取消</button><button type="submit" class="primary">应用地址</button></div>
+ </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script id="data" type="application/json">@@ROWS@@</script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const rows = JSON.parse(byId('data').textContent);
+const defaults = 'http://{id}.oaei.localhost';
+const groups = byId('groups'), settings = byId('settings'), field = byId('host');
+const search = byId('search'), filters = [...document.querySelectorAll('[data-view]')];
+let host = defaults, mode = 'all', timer;
+const fullName = row => row.code + ' · ' + row.first + ' / ' + row.second;
+function target(row, base = host) {
+  const name = row.code.toLowerCase().replace('.', '-');
+  const raw = base.trim().toLowerCase().replace(/\/$/, '').replace('{id}', name);
+  if (!/^https?:\/\/[a-z0-9.-]+$/.test(raw)) throw Error();
+  const url = new URL(raw);
+  const local = url.hostname === 'localhost' || url.hostname.endsWith('.localhost') || url.hostname === '127.0.0.1';
+  if (url.origin !== raw || (!local && url.protocol !== 'https:') ||
+      !url.hostname.split('.').every(part => /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(part))) throw Error();
+  url.port = row.port;
+  url.pathname = row.path;
+  return url.href;
+}
+function element(parent, tag, text, cls) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text) node.textContent = text;
+  parent.append(node);
+  return node;
+}
+function icon(parent, id) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg'), use = document.createElementNS(ns, 'use');
+  svg.setAttribute('aria-hidden','true');
+  use.setAttribute('href', '#' + id);
+  svg.append(use);
+  parent.append(svg);
+}
+async function copy(value, label) {
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch {
+    window.prompt('复制' + label, value);
+    return;
+  }
+  const toast = byId('toast');
+  clearTimeout(timer);
+  toast.textContent = '已复制' + label + '　' + value;
+  toast.hidden = false;
+  timer = setTimeout(() => toast.hidden = true, 3200);
+}
+function button(parent, cls, text, label, value, glyph) {
+  const b = element(parent, 'button', text, cls);
+  b.title = '复制' + label + ' · ' + value;
+  b.setAttribute('aria-label', b.title);
+  b.onclick = () => copy(value, label);
+  icon(b, glyph);
+}
+function matches(row, view) {
+  return view === 'all' || row.active === (view === 'active');
+}
+function render() {
+  const needle = search.value.trim().toLowerCase();
+  const selected = rows.filter(r => (fullName(r) + ' ' + r.port).toLowerCase().includes(needle));
+  const visible = selected.filter(r => matches(r, mode));
+  const cores = new Map();
+  for (const item of visible) {
+    const code = item.code.split('.')[0];
+    if (!cores.has(code)) cores.set(code, []);
+    cores.get(code).push(item);
+  }
+  for (const b of filters) {
+    b.setAttribute('aria-pressed', String(mode === b.dataset.view));
+    b.querySelector('b').textContent = selected.filter(r => matches(r, b.dataset.view)).length;
+  }
+  for (const body of [...groups.tBodies]) body.remove();
+  byId('empty').hidden = visible.length > 0;
+  for (const members of cores.values()) {
+    const body = groups.createTBody();
+    members.forEach((r, i) => {
+      const tr = element(body, 'tr', null, r.active ? 'active' : 'reserve');
+      tr.dataset.port = r.port;
+      if (!i) {
+        const first = element(tr, 'th', r.first);
+        first.rowSpan = members.length;
+        first.scope = 'rowgroup';
+      }
+      const second = element(tr, 'td', r.second, r.second === '原生' ? 'l2 native' : 'l2');
+      if (!r.active) element(second, 'span', r.reason, 'reason');
+      if (r.port === 18513) element(second, 'span', '首次登录需使用本组专属 Web 链接', 'login');
+      button(element(tr, 'td'), 'code', r.code, '全称', fullName(r), 'sheets');
+      element(tr, 'td', String(r.port), 'port');
+      element(tr, 'td', r.active ? '已部署' : '预留', 'state');
+      const actions = element(element(tr, 'td'), 'div', null, 'access');
+      if (r.active) {
+        const url = target(r);
+        const a = element(actions, 'a', '打开', 'open');
+        a.setAttribute('aria-label', '打开 ' + fullName(r) + ' 端口 ' + r.port);
+        a.title = url; a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        icon(a, 'io');
+        button(actions, 'copy', '', '地址', url, 'chain');
+      } else {
+        element(actions, 'span', '未开放', 'off');
+      }
+    });
+  }
+  byId('notice').textContent = host === defaults
+    ? '应用运行在服务器上。打开前需通过已授权网络，将对应端口映射到本机。'
+    : '当前访问地址为 ' + host + '。使用前请确认授权映射已生效。';
+}
+function preview() {
+  const issue = byId('problem');
+  try {
+    byId('example').textContent = target(rows[0], field.value);
+    issue.hidden = true;
+    return true;
+  } catch {
+    byId('example').textContent = '';
+    issue.textContent = '请填写本机地址或授权的 HTTPS 域名，省略端口与路径。';
+    issue.hidden = false;
+    return false;
+  }
+}
+byId('configure').onclick = () => {field.value = host; preview(); settings.showModal(); field.select();};
+byId('cancel').onclick = () => settings.close();
+byId('reset').onclick = () => {field.value = defaults; preview();};
+field.oninput = preview;
+byId('address').onsubmit = e => {
+  e.preventDefault();
+  if (!preview()) return;
+  host = field.value.trim().toLowerCase().replace(/\/$/, '');
+  settings.close();
+  render();
+};
+filters.forEach(b => b.onclick = () => {mode = b.dataset.view; render();});
+search.oninput = render;
+byId('clear').onclick = () => {search.value = ''; mode = 'all'; render(); search.focus();};
+document.addEventListener('keydown', e => {
+  if (!settings.open && e.key === '/' && !e.metaKey && !e.ctrlKey && e.target !== search) {
+    e.preventDefault(); search.focus();
+  }
+});
+render();
+</script>
+</body>
+</html>

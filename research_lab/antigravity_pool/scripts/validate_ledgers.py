@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -313,6 +314,9 @@ def validate(ledger_dir: Path = LEDGER) -> list[str]:
                 groups = groups if isinstance(groups, list) else []
             group_ids: set[str] = set()
             credential_slots: set[str] = set()
+            ports: set[int] = set()
+            codes: set[str] = set()
+            core_codes: dict[str, str] = {}
             taxonomy_nodes: dict[str, dict] = {}
             taxonomy_levels: dict[str, str] = {}
             if taxonomy_path.exists():
@@ -341,6 +345,30 @@ def validate(ledger_dir: Path = LEDGER) -> list[str]:
                 credential_slots.add(credential_slot)
                 l1_id = group.get("l1_id")
                 l2_id = group.get("l2_id")
+                access = group.get("access")
+                if not isinstance(access, dict):
+                    errors.append(f"test group {group_id} missing access reservation")
+                    access = {}
+                seq, port = group.get("sequence"), access.get("port")
+                if (type(seq) is not int or seq not in range(1, 17) or type(port) is not int
+                        or port != 18500 + seq or port in ports):
+                    errors.append(f"test group {group_id} has invalid or duplicate port")
+                else:
+                    ports.add(port)
+                code = access.get("code")
+                name = access.get("full_name")
+                if not isinstance(code, str) or not re.fullmatch(r"AGY-(?!00)[0-9]{2}\.(?!00)[0-9]{2}", code) or code in codes:
+                    errors.append(f"test group {group_id} has invalid or duplicate code")
+                else:
+                    codes.add(code)
+                    core_code = code.split(".")[0]
+                    if core_codes.setdefault(core_code, l1_id) != l1_id or list(core_codes.values()).count(l1_id) > 1:
+                        errors.append(f"test group {group_id} has mismatched L1 code")
+                if not isinstance(name, str) or not name.startswith(f"{code} · ") or " / " not in name:
+                    errors.append(f"test group {group_id} missing L1/L2 display name")
+                path = access.get("path")
+                if not isinstance(path, str) or not re.fullmatch(r"/(?:[a-zA-Z0-9_-]+(?:\.html)?/?)?", path):
+                    errors.append(f"test group {group_id} must use a local path without credentials")
                 if taxonomy_levels.get(l1_id) != "L1":
                     errors.append(f"test group {group_id} references non-L1 node {l1_id}")
                 if taxonomy_levels.get(l2_id) != "L2":

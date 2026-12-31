@@ -128,7 +128,13 @@
         "isolation_integrity"
       ],
       "readiness": "baseline_deployed",
-      "notes": "现有 CPA 内置管理面基线。"
+      "notes": "现有 CPA 内置管理面基线。",
+      "access": {
+        "code": "AGY-01.01",
+        "full_name": "AGY-01.01 · CLIProxyAPI / CPA 内置管理面",
+        "port": 18501,
+        "path": "/management.html"
+      }
     },
     {
       "sequence": 2,
@@ -154,7 +160,13 @@
         "isolation_integrity"
       ],
       "readiness": "hold",
-      "notes": "历史管理器处于维护冻结，先保留对照组。"
+      "notes": "历史管理器处于维护冻结，先保留对照组。",
+      "access": {
+        "code": "AGY-01.02",
+        "full_name": "AGY-01.02 · CLIProxyAPI / CPA-Manager Legacy",
+        "port": 18502,
+        "path": "/management.html"
+      }
     },
     {
       "sequence": 3,
@@ -187,7 +199,13 @@
         "isolation_integrity"
       ],
       "readiness": "candidate",
-      "notes": "CPAMP Manager Server 候选，需完成运行边界验证。"
+      "notes": "CPAMP Manager Server 候选，需完成运行边界验证。",
+      "access": {
+        "code": "AGY-01.03",
+        "full_name": "AGY-01.03 · CLIProxyAPI / CPA Manager Plus Manager Server",
+        "port": 18503,
+        "path": "/console"
+      }
     },
     {
       "sequence": 4,
@@ -232,7 +250,13 @@
         "isolation_integrity"
       ],
       "readiness": "candidate",
-      "notes": "CPA-Dashboard 候选，需完成管理入口和账号控制验证。"
+      "notes": "CPA-Dashboard 候选，需完成管理入口和账号控制验证。",
+      "access": {
+        "code": "AGY-01.04",
+        "full_name": "AGY-01.04 · CLIProxyAPI / CPA-Dashboard",
+        "port": 18504,
+        "path": "/"
+      }
     },
     {
       "sequence": 5,
@@ -289,7 +313,13 @@
         "isolation_integrity"
       ],
       "readiness": "candidate",
-      "notes": "Home + HMC 候选，第三层包含包装和存储变体。"
+      "notes": "Home + HMC 候选，第三层包含包装和存储变体。",
+      "access": {
+        "code": "AGY-01.05",
+        "full_name": "AGY-01.05 · CLIProxyAPI / CPA Home + HMC",
+        "port": 18505,
+        "path": "/"
+      }
     },
     {
       "sequence": 6,
@@ -315,7 +345,13 @@
         "isolation_integrity"
       ],
       "readiness": "overlay_candidate",
-      "notes": "调度扩展需要挂接到一个父管理器后执行。"
+      "notes": "调度扩展需要挂接到一个父管理器后执行。",
+      "access": {
+        "code": "AGY-01.06",
+        "full_name": "AGY-01.06 · CLIProxyAPI / antigravity-priority 调度扩展",
+        "port": 18506,
+        "path": "/management.html"
+      }
     },
     {
       "sequence": 7,
@@ -341,7 +377,13 @@
         "isolation_integrity"
       ],
       "readiness": "candidate_source_boundary_pending",
-      "notes": "控制面候选，直接依赖关系仍需源码核验。"
+      "notes": "控制面候选，直接依赖关系仍需源码核验。",
+      "access": {
+        "code": "AGY-01.07",
+        "full_name": "AGY-01.07 · CLIProxyAPI / cockpit-tools 控制面候选",
+        "port": 18507,
+        "path": "/"
+      }
     },
     {
       "sequence": 8,
@@ -367,7 +409,13 @@
         "isolation_integrity"
       ],
       "readiness": "candidate",
-      "notes": "独立核心 fork 和匹配面板候选。"
+      "notes": "独立核心 fork 和匹配面板候选。",
+      "access": {
+        "code": "AGY-02.01",
+        "full_name": "AGY-02.01 · CPA Core LTS / CPA Panel LTS（原生）",
+        "port": 18508,
+        "path": "/management.html"
+      }
     },
     {
       "sequence": 9,
@@ -393,7 +441,13 @@
         "isolation_integrity"
       ],
       "readiness": "source_review",
-      "notes": "Rust 移植线仍处于观察和源码复核阶段。"
+      "notes": "Rust 移植线仍处于观察和源码复核阶段。",
+      "access": {
+        "code": "AGY-03.01",
+        "full_name": "AGY-03.01 · cliproxy-rs / 原生",
+        "port": 18509,
+        "path": "/management.html"
+      }
     },
     {
       "sequence": 10,
@@ -419,7 +473,13 @@
         "isolation_integrity"
       ],
       "readiness": "candidate",
-      "notes": "独立 gateway 候选，谱系和实现源关系已记录。"
+      "notes": "独立 gateway 候选，谱系和实现源关系已记录。",
+      "access": {
+        "code": "AGY-04.01",
+        "full_name": "AGY-04.01 · OmniRoute / 原生",
+        "port": 18510,
+        "path": "/dashboard"
+      }
     },
     {
       "sequence": 11,
@@ -445,7 +505,13 @@
         "isolation_integrity"
       ],
       "readiness": "candidate",
-      "notes": "独立 router 候选，作为 OmniRoute 的谱系锚点。"
+      "notes": "独立 router 候选，作为 OmniRoute 的谱系锚点。",
+      "access": {
+        "code": "AGY-05.01",
+        "full_name": "AGY-05.01 · 9router / 原生",
+        "port": 18511,
+        "path": "/dashboard"
+      }
     },
     {
       "sequence": 12,
@@ -471,7 +537,13 @@
         "isolation_integrity"
       ],
       "readiness": "candidate",
-      "notes": "独立订阅配额 gateway 候选。"
+      "notes": "独立订阅配额 gateway 候选。",
+      "access": {
+        "code": "AGY-06.01",
+        "full_name": "AGY-06.01 · Sub2API / 原生",
+        "port": 18512,
+        "path": "/"
+      }
     },
     {
       "sequence": 13,
@@ -497,7 +569,13 @@
         "isolation_integrity"
       ],
       "readiness": "candidate_identity_assumed",
-      "notes": "项目身份暂按 yetone/magpie，credential slot 保持待配置。"
+      "notes": "项目身份暂按 yetone/magpie，credential slot 保持待配置。",
+      "access": {
+        "code": "AGY-07.01",
+        "full_name": "AGY-07.01 · magpie / 原生",
+        "port": 18513,
+        "path": "/"
+      }
     },
     {
       "sequence": 14,
@@ -523,7 +601,13 @@
         "isolation_integrity"
       ],
       "readiness": "candidate_license_pending",
-      "notes": "独立 gateway 候选，许可证和运行边界仍待核验。"
+      "notes": "独立 gateway 候选，许可证和运行边界仍待核验。",
+      "access": {
+        "code": "AGY-08.01",
+        "full_name": "AGY-08.01 · Antigravity-Manager / 原生",
+        "port": 18514,
+        "path": "/"
+      }
     },
     {
       "sequence": 15,
@@ -549,7 +633,13 @@
         "isolation_integrity"
       ],
       "readiness": "candidate_boundary_review",
-      "notes": "独立 provider-pool proxy 候选，边界能力需要审计。"
+      "notes": "独立 provider-pool proxy 候选，边界能力需要审计。",
+      "access": {
+        "code": "AGY-09.01",
+        "full_name": "AGY-09.01 · AIClient2API / 原生",
+        "port": 18515,
+        "path": "/"
+      }
     },
     {
       "sequence": 16,
@@ -575,7 +665,18 @@
         "isolation_integrity"
       ],
       "readiness": "historical_review",
-      "notes": "历史前身组，作为 Sub2API 迁移对照保留。"
+      "notes": "历史前身组，作为 Sub2API 迁移对照保留。",
+      "access": {
+        "code": "AGY-10.01",
+        "full_name": "AGY-10.01 · claude-relay-service / 原生",
+        "port": 18516,
+        "path": "/web"
+      }
     }
-  ]
+  ],
+  "access_policy": {
+    "name_format": "AGY-第一层编号.第二层编号 · 第一层 / 第二层",
+    "ports": "18501–18516",
+    "assignment": "端口和内部编号随第二层固定保留，预留组不占用监听端口。扩展时从 18517 追加，不重排现有记录。"
+  }
 }

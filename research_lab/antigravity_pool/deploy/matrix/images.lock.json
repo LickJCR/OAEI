@@ -1,0 +1,104 @@
+{
+  "01": {
+    "id": "sha256:7419bbedf546bb9be8f9bce82774c7a3520ceac94643525a6fd95e624dacfb7e",
+    "ref": "oaei/cliproxyapi:ca3da71",
+    "revision": null,
+    "version": null
+  },
+  "02": {
+    "id": "sha256:a5ddb3b5d79c712f3811a28990199ff8ad147846f4b4553d325eb0aa597fa4b2",
+    "ref": "seakee/cpa-manager@sha256:a5ddb3b5d79c712f3811a28990199ff8ad147846f4b4553d325eb0aa597fa4b2",
+    "revision": "3218506cc469fe6332f5379b878efef1261a8d38",
+    "version": "1.5.6"
+  },
+  "03": {
+    "id": "sha256:fc1a8fb6aa783048c600f4b077c1c2032b0b0bdd3697bb3bfefac0697e396050",
+    "ref": "seakee/cpamp@sha256:fc1a8fb6aa783048c600f4b077c1c2032b0b0bdd3697bb3bfefac0697e396050",
+    "revision": "d1e1f1c9c6426e39bcd0a4edcb02ed1f65f88355",
+    "version": "2.0.0"
+  },
+  "04": {
+    "id": "sha256:ac5c09d6b5ca3b1ef2117aff12f89056b3c1c0b8c26cc06eae40b02e2c96c313",
+    "ref": "oaei-matrix/dashboard:4d5bf0f-r2",
+    "revision": "4d5bf0fb0c395136cc8e03fcd6d3199901e54d60",
+    "version": null
+  },
+  "05": {
+    "id": "sha256:bf200f8a9fa93724389f64ed82d0de1680a81d95671295fdac8925565b5425b6",
+    "ref": "eceasy/cli-proxy-api-home@sha256:bf200f8a9fa93724389f64ed82d0de1680a81d95671295fdac8925565b5425b6",
+    "revision": null,
+    "version": null
+  },
+  "08": {
+    "id": "sha256:bb8ba125cfb790c27d4823bf92c7ca650c425b28392216e5a62879f0715c3623",
+    "ref": "ghcr.io/blueskyxn/cpa-core-lts@sha256:bb8ba125cfb790c27d4823bf92c7ca650c425b28392216e5a62879f0715c3623",
+    "revision": null,
+    "version": null
+  },
+  "09": {
+    "id": "sha256:17c06f8b10723a8cc43c53d6f583294be02a4315f23545a664a4e5effa3a4173",
+    "ref": "ghcr.io/vayungodara/cliproxy-rs@sha256:17c06f8b10723a8cc43c53d6f583294be02a4315f23545a664a4e5effa3a4173",
+    "revision": null,
+    "version": null
+  },
+  "10": {
+    "id": "sha256:8ec985a2da33731839d8c19810cc19736aee9907ef3869800e167918c090aded",
+    "ref": "cheaperinference/omniroute@sha256:8ec985a2da33731839d8c19810cc19736aee9907ef3869800e167918c090aded",
+    "revision": null,
+    "version": null
+  },
+  "11": {
+    "id": "sha256:3bca9fc1dfde6986ec6b018b079c66a49848d2b372d68501c6a9793ee3790bb5",
+    "ref": "decolua/9router@sha256:3bca9fc1dfde6986ec6b018b079c66a49848d2b372d68501c6a9793ee3790bb5",
+    "revision": "e6214d74f5830fb8f2301cdf449d471031f0e154",
+    "version": "0.6.5"
+  },
+  "12": {
+    "id": "sha256:0392930b475559b335a61447f6bdfccbf802c30daa506393a7e9ec8ae3db9569",
+    "ref": "weishaw/sub2api@sha256:0392930b475559b335a61447f6bdfccbf802c30daa506393a7e9ec8ae3db9569",
+    "revision": "efc24fdc0bc22376cb0c5652960c4637269155b9",
+    "version": "0.2.33"
+  },
+  "13": {
+    "id": "sha256:c6b43a864b8172d897ee4c16e1dc6266c5deb6af847aba9abc34a4fe80a99b37",
+    "ref": "ghcr.io/yetone/magpie@sha256:c6b43a864b8172d897ee4c16e1dc6266c5deb6af847aba9abc34a4fe80a99b37",
+    "revision": null,
+    "version": null
+  },
+  "14": {
+    "id": "sha256:b4ec80d224e932c0446c9c9ca4789f3b1e294c3d777f376fa25e7891d5d18e87",
+    "ref": "lbjlaq/antigravity-manager@sha256:b4ec80d224e932c0446c9c9ca4789f3b1e294c3d777f376fa25e7891d5d18e87",
+    "revision": null,
+    "version": null
+  },
+  "15": {
+    "id": "sha256:12d7c4e73c70c4dae90107fbe6c661d0f372edebe00bcd43b6b37b47a51ca2cb",
+    "ref": "justlikemaki/aiclient-2-api@sha256:12d7c4e73c70c4dae90107fbe6c661d0f372edebe00bcd43b6b37b47a51ca2cb",
+    "revision": "e1ad010f593b2f65773813141b9bd097d8d7312b",
+    "version": "3.8.3"
+  },
+  "16": {
+    "id": "sha256:91451b7e34b12e371d3ec5a61cc8532054905cf00fed018fc65802e0854d8852",
+    "ref": "weishaw/claude-relay-service@sha256:91451b7e34b12e371d3ec5a61cc8532054905cf00fed018fc65802e0854d8852",
+    "revision": "8ef88295549e927c8da538664edff411e21af0d9",
+    "version": "1.1.316"
+  },
+  "entry": {
+    "id": "sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0",
+    "ref": "caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0",
+    "revision": null,
+    "version": "v2.11.9"
+  },
+  "postgres": {
+    "id": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+    "ref": "postgres@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+    "revision": null,
+    "version": null
+  },
+  "redis": {
+    "id": "sha256:4b830f6ad71812b89ad3b7763b41db50258020b466deed3be33cfd60b40a0180",
+    "ref": "redis@sha256:4b830f6ad71812b89ad3b7763b41db50258020b466deed3be33cfd60b40a0180",
+    "revision": null,
+    "version": null
+  }
+}
