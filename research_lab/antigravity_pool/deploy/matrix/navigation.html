@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src http://127.0.0.1:18402; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src http://127.0.0.1:18402; base-uri 'none'; form-action https://*.oaei.it.sc.cn">
 <title>测试组导航 · 反重力号池</title>
 <style>
 :root{
@@ -94,12 +94,19 @@ tbody tr:hover td{background:#f5f9f5}
 .credentials button[aria-busy=true]{opacity:1;color:var(--accent)}
 #copy-note{margin:14px 0 0;font-size:13px;color:var(--muted)}
 .off{color:#7c7161;font-size:13px}
-html.secure-nav col:nth-child(1){width:19%}
-html.secure-nav col:nth-child(2){width:25%}
-html.secure-nav col:nth-child(3){width:15%}
-html.secure-nav col:nth-child(4){width:10%}
-html.secure-nav col:nth-child(5){width:19%}
-html.secure-nav col:nth-child(6){width:12%}
+html.secure-nav col:nth-child(1){width:16%}
+html.secure-nav col:nth-child(2){width:21%}
+html.secure-nav col:nth-child(3){width:13%}
+html.secure-nav col:nth-child(4){width:9%}
+html.secure-nav col:nth-child(5){width:21%}
+html.secure-nav col:nth-child(6){width:20%}
+.signin{margin:0 auto 0 0}
+.signin button{display:flex;align-items:center;justify-content:center;gap:5px;height:33px;padding:0 11px;font-size:13px;font-weight:600;line-height:1;color:#fff;background:var(--green);border-radius:7px;box-shadow:0 1px 2px #103f3212}
+.signin button:hover{background:var(--deep)}
+.signin button:active{transform:translateY(1px)}
+.signin svg{width:15px;height:15px}
+html.secure-nav thead th:last-child{text-align:left}
+html.secure-nav .access{gap:8px}
 #empty{text-align:center;padding:48px 20px;color:var(--muted)}
 #empty button{color:var(--green);font-weight:560;margin-left:12px;text-decoration:underline}
 footer{padding:18px 0 32px;font-size:13px;color:var(--muted)}
@@ -126,9 +133,12 @@ dialog label{font-weight:600;display:block;margin:22px 0 6px;color:var(--ink)}
  .secret{padding:6px 7px}.credentials{gap:3px 7px}.access{gap:7px}
 }
 @media(min-width:881px) and (max-width:1050px){
- html.secure-nav col:nth-child(2){width:22%}
- html.secure-nav col:nth-child(5){width:21%}
- html.secure-nav col:nth-child(6){width:13%}
+ html.secure-nav col:nth-child(1){width:15%}
+ html.secure-nav col:nth-child(2){width:18%}
+ html.secure-nav col:nth-child(3){width:14%}
+ html.secure-nav col:nth-child(6){width:23%}
+ html.secure-nav .open svg{display:none}
+ html.secure-nav .signin button{padding:0 8px}
 }
 @media(max-width:880px){
  header,main,footer{width:calc(100% - 32px)}
@@ -150,7 +160,12 @@ dialog label{font-weight:600;display:block;margin:22px 0 6px;color:var(--ink)}
  .l2{grid-column:span 2;font-size:15px}
  .l2::before{content:"第二层";font-size:12px;margin-right:12px;color:var(--muted);font-weight:450}
  .port,html.secure-nav .state{grid-row:auto;grid-column:2;justify-self:end}
- html.secure-nav .login-cell{order:0;grid-column:1}
+ html.secure-nav .login-cell{order:1;grid-column:span 2}
+ html.secure-nav .entry-cell{grid-column:span 2}
+ html.secure-nav .access{border-top:1px dashed #dce5de;padding-top:9px;gap:17px}
+ html.secure-nav .signin button{height:38px;padding:0 16px;font-size:14px}
+ html.secure-nav .reserve .access{justify-content:flex-start}
+ html.secure-nav .pair{margin-left:0}
  html.secure-nav .credentials{border-top:0;margin-top:0;padding-top:0}
  .state{font-size:13px}.access{gap:12px}
  .login-cell{grid-row:auto;grid-column:span 2;order:1}
@@ -170,6 +185,7 @@ dialog label{font-weight:600;display:block;margin:22px 0 6px;color:var(--ink)}
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0">
  <symbol id="io" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
  <symbol id="sheets" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 4a2 2 0 0 0-2-1H5a2 2 0 0 0-2 2v9a2 2 0 0 0 1 2"/></symbol>
+ <symbol id="signin" viewBox="0 0 24 24"><path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M3 12h12m-5-5 5 5-5 5"/></symbol>
  <symbol id="chain" viewBox="0 0 24 24"><path d="m10 14 4-4m-3.5-3 2.8-2.8a4.6 4.6 0 1 1 6.5 6.5L17 13.5M7 10.5l-2.8 2.8a4.6 4.6 0 1 0 6.5 6.5l2.8-2.8"/></symbol>
 </svg>
 <header>
@@ -243,6 +259,8 @@ const fullName = row => row.code + ' · ' + row.first + ' / ' + row.second;
 const labelFor = row => secure ? row.code : row.port;
 if (secure) {
   document.documentElement.classList.add('secure-nav');
+  // Cross-host POST must include the navigation origin, never the page path.
+  document.querySelector('meta[name=referrer]').content = 'strict-origin';
   groups.querySelector('col:nth-child(4)').remove();
   groups.querySelector('thead th:nth-child(4)').remove();
   groups.setAttribute('aria-label', '测试组归属和管理入口');
@@ -385,14 +403,32 @@ function render() {
       }
       const second = element(tr, 'td', r.second, r.second === '原生' ? 'l2 native' : 'l2');
       if (!r.active) element(second, 'span', r.reason, 'reason');
-      if (r.login?.kind === 'link') element(second, 'span', '首次请将登录链接粘贴到地址栏', 'login');
+      if (!secure && r.login?.kind === 'link') element(second, 'span', '首次请将登录链接粘贴到地址栏', 'login');
       button(element(tr, 'td'), 'code', r.code, '全称', fullName(r), 'sheets');
       if (!secure) element(tr, 'td', String(r.port), 'port');
       element(tr, 'td', r.active ? '已部署' : '预留', 'state');
       loginControls(element(tr, 'td', null, 'login-cell'), r);
-      const actions = element(element(tr, 'td'), 'div', null, 'access');
+      const actions = element(element(tr, 'td', null, 'entry-cell'), 'div', null, 'access');
       if (r.active) {
         const url = target(r);
+        if (secure && host === defaults) {
+          const form = element(actions, 'form', null, 'signin');
+          form.method = 'post';
+          form.target = '_blank';
+          form.rel = 'noopener';
+          form.action = new URL('/_oaei/login', url).href;
+          const submit = element(form, 'button', '一键登录');
+          submit.type = 'submit';
+          submit.name = 'group';
+          submit.value = r.code;
+          submit.setAttribute('aria-label', '一键登录 ' + fullName(r));
+          submit.title = '登录 ' + fullName(r);
+          icon(submit, 'signin');
+          form.addEventListener('submit', event => {
+            if (!event.isTrusted || document.hidden || window.top !== window ||
+                !navigator.userActivation?.isActive) event.preventDefault();
+          });
+        }
         const a = element(actions, 'a', '打开', 'open');
         a.setAttribute('aria-label', '打开 ' + fullName(r) + (secure ? '' : ' 端口 ' + r.port));
         a.title = url; a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
@@ -410,8 +446,10 @@ function render() {
   element(byId('notice'), 'span', '部署主机 ');
   element(byId('notice'), 'strong', server);
   element(byId('notice'), 'span', '　' + route);
-  if (secure) byId('notice').textContent = 'oaei.it.sc.cn　每组使用独立的 HTTPS 地址。点击「打开」进入管理后台。';
-  byId('copy-note').textContent = copyEnabled()
+  if (secure) byId('notice').textContent = '点击「一键登录」直接进入对应后台。需要手动登录时，选择「打开」。';
+  byId('copy-note').textContent = secure
+    ? '一键登录仅供授权设备使用。手动复制的登录信息会在 60 秒后从本机剪贴板清除，期间复制的新内容会保留。'
+    : copyEnabled()
     ? '「复制登录信息」包含账号和密码。也可点击账号单独复制，或选择「复制密码」。敏感内容在本机剪贴板保留 60 秒，期间复制的新内容会保留。'
     : '请从本机默认 SSH 导航页打开并恢复默认地址，才可复制管理登录信息。';
 }

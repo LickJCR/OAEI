@@ -1,0 +1,33 @@
+[Unit]
+Description=OAEI dashboard sign-in for verified client devices
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+RuntimeDirectory=oaei-signin
+RuntimeDirectoryMode=0700
+WorkingDirectory=/run/oaei-signin
+ExecStartPre=+/usr/bin/python3 -I -B /data/oaei-agy-pool/matrix-v1/https/signin/prepare.py
+ExecStart=/usr/local/libexec/oaei-signin
+Restart=on-failure
+RestartSec=10
+UMask=0077
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_UNIX
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1/32
+LimitCORE=0
+MemoryMax=200M
+TasksMax=64
+Environment=GOMAXPROCS=2
+
+[Install]
+WantedBy=multi-user.target

@@ -14,7 +14,7 @@
 - `matrix.py` 仅在服务器运行。它使用 Docker Compose、Python 3.11+、bcrypt、锁定的本地镜像与已校验的静态文件。`images.lock.json` 固定镜像引用与镜像 ID。脚本只使用本地已加载的镜像。各组有独立的 Compose 项目、私有网络、数据卷和凭据。入口容器单独接入本组前端网络，仅在服务器 `127.0.0.1` 发布一个端口。应用及数据库只连接组内网络，不向供应商发请求。
 - `assets/panel-01.html` 来自 router-for-me/Cli-Proxy-API-Management-Center v1.29.9，`panel-08.html` 来自 BlueSkyXN/CPA-Panel-LTS v1-lts-0.2.23，`antigravity-priority.so` 来自 ygq-future/antigravity-priority v1.4.4。静态文件按脚本中的 SHA-256 校验并只读挂载。01、02、04、06 使用各自的 CPA 实例。04 的 Dashboard 以 dongshuyan/CPA-Dashboard 的 `4d5bf0fb0c395136cc8e03fcd6d3199901e54d60` 为基础，构建上下文只需要 Dockerfile 所列 Python 文件、依赖清单和模板。镜像重新构建后须独立核对新镜像 ID。
 - 03 需要在全新实例上通过 [CPAMP 的初始化流程](https://github.com/cpamp-hq/cpamp) 创建独立管理密钥，选择 New Managed，管理路径为 `/console`，推理前缀为 `/inference`。将新建的管理和客户端密钥仅保存在本组受限文件中。已完成初始化的实例不要重新发放。05 首次启动会导入本组 SQLite 配置。
-- 04 使用入口的 HTTP Basic 保护。13 首次打开需要本组 magpie Web 登录链接，按映射后的独立主机名登录并保留浏览器会话。15 生成的初始控制台密码单独保存在本组 `initial-admin.txt`，权限 0600。应在可信终端私下处理所有管理密钥。禁止将上游账号、Cookie 或真实 token 放入项目目录。
+- 04 使用入口的 HTTP Basic 保护。13 手动登录时需要本组 magpie Web 登录链接，按映射后的独立主机名登录并保留浏览器会话。15 生成的初始控制台密码单独保存在本组 `initial-admin.txt`，权限 0600。应在可信终端私下处理所有管理密钥。禁止将上游账号、Cookie 或真实 token 放入项目目录。
 
 ## 维护与回读
 
@@ -50,7 +50,13 @@ launchctl print "gui/$(id -u)/org.lickjcr.oaei.matrix-ssh"
 
 临时停用转发可执行 `launchctl bootout "gui/$(id -u)/org.lickjcr.oaei.matrix-ssh"`。若需同时取消登录自启，将用户目录 `Library/LaunchAgents/org.lickjcr.oaei.matrix-ssh.plist` 移出 LaunchAgents。停用转发不会停止远端服务。
 
-## 管理登录与剪贴板
+## HTTPS 一键登录
+
+在 [测试组导航](https://oaei.it.sc.cn/) 点击对应行的「一键登录」。已部署的 15 组各有一个按钮，预留的 AGY-01.07 保持未开放。点击会在该组自己的域名打开新标签页。仅允许已通过客户端证书验证的设备。首次访问某个域名时，浏览器仍可能要求选择设备证书。应用自身的首次使用条款、合规确认等流程由使用者本人处理。
+
+按钮只向目标站点提交组编号，无需本机剪贴板服务。会话到期后回到导航再点一次。普通「打开」和「复制登录信息」保留为手动入口。SSH 导航没有一键登录按钮。服务配置、验证和回退详见 [signin](signin/README.md)。
+
+## 手动登录与剪贴板
 
 每组使用一个主机名，第一层和第二层编号合在同一个标签内，例如 `agy-01-03.<主机名>.localhost:18503/console`。端口保持固定，路径留给应用自己的页面、接口和回调。只换端口不能隔离同主机的 Cookie，详见 [RFC 6265 §8.5](https://www.rfc-editor.org/rfc/rfc6265#section-8.5)。本批导航直接指向 05 的管理员连接页、12 的登录页和 16 的管理后台，保留台账里的应用根入口用于服务审计。
 
