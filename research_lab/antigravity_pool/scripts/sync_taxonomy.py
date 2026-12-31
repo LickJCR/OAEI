@@ -14,6 +14,7 @@ import argparse
 import fcntl
 import json
 import os
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -43,6 +44,10 @@ def write_json_atomic(path: Path, payload: dict[str, Any]) -> None:
     temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     os.chmod(temporary, 0o664)
     os.replace(temporary, path)
+    try:
+        shutil.chown(path, user="oaei", group="oaei")
+    except (LookupError, PermissionError):
+        pass
 
 
 def upsert(records: list[dict[str, Any]], key: str, value: dict[str, Any]) -> None:
@@ -274,6 +279,11 @@ def reconcile_taxonomy(
     ledger_dir = ledger_dir.resolve()
     lock_path = ledger_dir / DEFAULT_LOCK
     lock_path.parent.mkdir(parents=True, exist_ok=True)
+    if lock_path.exists():
+        try:
+            shutil.chown(lock_path, user="oaei", group="oaei")
+        except (LookupError, PermissionError):
+            pass
     with lock_path.open("a+", encoding="utf-8") as lock_handle:
         fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX)
         try:
