@@ -15,6 +15,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+try:
+    from research_lab.antigravity_pool.scripts.github_auth import require_token
+except ModuleNotFoundError:
+    from github_auth import require_token
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_LEDGER_DIR = ROOT / "ledger"
@@ -133,7 +138,12 @@ def main() -> int:
     if not args.repo_dir.is_dir():
         print(f"missing repo checkout: {args.repo_dir}", file=sys.stderr)
         return 2
-    result = audit(args.repo_dir, args.api_base, os.environ.get("GITHUB_TOKEN"), args.timeout, args.observed_at or utc_now())
+    try:
+        token = require_token()
+    except RuntimeError as exc:
+        print(str(exc), file=sys.stderr)
+        return 3
+    result = audit(args.repo_dir, args.api_base, token, args.timeout, args.observed_at or utc_now())
     synthetic_report = args.ledger_dir / "audits" / "opencodex-bun-synthetic.json"
     if synthetic_report.exists():
         result["runtime_validation"] = json.loads(synthetic_report.read_text(encoding="utf-8"))

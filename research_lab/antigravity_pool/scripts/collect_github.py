@@ -23,6 +23,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
+try:
+    from research_lab.antigravity_pool.scripts.github_auth import require_token
+except ModuleNotFoundError:
+    from github_auth import require_token
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_LEDGER = ROOT / "ledger" / "projects.json"
@@ -256,7 +261,11 @@ def main() -> int:
         with components_ledger_path.open("r", encoding="utf-8") as handle:
             components_ledger = json.load(handle)
     observed_at = args.observed_at or utc_now()
-    token = os.environ.get("GITHUB_TOKEN")
+    try:
+        token = require_token()
+    except RuntimeError as exc:
+        print(str(exc), file=sys.stderr)
+        return 3
     fetcher = cached_fetcher()
     all_projects = ledger.get("projects", [])
     projects = [project for project in all_projects if not args.repo or project.get("repo") == args.repo]

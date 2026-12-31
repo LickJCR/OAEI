@@ -8,6 +8,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+try:
+    from research_lab.antigravity_pool.scripts.github_auth import require_token
+except ModuleNotFoundError:
+    from github_auth import require_token
+
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 VALIDATOR = SCRIPT_DIR / "validate_ledgers.py"
@@ -23,6 +28,11 @@ def main() -> int:
     parser.add_argument("--ledger-dir", type=Path, default=SCRIPT_DIR.parents[1] / "ledger")
     parser.add_argument("--observed-at", default=None)
     args = parser.parse_args()
+    try:
+        require_token()
+    except RuntimeError as exc:
+        print(str(exc), file=sys.stderr)
+        return 3
     ledger_dir = args.ledger_dir.resolve()
     project_ledger = ledger_dir / "projects.json"
     run([sys.executable, str(VALIDATOR), "--ledger-dir", str(ledger_dir)])

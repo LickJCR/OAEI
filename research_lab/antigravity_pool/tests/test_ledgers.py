@@ -12,6 +12,7 @@ from research_lab.antigravity_pool.scripts import sync_oaei_repo
 from research_lab.antigravity_pool.scripts.sync_taxonomy import reconcile_taxonomy
 from research_lab.antigravity_pool.scripts.automation_plan import build_plan, current_inventory
 from research_lab.antigravity_pool.scripts.automation_watch import build_status
+from research_lab.antigravity_pool.scripts.github_auth import configured_token
 from research_lab.antigravity_pool.scripts.validate_ledgers import validate
 
 
@@ -62,6 +63,11 @@ class LedgerTests(unittest.TestCase):
         )
         self.assertEqual(changed["status"], "update_available")
         self.assertTrue(changed["update_plan"]["requires_explicit_approval"])
+
+    def test_github_auth_rejects_template_values(self) -> None:
+        self.assertIsNone(configured_token("REPLACE_WITH_FINE_GRAINED_PAT"))
+        self.assertIsNone(configured_token("  "))
+        self.assertEqual(configured_token("ghp_example_value"), "ghp_example_value")
 
     def test_priority_projects_and_research_candidates_are_recorded(self) -> None:
         projects = json.loads((ROOT / "ledger" / "projects.json").read_text(encoding="utf-8"))["projects"]

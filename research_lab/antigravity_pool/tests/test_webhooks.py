@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import os
 import sqlite3
 import tempfile
 import threading
@@ -101,7 +102,7 @@ class WebhookTests(unittest.TestCase):
                 ],
             )
             database.commit()
-            with patch("research_lab.antigravity_pool.scripts.github_webhook_worker.subprocess.run") as run:
+            with patch("research_lab.antigravity_pool.scripts.github_webhook_worker.subprocess.run") as run, patch.dict(os.environ, {"GITHUB_TOKEN": "test-token"}):
                 applied, failed = process(database, ledger_dir, 20)
             self.assertEqual((applied, failed), (2, 0))
             statuses = dict(database.execute("SELECT delivery_id, status FROM deliveries"))
@@ -112,6 +113,29 @@ class WebhookTests(unittest.TestCase):
             self.assertIn("--repo", collector_command)
             self.assertIn("example/root", collector_command)
             self.assertIn("--write", taxonomy_command)
+            database.close()
+
+    def test_worker_blocks_targeted_collection_without_github_token(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            ledger_dir = root / "ledger"
+            ledger_dir.mkdir()
+            (ledger_dir / "projects.json").write_text(
+                json.dumps({"projects": [{"repo": "example/root"}]}), encoding="utf-8"
+            )
+            database = initialize_database(root / "events.sqlite3")
+            database.execute(
+                """INSERT INTO deliveries
+                (delivery_id,event_name,repo,payload_sha256,received_at,status)
+                VALUES (?,?,?,?,?,?)""",
+                ("push-auth-1", "push", "example/root", "sha-1", "2026-12-30T00:00:00Z", "queued"),
+            )
+            database.commit()
+            with patch.dict(os.environ, {"GITHUB_TOKEN": ""}), patch("research_lab.antigravity_pool.scripts.github_webhook_worker.subprocess.run") as run:
+                applied, failed = process(database, ledger_dir, 20)
+            self.assertEqual((applied, failed), (0, 1))
+            self.assertEqual(database.execute("SELECT status FROM deliveries WHERE delivery_id=?", ("push-auth-1",)).fetchone()[0], "blocked_auth")
+            run.assert_not_called()
             database.close()
 
 

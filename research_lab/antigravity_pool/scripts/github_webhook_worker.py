@@ -13,6 +13,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+try:
+    from research_lab.antigravity_pool.scripts.github_auth import configured_token
+except ModuleNotFoundError:
+    from github_auth import configured_token
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_LEDGER_DIR = ROOT / "ledger"
@@ -41,6 +46,7 @@ def reconcile_taxonomy(ledger_dir: Path) -> None:
 
 def process(database: sqlite3.Connection, ledger_dir: Path, limit: int) -> tuple[int, int]:
     tracked = tracked_repositories(ledger_dir)
+    token_available = bool(configured_token())
     rows = database.execute(
         "SELECT delivery_id,event_name,repo,status,attempts FROM deliveries WHERE status='queued' ORDER BY received_at LIMIT ?",
         (limit,),
@@ -54,6 +60,13 @@ def process(database: sqlite3.Connection, ledger_dir: Path, limit: int) -> tuple
         if event_name not in COLLECT_EVENTS:
             database.execute("UPDATE deliveries SET status='recorded', attempts=attempts+1 WHERE delivery_id=?", (delivery_id,))
             applied += 1
+            continue
+        if not token_available:
+            database.execute(
+                "UPDATE deliveries SET status='blocked_auth', attempts=attempts+1, last_error=? WHERE delivery_id=?",
+                ("GITHUB_TOKEN is not configured; targeted collector was not started", delivery_id),
+            )
+            failed += 1
             continue
         command = [sys.executable, str(COLLECTOR), "--ledger", str(ledger_dir / "projects.json"), "--repo", repo, "--write"]
         environment = os.environ.copy()

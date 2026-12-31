@@ -15,6 +15,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
+try:
+    from research_lab.antigravity_pool.scripts.github_auth import require_token
+except ModuleNotFoundError:
+    from github_auth import require_token
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_LEDGER_DIR = ROOT / "ledger"
@@ -205,8 +210,13 @@ def main() -> int:
     if args.write and args.dry_run:
         print("--write and --dry-run are mutually exclusive", file=sys.stderr)
         return 2
+    try:
+        token = require_token()
+    except RuntimeError as exc:
+        print(str(exc), file=sys.stderr)
+        return 3
     observed_at = args.observed_at or utc_now()
-    result = collect_lineage(args.ledger_dir, args.api_base, os.environ.get("GITHUB_TOKEN"), args.timeout, observed_at)
+    result = collect_lineage(args.ledger_dir, args.api_base, token, args.timeout, observed_at)
     for family in result["families"]:
         root = family.get("root") or {}
         print(f"{family['family_id']} root={family['root_repo']} fork={root.get('fork')} top_forks={len(family.get('top_forks', []))} license={family.get('root_license_review', {}).get('status')}")
