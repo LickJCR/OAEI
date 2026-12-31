@@ -39,6 +39,7 @@ PORTAL_SITE_DIR = Path(os.environ.get("OAEI_PORTAL_SITE_DIR", "/data/oaei-agy-po
 PORTAL_ASSETS = {
     "index.html": Path("site/index.html"),
     "research-taxonomy.json": Path("research_lab/antigravity_pool/ledger/research-taxonomy.json"),
+    "automation-policy.json": Path("research_lab/antigravity_pool/ledger/automation-policy.json"),
 }
 KEEP_RELEASES = 5
 
@@ -204,7 +205,7 @@ def reconcile_runtime_taxonomy(release_dir: Path) -> None:
 
 
 def sync_portal_assets(release_dir: Path) -> dict[Path, bytes | None]:
-    """Copy the page and canonical taxonomy into the existing Caddy root.
+    """Copy the page, canonical taxonomy and automation policy into the existing Caddy root.
 
     Caddy keeps its current configuration and root. The assets are replaced
     atomically and the previous bytes are returned for release rollback.

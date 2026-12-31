@@ -46,6 +46,19 @@ OAEI/
         └── tests/
 ```
 
+## 自动化维护控制面
+
+OAEI 将维护流程拆成四步。Webhook 和低成本元数据巡检负责发现变化，`automation_plan.py` 负责生成带请求估算、测试范围和回滚点的计划，研究员在主面板确认后才允许应用发布。页面只展示策略和状态，应用动作不能由静态页面无确认触发。
+
+当前策略位于 `research_lab/antigravity_pool/ledger/automation-policy.json`。按本地台账估算，25 个唯一项目或组件仓库的全量元数据采集约 125 个 REST 请求，Webhook 定向采集约 5 个请求，12 个家族和 19 个已知成员的谱系采集约 43 个请求。谱系任务和 OpenCodex 源码审计保持 `prepare_only`，一键应用保持 `manual`，递归 Fork 扫描和全局代码搜索保持关闭。
+
+```sh
+python3 research_lab/antigravity_pool/scripts/automation_plan.py --json
+python3 research_lab/antigravity_pool/scripts/automation_plan.py --job github_metadata_6h --json
+```
+
+规划器只读取本地台账和策略文件，不请求 GitHub，也不改写运行中的版本。服务器上的 GitHub PAT 只允许通过 `/etc/oaei-agy-pool/github.env` 注入。认证失败或额度状态未知时，网络任务应停在计划阶段并保留上一份有效快照。
+
 ## 常用命令
 
 在项目根目录运行：

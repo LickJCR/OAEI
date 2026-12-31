@@ -3,11 +3,30 @@
   "timezone": "UTC",
   "jobs": [
     {
+      "id": "oaei_source_update_watch",
+      "cadence": "every 6 hours or on demand",
+      "systemd_unit": "manual-plan-only",
+      "command": "compare the OAEI origin revision with the active release and create a read-only update plan",
+      "network_required": true,
+      "automation_mode": "automatic",
+      "quota_class": "none",
+      "enabled": true,
+      "estimated_api_requests": 0,
+      "writes": [
+        "automation plan artifact only"
+      ],
+      "credential_source": "public git metadata or configured GitHub credential"
+    },
+    {
       "id": "github_metadata_6h",
       "cadence": "every 6 hours",
       "systemd_unit": "oaei-agy-pool-collector.timer",
       "command": "/usr/bin/python3 /opt/oaei-agy-pool/app/scripts/run_collection.py --ledger-dir /var/lib/oaei-agy-pool/ledger",
       "network_required": true,
+      "automation_mode": "automatic",
+      "quota_class": "low",
+      "enabled": true,
+      "estimated_api_requests": 125,
       "writes": [
         "/var/lib/oaei-agy-pool/ledger/projects.json",
         "/var/lib/oaei-agy-pool/ledger/components.json",
@@ -22,6 +41,10 @@
       "systemd_unit": "oaei-agy-pool-webhook-worker.timer",
       "command": "/usr/bin/python3 /opt/oaei-agy-pool/app/scripts/github_webhook_worker.py --ledger-dir /var/lib/oaei-agy-pool/ledger --database /var/lib/oaei-agy-pool/webhook/events.sqlite3 --limit 20",
       "network_required": true,
+      "automation_mode": "automatic",
+      "quota_class": "event_scoped",
+      "enabled": true,
+      "estimated_api_requests": 5,
       "writes": [
         "/var/lib/oaei-agy-pool/ledger/projects.json",
         "/var/lib/oaei-agy-pool/ledger/components.json",
@@ -37,6 +60,10 @@
       "systemd_unit": "oaei-agy-pool-webhook.service",
       "command": "/usr/bin/python3 /opt/oaei-agy-pool/app/scripts/github_webhook_receiver.py --ledger-dir /var/lib/oaei-agy-pool/ledger --database /var/lib/oaei-agy-pool/webhook/events.sqlite3 --secret-file /etc/oaei-agy-pool/webhook.secret --bind 127.0.0.1 --port 9010 --path /github/webhook",
       "network_required": false,
+      "automation_mode": "automatic",
+      "quota_class": "none",
+      "enabled": true,
+      "estimated_api_requests": 0,
       "public_ingress": "review_only_localhost_receiver_until_gateway_route_is_approved",
       "writes": [
         "/var/lib/oaei-agy-pool/webhook/events.sqlite3"
@@ -49,6 +76,11 @@
       "systemd_unit": "oaei-agy-pool-lineage.timer",
       "command": "/usr/bin/python3 /opt/oaei-agy-pool/app/scripts/collect_lineage.py --ledger-dir /var/lib/oaei-agy-pool/ledger --write",
       "network_required": true,
+      "automation_mode": "prepare_only",
+      "quota_class": "guarded",
+      "enabled": false,
+      "requires_approval": true,
+      "estimated_api_requests": 43,
       "writes": [
         "/var/lib/oaei-agy-pool/ledger/lineage.json",
         "/var/lib/oaei-agy-pool/ledger/research-taxonomy.json",
@@ -62,6 +94,11 @@
       "systemd_unit": "oaei-agy-pool-opencodex-audit.timer",
       "command": "/usr/bin/python3 /opt/oaei-agy-pool/app/scripts/audit_opencodex.py --repo-dir /var/lib/oaei-agy-pool/audits/opencodex --ledger-dir /var/lib/oaei-agy-pool/ledger --write",
       "network_required": true,
+      "automation_mode": "prepare_only",
+      "quota_class": "guarded",
+      "enabled": false,
+      "requires_approval": true,
+      "estimated_api_requests": 5,
       "writes": [
         "/var/lib/oaei-agy-pool/ledger/audits/opencodex-account-pool.json"
       ],
@@ -72,6 +109,10 @@
       "cadence": "daily",
       "command": "review official Antigravity Terms, FAQ, CLI, ACP and release changes",
       "network_required": true,
+      "automation_mode": "manual",
+      "quota_class": "manual",
+      "enabled": false,
+      "requires_approval": true,
       "writes": [
         "provider policy evidence outside the project ledger"
       ]
@@ -81,6 +122,10 @@
       "cadence": "monthly or on provider change",
       "command": "run pinned mock upstream tests for refresh, 401, 403, 429, 5xx and unknown receipts",
       "network_required": false,
+      "automation_mode": "automatic",
+      "quota_class": "none",
+      "enabled": true,
+      "estimated_api_requests": 0,
       "writes": [
         "sandbox evidence outside the project ledger"
       ]

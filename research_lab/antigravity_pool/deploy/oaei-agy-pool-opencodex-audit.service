@@ -2,8 +2,6 @@
 Description=OAEI AGY-Pool OpenCodex account-pool source audit
 Wants=network-online.target
 After=network-online.target
-Requires=oaei-agy-pool-sync.service
-After=oaei-agy-pool-sync.service
 ConditionPathExists=/opt/oaei-agy-pool/app/scripts/audit_opencodex.py
 ConditionPathExists=/var/lib/oaei-agy-pool/audits/opencodex/.git
 

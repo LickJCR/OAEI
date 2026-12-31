@@ -10,6 +10,7 @@ from research_lab.antigravity_pool.scripts.collect_github import cached_fetcher,
 from research_lab.antigravity_pool.scripts.collect_lineage import collect_lineage
 from research_lab.antigravity_pool.scripts import sync_oaei_repo
 from research_lab.antigravity_pool.scripts.sync_taxonomy import reconcile_taxonomy
+from research_lab.antigravity_pool.scripts.automation_plan import build_plan, current_inventory
 from research_lab.antigravity_pool.scripts.validate_ledgers import validate
 
 
@@ -19,6 +20,27 @@ ROOT = Path(__file__).resolve().parents[1]
 class LedgerTests(unittest.TestCase):
     def test_seed_ledgers_are_valid(self) -> None:
         self.assertEqual(validate(), [])
+
+    def test_automation_policy_is_quota_aware_and_fail_closed(self) -> None:
+        policy = json.loads((ROOT / "ledger" / "automation-policy.json").read_text(encoding="utf-8"))
+        jobs = {job["id"]: job for job in policy["jobs"]}
+        self.assertTrue(jobs["github_metadata_6h"]["enabled"])
+        self.assertEqual(jobs["github_metadata_6h"]["default_mode"], "automatic")
+        self.assertFalse(jobs["lineage_weekly"]["enabled"])
+        self.assertEqual(jobs["lineage_weekly"]["default_mode"], "prepare_only")
+        self.assertFalse(jobs["opencodex_source_audit_weekly"]["enabled"])
+        self.assertEqual(jobs["apply_update"]["default_mode"], "manual")
+        self.assertFalse(jobs["recursive_fork_sweep"]["enabled"])
+
+    def test_automation_plan_uses_current_inventory_without_network(self) -> None:
+        policy = json.loads((ROOT / "ledger" / "automation-policy.json").read_text(encoding="utf-8"))
+        inventory = current_inventory(ROOT / "ledger")
+        plan = build_plan(policy, inventory, "github_metadata_6h")
+        job = plan["jobs"][0]
+        self.assertEqual(inventory["unique_metadata_repositories"], 25)
+        self.assertEqual(job["estimated_api_requests"], 125)
+        self.assertEqual(job["decision"], "allow")
+        self.assertFalse(plan["apply"]["allowed"])
 
     def test_priority_projects_and_research_candidates_are_recorded(self) -> None:
         projects = json.loads((ROOT / "ledger" / "projects.json").read_text(encoding="utf-8"))["projects"]
@@ -73,6 +95,7 @@ class LedgerTests(unittest.TestCase):
             (release / "research_lab" / "antigravity_pool" / "ledger").mkdir(parents=True)
             (release / "site" / "index.html").write_text("new page", encoding="utf-8")
             (release / "research_lab" / "antigravity_pool" / "ledger" / "research-taxonomy.json").write_text("{\"schema_version\": \"1.0\"}", encoding="utf-8")
+            (release / "research_lab" / "antigravity_pool" / "ledger" / "automation-policy.json").write_text("{\"schema_version\": \"1.0\"}", encoding="utf-8")
             portal.mkdir(parents=True)
             (portal / "index.html").write_text("old page", encoding="utf-8")
             sync_oaei_repo.PORTAL_SITE_DIR = portal

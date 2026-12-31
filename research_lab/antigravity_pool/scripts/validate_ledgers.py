@@ -27,6 +27,8 @@ ALLOWED_TRACKING_STATES = {
 }
 ALLOWED_COMBINATION_DEPLOYMENT_STATES = {"deployed", "candidate", "hold", "deferred"}
 ALLOWED_COMBINATION_RISK_TIERS = {"R1", "R2", "R3", "R4", "R5"}
+ALLOWED_AUTOMATION_MODES = {"automatic", "prepare_only", "manual", "disabled"}
+ALLOWED_AUTOMATION_QUOTA_CLASSES = {"none", "low", "event_scoped", "guarded", "manual", "blocked"}
 
 
 def read_json(path: Path) -> dict:
@@ -287,6 +289,45 @@ def validate(ledger_dir: Path = LEDGER) -> list[str]:
                 for field in ("projects", "components", "branches", "lineage"):
                     if field in dynamic and not isinstance(dynamic[field], list):
                         errors.append(f"taxonomy dynamic_updates.{field} must be a list")
+
+    automation_path = ledger_dir / "automation-policy.json"
+    if automation_path.exists():
+        try:
+            automation = read_json(automation_path)
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append(f"automation-policy.json cannot be read: {exc}")
+        else:
+            if automation.get("schema_version") != "1.0":
+                errors.append("automation-policy.json must use schema_version 1.0")
+            if not automation.get("policy_id"):
+                errors.append("automation-policy.json must contain policy_id")
+            jobs = automation.get("jobs")
+            if not isinstance(jobs, list) or not jobs:
+                errors.append("automation-policy.json must contain a non-empty jobs list")
+            else:
+                job_ids: set[str] = set()
+                for job in jobs:
+                    if not isinstance(job, dict):
+                        errors.append("each automation job must be an object")
+                        continue
+                    job_id = job.get("id") or "<unknown>"
+                    if job_id in job_ids:
+                        errors.append(f"duplicate automation job id: {job_id}")
+                    job_ids.add(job_id)
+                    for field in ("id", "name", "category", "trigger", "network_required", "quota_class", "default_mode", "enabled", "approval_required", "action", "failure_action"):
+                        if field not in job:
+                            errors.append(f"automation job {job_id} missing {field}")
+                    if job.get("default_mode") not in ALLOWED_AUTOMATION_MODES:
+                        errors.append(f"automation job {job_id} has invalid default_mode")
+                    if job.get("quota_class") not in ALLOWED_AUTOMATION_QUOTA_CLASSES:
+                        errors.append(f"automation job {job_id} has invalid quota_class")
+                    estimate = job.get("estimated_api_requests")
+                    if estimate is not None and (not isinstance(estimate, int) or estimate < 0):
+                        errors.append(f"automation job {job_id} has invalid estimated_api_requests")
+                    if job.get("default_mode") == "disabled" and job.get("enabled"):
+                        errors.append(f"automation job {job_id} cannot be enabled while default_mode is disabled")
+                    for forbidden_path in credential_field_paths(job):
+                        errors.append(f"automation job {job_id} contains forbidden credential material field {forbidden_path}")
     return errors
 
 

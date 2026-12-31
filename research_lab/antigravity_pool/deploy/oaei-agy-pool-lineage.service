@@ -2,8 +2,6 @@
 Description=OAEI AGY-Pool GitHub fork lineage and license collector
 Wants=network-online.target
 After=network-online.target
-Requires=oaei-agy-pool-sync.service
-After=oaei-agy-pool-sync.service
 ConditionPathExists=/opt/oaei-agy-pool/app/scripts/collect_lineage.py
 ConditionPathExists=/var/lib/oaei-agy-pool/ledger/projects.json
 

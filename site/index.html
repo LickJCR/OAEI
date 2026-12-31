@@ -408,6 +408,28 @@
     .taxonomy-dynamic-card strong { display: block; color: var(--forest); font-size: 20px; }
     .taxonomy-dynamic-card span { color: var(--ink-muted); font-size: 11px; }
     .taxonomy-dynamic-list { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink-muted); font-family: var(--font-mono); font-size: 10px; line-height: 1.65; }
+    .automation-shell { display: grid; gap: 14px; }
+    .automation-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .automation-stat { padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: #f7f8f3; }
+    .automation-stat strong { display: block; color: var(--forest); font-size: 22px; letter-spacing: -.04em; }
+    .automation-stat span { color: var(--ink-muted); font-size: 11px; }
+    .automation-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .automation-card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+    .automation-card.is-guarded { border-color: #ead7ad; background: #fffaf0; }
+    .automation-card.is-disabled { border-color: #e6c9ce; background: #fff7f7; }
+    .automation-card-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .automation-card h3 { margin: 0; color: var(--forest); font-size: 15px; }
+    .automation-id { margin-top: 3px; color: var(--ink-muted); font-family: var(--font-mono); font-size: 10px; }
+    .automation-badge { display: inline-flex; padding: 4px 7px; border-radius: 6px; color: #45634f; background: #e5f0e8; font-family: var(--font-mono); font-size: 10px; white-space: nowrap; }
+    .automation-badge.guard { color: #805b21; background: #f6edd8; }
+    .automation-badge.off { color: #7b4e58; background: #f4e1e4; }
+    .automation-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+    .automation-meta div { padding-top: 8px; border-top: 1px solid var(--line); }
+    .automation-meta span { display: block; color: var(--ink-muted); font-size: 10px; }
+    .automation-meta strong { display: block; margin-top: 2px; color: var(--ink); font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
+    .automation-card p { margin: 12px 0 0; color: var(--ink-muted); font-size: 12px; line-height: 1.5; }
+    .automation-command { margin-top: 12px; padding: 9px 10px; border-radius: 7px; color: #52635a; background: #edf0e9; font-family: var(--font-mono); font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+    .automation-note { padding: 14px 16px; border: 1px dashed var(--line-strong); border-radius: 10px; color: var(--ink-muted); background: #f6f5ed; font-size: 12px; }
     .deploy-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     .deploy-table th { padding: 0 10px 12px 0; color: var(--ink-muted); text-align: left; font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; }
     .deploy-table td { padding: 13px 10px 13px 0; border-top: 1px solid var(--line); vertical-align: middle; }
@@ -449,6 +471,7 @@
       .project-grid { grid-template-columns: 1fr; }
       .boundary { grid-template-columns: 1fr; }
       .taxonomy-dynamic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .automation-summary, .automation-grid { grid-template-columns: 1fr; }
       .topbar { align-items: flex-start; flex-direction: column; margin-bottom: 20px; }
       .section-head { align-items: flex-start; flex-direction: column; }
       .hero { gap: 22px; }
@@ -472,11 +495,12 @@
         <p class="nav-label">Directory</p>
         <nav class="nav-list">
           <a class="nav-link is-active" href="#overview"><span>研究所总览</span><span>01</span></a>
-          <a class="nav-link" href="#projects"><span>反重力号池</span><span>02</span></a>
-          <a class="nav-link" href="#taxonomy"><span>三层研究谱系</span><span>03</span></a>
-          <a class="nav-link" href="#combinations"><span>组合台账</span><span>04</span></a>
-          <a class="nav-link" href="#deployment"><span>首波部署</span><span>05</span></a>
-          <a class="nav-link" href="#boundary"><span>研究边界</span><span>06</span></a>
+          <a class="nav-link" href="#automation"><span>自动化维护</span><span>02</span></a>
+          <a class="nav-link" href="#projects"><span>反重力号池</span><span>03</span></a>
+          <a class="nav-link" href="#taxonomy"><span>三层研究谱系</span><span>04</span></a>
+          <a class="nav-link" href="#combinations"><span>组合台账</span><span>05</span></a>
+          <a class="nav-link" href="#deployment"><span>首波部署</span><span>06</span></a>
+          <a class="nav-link" href="#boundary"><span>研究边界</span><span>07</span></a>
         </nav>
       </div>
       <div class="rail-footer">AGY-POOL / INTERNAL NAV<br>Ledger snapshot · 2026-12-30</div>
@@ -499,6 +523,18 @@
             <div class="aside-kicker"><span>研究谱系</span><span>AGY-POOL</span></div>
             <div class="aside-number">T1 → T2 → T3</div>
             <div class="aside-text">核心、控制面和归属变体按父子关系展开</div>
+          </div>
+        </section>
+
+        <section class="section" id="automation" aria-labelledby="automation-title">
+          <div class="section-head">
+            <div><p class="section-kicker">02 · Maintenance control</p><h2 id="automation-title">自动化维护控制面</h2></div>
+            <p class="section-note">事件先提醒，低成本元数据可以自动采集，高消耗谱系和源码审计只生成计划。一键应用必须经过明确批准并保留回滚点。</p>
+          </div>
+          <div class="automation-shell">
+            <div class="automation-summary" id="automation-summary"></div>
+            <div class="automation-grid" id="automation-grid"></div>
+            <div class="automation-note" id="automation-note">自动化策略加载中。</div>
           </div>
         </section>
 
@@ -532,7 +568,7 @@
 
         <section class="section" id="projects" aria-labelledby="projects-title">
           <div class="section-head">
-            <div><p class="section-kicker">02 · Official upstreams</p><h2 id="projects-title">首批官方号池项目</h2></div>
+            <div><p class="section-kicker">03 · Official upstreams</p><h2 id="projects-title">首批官方号池项目</h2></div>
             <p class="section-note">仅列当前台账中的官方 upstream root 和官方 CLI relay。版本和活跃度来自最近一次公开 GitHub 采集。</p>
           </div>
           <div class="project-grid" id="project-grid"></div>
@@ -540,7 +576,7 @@
 
         <section class="section" id="taxonomy" aria-labelledby="taxonomy-title">
           <div class="section-head">
-            <div><p class="section-kicker">03 · Research lineage</p><h2 id="taxonomy-title">三层研究谱系</h2></div>
+            <div><p class="section-kicker">04 · Research lineage</p><h2 id="taxonomy-title">三层研究谱系</h2></div>
             <p class="section-note">每个第二层节点都挂在第一层核心下面，每个第三层节点都挂在第二层管理器下面。跨多个父节点的扩展会在当前归属后标注适用范围。</p>
           </div>
           <div class="taxonomy-shell">
@@ -555,7 +591,7 @@
 
         <section class="section" id="combinations" aria-labelledby="combinations-title">
           <div class="section-head">
-            <div><p class="section-kicker">04 · Combination ledger</p><h2 id="combinations-title">部署组合台账</h2></div>
+            <div><p class="section-kicker">05 · Combination ledger</p><h2 id="combinations-title">部署组合台账</h2></div>
             <p class="section-note">同一核心和同一管理器只保留一个组合。CPAMP 模式、Home 存储方式、插件和桌面伴侣进入变体或扩展层。</p>
           </div>
           <div class="deployment-main combination-ledger">
@@ -568,7 +604,7 @@
 
         <section class="section" id="deployment" aria-labelledby="deployment-title">
           <div class="section-head">
-            <div><p class="section-kicker">05 · First wave</p><h2 id="deployment-title">首波部署规划</h2></div>
+            <div><p class="section-kicker">06 · First wave</p><h2 id="deployment-title">首波部署规划</h2></div>
             <p class="section-note">第一波按一项目一容器隔离，导航链接直接进入对应管理面。账号登录和测试由各项目自己的界面完成。</p>
           </div>
           <div class="deployment">
@@ -595,7 +631,7 @@
 
         <section class="section" id="boundary" aria-labelledby="boundary-title">
           <div class="section-head">
-            <div><p class="section-kicker">06 · Guardrails</p><h2 id="boundary-title">研究边界</h2></div>
+            <div><p class="section-kicker">07 · Guardrails</p><h2 id="boundary-title">研究边界</h2></div>
             <p class="section-note">页面把源码、容器运行和 provider 状态分开显示，管理入口可用不等于账号已登录或 provider 已接受。</p>
           </div>
           <div class="boundary">
@@ -647,6 +683,15 @@
       "../research_lab/antigravity_pool/ledger/research-taxonomy.json",
       "research-taxonomy.json"
     ];
+    const automationSummary = document.querySelector("#automation-summary");
+    const automationGrid = document.querySelector("#automation-grid");
+    const automationNote = document.querySelector("#automation-note");
+    const automationSourceCandidates = [
+      "../research_lab/antigravity_pool/ledger/automation-policy.json",
+      "automation-policy.json"
+    ];
+    const automationModeLabels = { automatic: "自动", prepare_only: "只生成计划", manual: "人工批准", disabled: "关闭" };
+    const automationQuotaLabels = { none: "不消耗 API", low: "低消耗", event_scoped: "按事件", guarded: "受控", manual: "手动", blocked: "阻断" };
     // Embedded baseline keeps the table visible when index.html is opened directly.
     const taxonomyFallback = {"schema_version":"1.0","observed_at":"2026-12-31T05:21:19Z","definition":"三层研究谱系。第一层记录 CPA 核心谱系，第二层记录归属于第一层的管理器和行为控制面，第三层记录归属于第二层的界面、部署变体、策略和运维工具。","relationship_rule":"每个第二层节点必须有 parent_id 指向第一层。每个第三层节点必须有 parent_id 指向第二层。跨多个父节点的扩展使用 also_applies_to 记录附加关系。","levels":[{"id":"L1","label":"第一层","kind":"core_line","nodes":[{"id":"core-cliproxyapi","name":"CLIProxyAPI","repo":"router-for-me/CLIProxyAPI","repo_url":"https://github.com/router-for-me/CLIProxyAPI","status":"baseline","evidence":"source_verified","runtime_effect":"CPA 上游网关核心、凭据加载和原生调度基线","component_id":"cliproxyapi-core","observed":{"component_id":"cliproxyapi-core","name":"CLIProxyAPI","repo":"router-for-me/CLIProxyAPI","kind":"core","tracking_state":"source_audited","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"core-cpa-lts","name":"CPA Core LTS + CPA Panel LTS","repo":"BlueSkyXN/CPA-Core-LTS","repo_url":"https://github.com/BlueSkyXN/CPA-Core-LTS","paired_repo":"https://github.com/BlueSkyXN/CPA-Panel-LTS","status":"candidate","evidence":"source_found","runtime_effect":"独立核心 fork 和匹配面板，可能改变统计、兼容和错误路径","component_id":"cpa-core-lts","component_ids":["cpa-core-lts","cpa-panel-lts"],"observed":{"component_id":"cpa-panel-lts","name":"CPA Panel LTS","repo":"BlueSkyXN/CPA-Panel-LTS","kind":"manager","tracking_state":"source_found","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"core-cliproxy-rs-watch","name":"cliproxy-rs Rust 移植线","repo":"router-for-me/CLIProxyAPI discussion 6358","repo_url":"https://github.com/router-for-me/CLIProxyAPI/discussions/6358","status":"watch","evidence":"partial_source_evidence","runtime_effect":"移植核心，Home 模式和 Antigravity 能力仍需完成复核"},{"id":"core-omniroute","name":"OmniRoute","repo":"cheaper-inference/OmniRoute","repo_url":"https://github.com/cheaper-inference/OmniRoute","status":"candidate","evidence":"readme_and_github_api","runtime_effect":"TypeScript gateway fork with quota-aware routing and fallback. README relates it to 9router and CLIProxyAPI.","relation_type":"derived_from_9router_and_implementation_source_cliproxyapi","family_id":"router9","license_status":"confirmed_mit","observed_at":"2026-12-31T05:21:19Z"},{"id":"core-9router","name":"9router","repo":"decolua/9router","repo_url":"https://github.com/decolua/9router","status":"candidate","evidence":"readme_and_github_api","runtime_effect":"Independent AI router with multi-provider fallback. README identifies OmniRoute as a full-featured TypeScript fork.","relation_type":"lineage_anchor_for_omniroute","family_id":"router9","license_status":"confirmed_mit","observed_at":"2026-12-31T05:21:19Z"},{"id":"core-sub2api","name":"Sub2API","repo":"Wei-Shaw/sub2api","repo_url":"https://github.com/Wei-Shaw/sub2api","status":"candidate","evidence":"readme_and_github_api","runtime_effect":"Subscription quota distribution gateway with Antigravity endpoints, provider pools and failover.","relation_type":"independent_core_candidate","family_id":"sub2api","license_status":"confirmed_lgpl_3_0","observed_at":"2026-12-31T05:21:19Z"},{"id":"core-magpie","name":"magpie","repo":"yetone/magpie","repo_url":"https://github.com/yetone/magpie","status":"candidate","evidence":"assumed_repo_readme_and_github_api","runtime_effect":"Subscription pool and local gateway candidate with quota and route-group behavior. Identity is assumed from the project name.","relation_type":"independent_core_candidate_identity_assumed","family_id":"magpie","license_status":"confirmed_mit_assumed_repo","identity_assumption":"用户项目名暂按 yetone/magpie，待确认","observed_at":"2026-12-31T05:21:19Z"},{"id":"core-antigravity-manager","name":"Antigravity-Manager","repo":"lbjlaq/Antigravity-Manager","repo_url":"https://github.com/lbjlaq/Antigravity-Manager","status":"candidate","evidence":"readme_and_github_api","runtime_effect":"Desktop account manager and local API gateway with quota-aware routing. Desktop, headless, Docker and Termux boundaries need source review.","relation_type":"independent_gateway_candidate","family_id":"antigravity_manager","license_status":"pending_api_noassertion","observed_at":"2026-12-31T05:21:19Z"},{"id":"core-aiclient2api","name":"AIClient2API","repo":"justlovemaki/AIClient2API","repo_url":"https://github.com/justlovemaki/AIClient2API","status":"candidate","evidence":"readme_and_github_api","runtime_effect":"Multi-protocol provider-pool proxy with smart routing and automatic failover. Fingerprint-bypass claims stay outside deployable OAEI scope.","relation_type":"independent_core_candidate_boundary_review","family_id":"aiclient2api","license_status":"confirmed_gpl_3_0","observed_at":"2026-12-31T05:21:19Z"},{"id":"core-claude-relay-service","name":"claude-relay-service（历史前身）","repo":"Wei-Shaw/claude-relay-service","repo_url":"https://github.com/Wei-Shaw/claude-relay-service","status":"historical","evidence":"readme_and_github_api","runtime_effect":"CRS historical gateway predecessor. README directs migration to CRS 2.0, Sub2API, so it remains a family member rather than a new active architecture.","relation_type":"historical_predecessor_of_core-sub2api","family_id":"sub2api","license_status":"confirmed_mit","observed_at":"2026-12-31T05:21:19Z"}]},{"id":"L2","label":"第二层","kind":"behavior_control","nodes":[{"id":"manager-native","parent_id":"core-cliproxyapi","name":"CPA 内置管理面","repo":"router-for-me/CLIProxyAPI","repo_url":"https://github.com/router-for-me/CLIProxyAPI","status":"control","evidence":"source_verified","runtime_effect":"作为账号加载、OAuth 刷新和请求调度的基准组","component_id":"cliproxyapi-native-panel","observed":{"component_id":"cliproxyapi-native-panel","name":"CPA bundled management panel","repo":"router-for-me/CLIProxyAPI","kind":"manager","tracking_state":"runtime_verified","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"manager-legacy","parent_id":"core-cliproxyapi","name":"CPA-Manager Legacy","repo":"seakee/CPA-Manager","repo_url":"https://github.com/seakee/CPA-Manager","status":"maintenance_hold","evidence":"source_found","runtime_effect":"独立账号管理路径，处于维护冻结，保留历史兼容对照","component_id":"cpa-manager-legacy","observed":{"component_id":"cpa-manager-legacy","name":"CPA-Manager","repo":"seakee/CPA-Manager","kind":"manager","tracking_state":"maintenance_hold","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"manager-cpamp-server","parent_id":"core-cliproxyapi","name":"CPA Manager Plus Manager Server","repo":"seakee/CPA-Manager-Plus","repo_url":"https://github.com/seakee/CPA-Manager-Plus","status":"candidate","evidence":"source_verified","runtime_effect":"中央队列、账号分发和管理服务，可能改变请求排队和账号选择","component_id":"cpamp-manager-server","observed":{"component_id":"cpamp-manager-server","name":"CPA Manager Plus Manager Server","repo":"seakee/CPA-Manager-Plus","kind":"manager","tracking_state":"source_found","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"manager-dashboard","parent_id":"core-cliproxyapi","name":"CPA-Dashboard","repo":"dongshuyan/CPA-Dashboard","repo_url":"https://github.com/dongshuyan/CPA-Dashboard","status":"candidate","evidence":"source_found","runtime_effect":"账号、配额、刷新并发和 401 重新登录控制","component_id":"cpa-dashboard","observed":{"component_id":"cpa-dashboard","name":"CPA-Dashboard","repo":"dongshuyan/CPA-Dashboard","kind":"manager","tracking_state":"source_found","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"manager-home-hmc","parent_id":"core-cliproxyapi","name":"CPA Home + HMC","repo":"router-for-me/CLIProxyAPIHome","repo_url":"https://github.com/router-for-me/CLIProxyAPIHome","status":"candidate","evidence":"source_verified","runtime_effect":"凭据并发限制、中央调度和多节点分发控制","component_id":"home-management-center","observed":{"component_id":"home-management-center","name":"Home Management Center","repo":"router-for-me/Home-Management-Center","kind":"home_frontend","tracking_state":"source_found","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"},"component_ids":["cliproxyapi-home","home-management-center"]},{"id":"manager-antigravity-priority","parent_id":"core-cliproxyapi","name":"antigravity-priority 调度扩展","repo":"ygq-future/antigravity-priority","repo_url":"https://github.com/ygq-future/antigravity-priority","status":"candidate","evidence":"source_found","runtime_effect":"配额探测、优先级选择和写回，作为行为扩展挂接到多个管理器","also_applies_to":["manager-cpamp-server","manager-dashboard","manager-home-hmc"],"component_id":"antigravity-priority","observed":{"component_id":"antigravity-priority","name":"antigravity-priority","repo":"ygq-future/antigravity-priority","kind":"plugin","tracking_state":"source_found","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"manager-cockpit-tools","parent_id":"core-cliproxyapi","name":"cockpit-tools 控制面候选","repo":"jlcodes99/cockpit-tools","repo_url":"https://github.com/jlcodes99/cockpit-tools","status":"candidate","evidence":"readme_and_github_api","runtime_effect":"Multi-account, quota-monitoring, wake-up and multi-instance controls may change authentication and admission behavior. Direct dependency on CLIProxyAPI remains pending.","also_applies_to":["core-antigravity-manager"],"relation_type":"control_plane_candidate","license_status":"source_declared_cc_by_nc_sa_4_0","observed_at":"2026-12-31T05:21:19Z"}]},{"id":"L3","label":"第三层","kind":"overlay_variant","nodes":[{"id":"variant-cpamp-panel","parent_id":"manager-cpamp-server","name":"CPA Manager Plus Panel Mode","repo":"seakee/CPA-Manager-Plus","repo_url":"https://github.com/seakee/CPA-Manager-Plus","status":"variant","evidence":"source_verified","runtime_effect":"主要是 CPA 管理面板，独立调度变化有限","component_id":"cpamp-panel-mode","observed":{"component_id":"cpamp-panel-mode","name":"CPA Manager Plus panel mode","repo":"seakee/CPA-Manager-Plus","kind":"manager","tracking_state":"source_found","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"variant-home-embedded-hmc","parent_id":"manager-home-hmc","name":"Home 内嵌 HMC","repo":"router-for-me/CLIProxyAPIHome","repo_url":"https://github.com/router-for-me/CLIProxyAPIHome","status":"variant","evidence":"source_verified","runtime_effect":"HMC 打包方式变体"},{"id":"variant-home-separate-hmc","parent_id":"manager-home-hmc","name":"Home 独立 HMC","repo":"router-for-me/CLIProxyAPIHome","repo_url":"https://github.com/router-for-me/CLIProxyAPIHome","status":"variant","evidence":"source_verified","runtime_effect":"HMC 前端拆分变体"},{"id":"variant-home-sqlite","parent_id":"manager-home-hmc","name":"Home local SQLite","repo":"router-for-me/CLIProxyAPIHome","repo_url":"https://github.com/router-for-me/CLIProxyAPIHome","status":"variant","evidence":"source_found","runtime_effect":"单节点存储变体"},{"id":"variant-home-sqlite-cluster","parent_id":"manager-home-hmc","name":"Home SQLite cluster","repo":"router-for-me/CLIProxyAPIHome","repo_url":"https://github.com/router-for-me/CLIProxyAPIHome","status":"variant","evidence":"source_found","runtime_effect":"集群存储变体，需要单独验证锁和恢复"},{"id":"variant-home-postgres-cluster","parent_id":"manager-home-hmc","name":"Home PostgreSQL cluster","repo":"router-for-me/CLIProxyAPIHome","repo_url":"https://github.com/router-for-me/CLIProxyAPIHome","status":"variant","evidence":"source_found","runtime_effect":"多节点存储变体，需要单独验证锁和一致性"},{"id":"overlay-key-billing","parent_id":"manager-native","name":"cpa-plugin-key-billing","repo":"haowang02/cpa-plugin-key-billing","repo_url":"https://github.com/haowang02/cpa-plugin-key-billing","status":"overlay","evidence":"source_found","runtime_effect":"客户端 API Key 限额和访问策略","also_applies_to":["manager-cpamp-server"],"component_id":"cpa-plugin-key-billing","observed":{"component_id":"cpa-plugin-key-billing","name":"cpa-plugin-key-billing","repo":"haowang02/cpa-plugin-key-billing","kind":"plugin","tracking_state":"source_found","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"overlay-credential-converter","parent_id":"manager-native","name":"antigravity-cpa-converter","repo":"connectedGraph/antigravity-cpa-converter","repo_url":"https://github.com/connectedGraph/antigravity-cpa-converter","status":"overlay","evidence":"source_found","runtime_effect":"凭据格式转换，不负责调度","component_id":"antigravity-cpa-converter","observed":{"component_id":"antigravity-cpa-converter","name":"antigravity-cpa-converter","repo":"connectedGraph/antigravity-cpa-converter","kind":"utility","tracking_state":"source_found","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"companion-zero-limit","parent_id":"manager-dashboard","name":"ZeroLimit","repo":"0xtbug/zero-limit","repo_url":"https://github.com/0xtbug/zero-limit","status":"companion","evidence":"source_found","runtime_effect":"桌面配额观察和本地代理控制","also_applies_to":["manager-native","manager-cpamp-server"],"component_id":"zero-limit","observed":{"component_id":"zero-limit","name":"ZeroLimit","repo":"0xtbug/zero-limit","kind":"monitor","tracking_state":"source_found","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"companion-quotio","parent_id":"manager-dashboard","name":"Quotio","repo":"nguyenphutrong/quotio","repo_url":"https://github.com/nguyenphutrong/quotio","status":"companion","evidence":"source_found","runtime_effect":"本地配额、账号和 CLIProxyAPI 运维入口","also_applies_to":["manager-native","manager-cpamp-server"],"component_id":"quotio","observed":{"component_id":"quotio","name":"Quotio","repo":"nguyenphutrong/quotio","kind":"monitor","tracking_state":"source_found","activity":{"stars":null,"forks":null,"head_commit":null,"last_push_at":null,"metadata_score":null},"collection_status":null,"observed_at":"2026-12-31T05:21:19Z"}},{"id":"overlay-usage-keeper","parent_id":"manager-native","name":"cpa-usage-keeper","repo":"Willxup/cpa-usage-keeper","repo_url":"https://github.com/Willxup/cpa-usage-keeper","status":"overlay","evidence":"source_found","runtime_effect":"SQLite 用量持久化和报表观察"},{"id":"overlay-balance-monitor","parent_id":"manager-dashboard","name":"dsh-balance-monitor","repo":"alanzhao0128/dsh-balance-monitor","repo_url":"https://github.com/alanzhao0128/dsh-balance-monitor","status":"overlay","evidence":"source_found","runtime_effect":"配额、余额和健康状态观察"}]}],"pending_nodes":[{"id":"pending-cpa-deck","level":"L2","parent_id":"core-cliproxyapi","name":"CPA Deck","source_url":"https://github.com/router-for-me/CLIProxyAPI/blob/main/README.md","status":"repo_identity_pending","reason":"上游 README 有项目描述，但准确仓库、源码入口和许可证尚未完成复核"},{"id":"pending-opencode-antigravity-auth","level":"L2","parent_id":"core-cliproxyapi","candidate_parent_id":"core-cliproxyapi","name":"opencode-antigravity-auth","repo":"NoeFabris/opencode-antigravity-auth","repo_url":"https://github.com/NoeFabris/opencode-antigravity-auth","status":"repo_identity_pending","evidence":"readme_and_github_api","reason":"项目身份暂按 NoeFabris/opencode-antigravity-auth。它是 OpenCode 的 Antigravity OAuth 插件，但没有证据确认其属于 CLIProxyAPI、Sub2API 或 Antigravity-Manager，parent_id 只是待核验的候选父级，不代表已确认归属。另有 cortexkit/antigravity-auth 相关仓库需要区分。","identity_assumption":"用户项目名暂按 NoeFabris/opencode-antigravity-auth，待确认","observed_at":"2026-12-31T05:21:19Z"}],"dynamic_updates":{"relationship_records":[{"relationship_id":"rel-omniroute-9router-derived-fork","relation_type":"derived_from","status":"observed","from_project_id":"omniroute","from_repo":"cheaper-inference/OmniRoute","to_project_id":"router9","to_repo":"decolua/9router","observed_at":"2026-12-31T05:21:19Z","notes":"OmniRoute README describes the project as a fork of 9router. This is a source-lineage relation, separate from GitHub fork metadata."},{"relationship_id":"rel-omniroute-cliproxyapi-implementation-source","relation_type":"implementation_source","status":"observed","from_project_id":"omniroute","from_repo":"cheaper-inference/OmniRoute","to_project_id":"cliproxyapi","to_repo":"router-for-me/CLIProxyAPI","observed_at":"2026-12-31T05:21:19Z","notes":"OmniRoute README describes a TypeScript port of CLIProxyAPI. This is an implementation-source relation, not a GitHub parent relation."},{"relationship_id":"rel-crs-sub2api-historical-predecessor","relation_type":"historical_predecessor","status":"observed","from_project_id":"claude_relay_service","from_repo":"Wei-Shaw/claude-relay-service","to_project_id":"sub2api","to_repo":"Wei-Shaw/sub2api","observed_at":"2026-12-31T05:21:19Z","notes":"CRS README directs users to the new generation CRS 2.0, sub2api. Keep the predecessor in the Sub2API family and avoid duplicate architecture counts."},{"relationship_id":"rel-cockpit-tools-cliproxyapi-reference","relation_type":"references","status":"observed","from_project_id":"cockpit_tools","from_repo":"jlcodes99/cockpit-tools","to_project_id":"cliproxyapi","to_repo":"router-for-me/CLIProxyAPI","observed_at":"2026-12-31T05:21:19Z","notes":"cockpit-tools README references CLIProxyAPI. Direct runtime dependency remains pending source verification."},{"relationship_id":"rel-cockpit-tools-antigravity-manager-reference","relation_type":"references","status":"observed","from_project_id":"cockpit_tools","from_repo":"jlcodes99/cockpit-tools","to_project_id":"antigravity_manager","to_repo":"lbjlaq/Antigravity-Manager","observed_at":"2026-12-31T05:21:19Z","notes":"cockpit-tools README references Antigravity-Manager. This does not establish a parent-child implementation relationship."},{"relationship_id":"rel-opencode-auth-identity-assumption","relation_type":"identity_assumption","status":"pending","from_project_id":"opencode_antigravity_auth","from_repo":"NoeFabris/opencode-antigravity-auth","to_project_id":null,"to_repo":"cortexkit/antigravity-auth","observed_at":"2026-12-31T05:21:19Z","notes":"The user supplied a project name only. No fork, transfer or merge evidence was found between the assumed NoeFabris repository and the cortexkit package."}],"relationship_summary":{"total":6,"observed":5,"pending":1,"source":"lineage.json.relationship_records","observed_at":"2026-12-31T05:21:19Z"}}};
 
@@ -774,6 +819,56 @@
 
     loadTaxonomy();
     window.setInterval(loadTaxonomy, 60_000);
+
+    function renderAutomation(policy) {
+      const jobs = policy.jobs || [];
+      const enabled = jobs.filter((job) => job.enabled).length;
+      const guarded = jobs.filter((job) => ["prepare_only", "manual"].includes(job.default_mode)).length;
+      const disabled = jobs.filter((job) => job.default_mode === "disabled").length;
+      const automaticRequests = jobs.filter((job) => job.enabled && job.default_mode === "automatic")
+        .reduce((total, job) => total + (Number(job.estimated_api_requests) || 0), 0);
+      automationSummary.innerHTML = `
+        <div class="automation-stat"><strong>${enabled}</strong><span>默认开启任务</span></div>
+        <div class="automation-stat"><strong>${guarded}</strong><span>需计划或批准</span></div>
+        <div class="automation-stat"><strong>${disabled}</strong><span>明确关闭任务</span></div>
+        <div class="automation-stat"><strong>${automaticRequests}</strong><span>开启任务每轮估算 API 请求</span></div>
+      `;
+      automationGrid.innerHTML = jobs.map((job) => {
+        const mode = job.default_mode || "disabled";
+        const badgeClass = mode === "disabled" ? "off" : (["prepare_only", "manual"].includes(mode) ? "guard" : "");
+        const cardClass = mode === "disabled" ? "is-disabled" : (["prepare_only", "manual"].includes(mode) ? "is-guarded" : "");
+        const estimate = job.estimated_api_requests == null ? "不设上限" : `${job.estimated_api_requests} / 轮`;
+        const command = `python3 research_lab/antigravity_pool/scripts/automation_plan.py --job ${job.id} --json`;
+        return `<article class="automation-card ${cardClass}">
+          <div class="automation-card-top"><div><h3>${escapeHtml(job.name)}</h3><div class="automation-id">${escapeHtml(job.id)}</div></div><span class="automation-badge ${badgeClass}">${escapeHtml(automationModeLabels[mode] || mode)}</span></div>
+          <div class="automation-meta"><div><span>额度级别</span><strong>${escapeHtml(automationQuotaLabels[job.quota_class] || job.quota_class || "—")}</strong></div><div><span>网络请求</span><strong>${job.network_required ? escapeHtml(estimate) : "0 / 轮"}</strong></div><div><span>触发方式</span><strong>${escapeHtml(job.trigger || "—")}</strong></div></div>
+          <p>${escapeHtml(job.action || "")}${job.reason_for_guard ? `。${escapeHtml(job.reason_for_guard)}` : ""}</p>
+          <div class="automation-command">计划命令 · ${escapeHtml(command)}</div>
+        </article>`;
+      }).join("");
+      const auth = policy.credentials || {};
+      automationNote.textContent = `策略 ${policy.policy_id || "未标记"} · 服务器 GitHub 认证 ${auth.server_auth_status === "configured" ? "已配置" : "需回读"} · 全量递归 Fork 扫描和全局代码搜索保持关闭。当前页面生成维护计划，不直接执行发布。`;
+      document.documentElement.dataset.automationState = "loaded";
+    }
+
+    async function loadAutomationPolicy() {
+      const errors = [];
+      for (const source of automationSourceCandidates) {
+        try {
+          const response = await fetch(source, { cache: "no-store" });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          renderAutomation(await response.json());
+          return;
+        } catch (error) {
+          errors.push(`${source}: ${error.message}`);
+        }
+      }
+      automationNote.textContent = `自动化策略加载失败。${errors.join(" · ")}`;
+      document.documentElement.dataset.automationState = "error";
+    }
+
+    loadAutomationPolicy();
+    window.setInterval(loadAutomationPolicy, 60_000);
 
     const projectGrid = document.querySelector("#project-grid");
     const deployTableBody = document.querySelector("#deploy-table-body");
