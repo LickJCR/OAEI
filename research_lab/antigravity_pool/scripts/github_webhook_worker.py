@@ -47,7 +47,6 @@ def process(database: sqlite3.Connection, ledger_dir: Path, limit: int) -> tuple
     ).fetchall()
     applied = 0
     failed = 0
-    taxonomy_dirty = False
     for delivery_id, event_name, repo, _status, attempts in rows:
         if repo not in tracked:
             database.execute("UPDATE deliveries SET status='ignored', attempts=attempts+1 WHERE delivery_id=?", (delivery_id,))
@@ -60,6 +59,7 @@ def process(database: sqlite3.Connection, ledger_dir: Path, limit: int) -> tuple
         environment = os.environ.copy()
         try:
             subprocess.run(command, check=True, text=True, capture_output=True, env=environment, timeout=120)
+            reconcile_taxonomy(ledger_dir)
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
             message = str(exc)[:500]
             next_status = "failed" if attempts + 1 >= 3 else "queued"
@@ -74,10 +74,7 @@ def process(database: sqlite3.Connection, ledger_dir: Path, limit: int) -> tuple
             (delivery_id,),
         )
         applied += 1
-        taxonomy_dirty = True
     database.commit()
-    if taxonomy_dirty:
-        reconcile_taxonomy(ledger_dir)
     return applied, failed
 
 
