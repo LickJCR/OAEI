@@ -23,8 +23,16 @@ map "$oaei_port:$request_method:$uri" $oaei_icon {
     18504:GET:/favicon.ico 1;
     18516:GET:/favicon.ico 1;
 }
+# Only allow fingerprinted R3 bundles already declared immutable by Next.js.
+# An empty first field means the upstream response did not set a cookie.
+map "$upstream_http_set_cookie:$upstream_http_content_type:$upstream_http_cache_control" $oaei_r3_cache {
+    default "no-store";
+    "~^:(application/javascript|text/css)(;[^:]*)?:public, max-age=[0-9]+, immutable$" "private, max-age=604800, immutable";
+}
 map "$oaei_port:$status:$uri" $oaei_cache {
     default "no-store";
+    "~^18517:200:/_next/static/chunks/([a-zA-Z0-9_()-]+/)*[a-zA-Z0-9_~-]+-[a-f0-9]{16}[.]js$" $oaei_r3_cache;
+    "~^18517:200:/_next/static/css/[a-f0-9]{16}[.]css$" $oaei_r3_cache;
     "~^185(03|09|14):200:/(console/)?assets/[a-zA-Z0-9._-]+-[a-zA-Z0-9_-]{8,}[.](js|css)$" "private, max-age=604800, immutable";
 }
 """

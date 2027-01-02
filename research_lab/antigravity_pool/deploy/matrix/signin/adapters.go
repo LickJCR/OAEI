@@ -161,7 +161,12 @@ func (s *service) signin(w http.ResponseWriter, r *http.Request, g group, sessio
 		return false
 	}
 	if g.N == 10 || g.N == 11 || g.N == 17 {
-		const name, target = "auth_token", "/dashboard"
+		const name = "auth_token"
+		target := "/dashboard"
+		if g.N == 17 {
+			// R3 immediately navigates away from /dashboard after hydration.
+			target = "/home"
+		}
 		for _, c := range res.Cookies() {
 			if c.Name != name || c.Value == "" || c.MaxAge < 0 || c.Value == g.Secret {
 				continue

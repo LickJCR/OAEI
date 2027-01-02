@@ -226,6 +226,10 @@ func TestNativeProtocols(t *testing.T) {
 		}
 		res := s.send(t, r, want)
 		if n == 10 || n == 11 || n == 17 {
+			landing := map[int]string{10: "/dashboard", 11: "/dashboard", 17: "/home"}
+			if res.Header.Get("Location") != landing[n] {
+				t.Fatal("wrong landing page")
+			}
 			cc := res.Cookies()[1]
 			if cc.Domain != "" || !cc.HttpOnly || !cc.Secure || cc.Path != "/" {
 				t.Fatal("unsafe native cookie")

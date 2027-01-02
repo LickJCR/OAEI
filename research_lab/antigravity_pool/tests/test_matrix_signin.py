@@ -1,5 +1,6 @@
 """Check the actual edge generator and its allow list against the ledger."""
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -95,6 +96,28 @@ class MatrixSignInTests(unittest.TestCase):
         self.assertNotIn("login.py", conf)
         with self.assertRaises(ValueError):
             attach(conf)
+
+    def test_only_fingerprinted_r3_scripts_and_css_may_use_private_cache(self):
+        conf = self.generate("live").stdout
+        paths = re.findall(r'"~([^"]+)" \$oaei_r3_cache;', conf)
+        self.assertEqual(len(paths), 2)
+        static = "/_next/static"
+        js = f"{static}/chunks/app/(dashboard)/home/page-330340285740cbb3.js"
+        css = f"{static}/css/bee2a8c10a5c4bed.css"
+
+        def eligible(key):
+            return any(re.fullmatch(p, key) for p in paths)
+
+        self.assertTrue(eligible("18517:200:" + js))
+        self.assertTrue(eligible("18517:200:" + css))
+        for key in ("18510:200:" + js, "18517:401:" + js, "18517:200:/home", "18517:200:/api/keys",
+                    "18517:200:/_oaei/copy", f"18517:200:{static}/chunks/main.js", "18517:200:" + js + ".map"):
+            self.assertFalse(eligible(key))
+        header = re.search(r'"~([^\n"]+immutable\$)" "private, max-age=604800, immutable";', conf)[1]
+        good = ":application/javascript; charset=UTF-8:public, max-age=31536000, immutable"
+        self.assertRegex(good, header)
+        for value in ("cookie=foo" + good, good.replace("javascript", "json"), good.replace("public", "private")):
+            self.assertNotRegex(value, header)
 
     def test_rejects_unverified_gateway_and_mismatched_audit(self):
         with self.assertRaises(ValueError):
