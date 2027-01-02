@@ -9,6 +9,8 @@ import re
 import secrets
 import socket
 import subprocess
+import time
+from http.client import HTTPConnection, HTTPException
 from pathlib import Path
 
 PORTS = range(18501, 18517)
@@ -23,6 +25,126 @@ ASSETS = {
 
 def read(path):
     return json.loads(path.read_text())
+
+
+def priority_config(settings):
+    # The plugin host re-encodes flow mappings as YAML, while Priority
+    # interprets a leading "{" as strict JSON. Keep nested maps in block form.
+    def block(mapping, indent=""):
+        for key, value in mapping.items():
+            if not re.fullmatch(r"[a-z][a-z0-9-]*", key):
+                raise ValueError("Unexpected CPA configuration key")
+            field = f"{indent}{key}:"
+            if isinstance(value, dict) and value:
+                yield field
+                yield from block(value, indent + "  ")
+            else:
+                yield field + " " + json.dumps(value, ensure_ascii=False)
+
+    return "\n".join(block(settings)) + "\n"
+
+
+def omni_upstream(target):
+    # Apply to every route through group 10, including newly issued client keys.
+    # Never replay a POST (an upstream may already have accepted it).
+    return (
+        f"reverse_proxy app:{target} {{\n"
+        "    header_up X-OmniRoute-No-Log true\n"
+        "    health_uri /api/health/ping\n"
+        "    health_interval 10s\n"
+        "    health_timeout 4s\n"
+        "    health_fails 2\n"
+        "    lb_try_duration 5s\n"
+        "    lb_try_interval 250ms\n"
+        "    lb_retry_match {\n"
+        "      method GET HEAD OPTIONS\n"
+        "    }\n"
+        "  }"
+    )
+
+
+def apply_policy(number, admin):
+    """Publish the group settings via local management APIs, never through a redirect."""
+    if number not in (6, 10, 14):
+        raise ValueError("No runtime policy for this group")
+    port = 18500 + number
+    headers = {"Content-Type": "application/json", "Origin": f"http://127.0.0.1:{port}"}
+    if number in (6, 14):
+        headers["Authorization"] = "Bearer " + admin
+
+    def request(path, body=None, method=None):
+        conn = HTTPConnection("127.0.0.1", port, timeout=15)
+        try:
+            conn.request(
+                method or ("GET" if body is None else "POST"),
+                path,
+                None if body is None else json.dumps(body),
+                headers,
+            )
+            res = conn.getresponse()
+            data = res.read()
+            if res.status not in (200, 204):
+                raise ValueError(f"Group {number} {path} returned {res.status}")
+            if path == "/api/auth/login":
+                headers["Cookie"] = res.getheader("Set-Cookie", "").split(";")[0]
+                if not headers["Cookie"]:
+                    raise ValueError("Missing OmniRoute session")
+            return json.loads(data) if data and path != "/health" else {}
+        finally:
+            conn.close()
+
+    # Allow slow starts, but never retry a management login or mutation.
+    deadline = time.monotonic() + 60
+    while time.monotonic() <= deadline:
+        try:
+            if number == 6:
+                prefix = "/v0/management/plugins/antigravity-priority/"
+                for name in ("runtime-config", "diagnostics"):
+                    data = request(prefix + name)
+                    if not data or not isinstance(data, dict):
+                        raise ValueError("Invalid Priority management response")
+                return
+            if number == 14:
+                request("/health")
+                break
+            if request("/api/health/ping").get("status") == "ok":
+                request("/v1/chat/completions", method="OPTIONS")
+                break
+        except (OSError, HTTPException, ValueError):
+            pass
+        time.sleep(1)
+    else:
+        raise ValueError(f"Group {number} not ready")
+
+    if number == 14:
+        request("/api/proxy/monitor/toggle", {"enabled": False})
+        return
+
+    policy = read(Path(__file__).resolve().parent / "offline" / "policy.json")
+    request("/api/auth/login", {"password": admin})
+    try:
+        previous = request("/api/resilience")
+        if request("/api/logs/detail", {"enabled": False}).get("enabled") is not False:
+            raise ValueError("OmniRoute detail capture not disabled")
+        request("/api/resilience", policy, "PATCH")
+        actual = request("/api/resilience")
+
+        def includes(state, wanted):
+            if isinstance(wanted, dict):
+                return all(includes(state[k], v) for k, v in wanted.items())
+            return state == wanted
+
+        if not includes(actual, policy) or (
+            previous["requestQueue"]["requestsPerMinute"] != actual["requestQueue"]["requestsPerMinute"]
+        ):
+            raise ValueError("Unexpected OmniRoute settings")
+
+    finally:
+        request("/api/auth/logout", {})
+    # A startup check, never a delay or a replay on a user's generation request.
+    time.sleep(2.5)
+    if request("/api/health/ping").get("status") != "ok":
+        raise ValueError("OmniRoute did not stay ready")
 
 
 def save(path, data, mode=0o600):
@@ -181,6 +303,7 @@ def provision(group, lock):
             "oauth": {"auth-dir": "/root/.cli-proxy-api"},
         }
 
+    restart_priority = False
     if number in (1, 2, 4, 6, 8):
         panel = number in (1, 6, 8)
         settings = cpa_config(panel)
@@ -207,7 +330,10 @@ def provision(group, lock):
                 "dir": "plugins",
                 "configs": {"antigravity-priority": {"enabled": True}},
             }
-        save(folder / "config.yaml", settings)
+        config_path = folder / "config.yaml"
+        config_data = priority_config(settings) if number == 6 else settings
+        restart_priority = number == 6 and config_path.exists() and config_path.read_text() != config_data
+        save(config_path, config_data)
         add(
             "app" if panel else "cpa",
             "08" if number == 8 else "01",
@@ -454,11 +580,14 @@ def provision(group, lock):
         if not (folder / "gate.hash").exists():
             save(folder / "gate.hash", bcrypt.hashpw(admin.encode(), bcrypt.gensalt()).decode())
         gate = "basic_auth {\n    admin " + (folder / "gate.hash").read_text() + "\n  }"
+    upstream = omni_upstream(target) if number == 10 else f"reverse_proxy app:{target}"
     caddy = (
         "{\n  admin off\n  auto_https off\n  persist_config off\n}\n:8080 {\n"
-        f"  header X-OAEI-Group {code}\n  {gate}\n  reverse_proxy app:{target}\n}}\n"
+        f"  header X-OAEI-Group {code}\n  {gate}\n  {upstream}\n}}\n"
     )
-    save(folder / "entry.Caddyfile", caddy, 0o644)
+    entry_path = folder / "entry.Caddyfile"
+    replaced = number == 10 and entry_path.is_file() and entry_path.read_text() != caddy
+    save(entry_path, caddy, 0o644)
     add(
         "entry",
         "entry",
@@ -497,6 +626,13 @@ def provision(group, lock):
         )
         save(folder / "home-imported", "done\n")
     compose(folder, "up", "-d", "--no-build", "--pull", "never")
+    # Restart an existing file bind after atomic replacement so it sees the new inode.
+    if restart_priority:
+        compose(folder, "restart", "app")
+    if replaced:
+        compose(folder, "restart", "entry")
+    if number in (6, 10, 14):
+        apply_policy(number, admin)
     return "started"
 
 
@@ -520,7 +656,14 @@ def main():
     for n in args.numbers:
         try:
             print(n, provision(groups[n], lock), flush=True)
-        except (ValueError, OSError, KeyError, ImportError, subprocess.SubprocessError) as e:
+        except (
+            ValueError,
+            OSError,
+            KeyError,
+            ImportError,
+            HTTPException,
+            subprocess.SubprocessError,
+        ) as e:
             failures.append(n)
             message = str(e) if type(e) is ValueError else type(e).__name__
             if isinstance(e, subprocess.CalledProcessError):

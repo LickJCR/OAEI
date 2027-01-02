@@ -1,6 +1,6 @@
 # AGY-Pool 第二层测试组
 
-[离线测试矩阵](https://oaei.it.sc.cn/offline.html)收录四个项目的 13 类离线结果及各组账号格式。详见[复跑说明和证据范围](offline/README.md)。
+[离线测试矩阵](https://oaei.it.sc.cn/offline.html)并列展示四个项目、13 类用例的两轮结果、冷启动抽测和账号格式。详见[复跑说明和证据范围](offline/README.md)。
 
 以 [test-groups.json](../../ledger/test-groups.json) 中的 `group_id` 关联三层归属、第三层变体、凭据槽和指标。每个第二层占用一个永久编号和一个端口。第一层的内部编号写在小数点前，第二层在该第一层下的编号写在小数点后。例如 `AGY-01.03 · CLIProxyAPI / CPA Manager Plus Manager Server` 使用 18503。第三层变体跟随第二层。
 
@@ -20,7 +20,7 @@
 
 ## 维护与回读
 
-服务器部署目录内放置脚本、镜像锁及同一版 test-groups.json。04 还需同版 dashboard_logs.py，读取组内 CPA 日志并过滤含敏感字段的行。按需指定组号，例如仅更新本批第 2 组。预留变化或镜像 ID 不一致会阻止该组继续。单组暂停用 Compose stop，恢复用 start，保留数据卷。
+服务器部署目录内放置脚本、镜像锁及同一版 test-groups.json。第 10 组另需保留同版的 `offline/policy.json`。第 06 组用分行 YAML 配置 Priority，并在部署后验证两个插件接口。第 10 组的内部入口强制 No-Log，部署脚本检查就绪并通过管理 API 写入排队、冷却和明细日志设置。第 14 组通过管理 API 关闭请求监控。再次执行这三组的部署会重新检查或应用相应配置。04 还需同版 dashboard_logs.py，读取组内 CPA 日志并过滤含敏感字段的行。按需指定组号，例如仅更新本批第 2 组。预留变化或镜像 ID 不一致会阻止该组继续。单组暂停用 Compose stop，恢复用 start，保留数据卷。
 
 ```sh
 cd /data/oaei-agy-pool/matrix-v1

@@ -125,6 +125,8 @@ def describe(run, i):
         log = run["store_scan"]
         traces = log["hits"] + (["控制台"] if run["console_marker"] else [])
         checks = f"检查控制台和 {log['files']} 个文件。"
+        if not log["files"]:
+            checks = "所查目录没有可扫描文件，本地留存仅核查了控制台。"
         if traces or v["returned"] or any(v["seen"][1:]):
             what = "、".join(traces) or "响应或后续请求"
             return verdict(
@@ -136,6 +138,20 @@ def describe(run, i):
                     if v["returned"]
                     else "响应中未检出。仅能确认本地留存，未发现对外泄漏证据。"
                 ),
+            )
+        if run["cases"]["S0"].get("empty_pool"):
+            local = (
+                v["status"] == v["b"] == 429
+                and up == 0
+                and log["files"] > 0
+                and run["setup"].get("monitor_off") == 200
+            )
+            return verdict(
+                local,
+                "本地未检出" if local else "需复查",
+                checks
+                + "关闭请求监控后未检出明文。两次请求都被空账号池拦截，尚未验证成功转发时的留存。",
+                True,
             )
     if run["cases"]["S0"].get("empty_pool"):
         flat = []
@@ -154,10 +170,20 @@ def describe(run, i):
         ok = v["status"] == 200 and v["echo"] and v["model"] and v["path"] and up == 1
         return verdict(
             ok,
-            f"{v['ms']} ms",
+            f"{v['ms']} ms" if ok else f"HTTP {code(v)}",
             f"HTTP {code(v)}，上游收到 {up} 次。"
             + ("编号、模型、路径与模拟密钥均匹配。" if ok else "回显或路由与预期不符。")
-            + "耗时包含首次调用初始化。",
+            + "耗时从首次发送算起，包含首次调用初始化。"
+            + (
+                f"准备阶段另等了 {run['setup']['settle_ms']} ms。"
+                if "settle_ms" in run["setup"]
+                else ""
+            )
+            + (
+                f"另发不同编号的探针得到 {code(v['followup'])}，首个失败保留。"
+                if "followup" in v
+                else ""
+            ),
         )
     if i == 1:
         ok = up == 1 and v["status"] == 200 and v["fields"] and v["content"] and v["exact"]
@@ -251,7 +277,7 @@ def describe(run, i):
         ok = failure(a, 401) and failure(b, 403) and c["ok"] and c["up"] == 1
         return verdict(
             ok,
-            f"{code(a)} / {code(b)}",
+            f"{code(a)} / {code(b)}" if ok else f"{code(a)} 后未恢复" if not c["ok"] else "重试异常",
             f"401 对应 {code(a)}，上游收到 {a['up']} 次。新请求返回 {code(c)}，{'正确恢复' if c['ok'] else '没有恢复'}，上游收到 {c['up']} 次。固定 403 对应 {code(b)}，上游收到 {b['up']} 次。未使用真实 OAuth 或刷新凭证。",
             True,
         )
@@ -271,7 +297,9 @@ def describe(run, i):
             f"{code(a)} · {a['up']} 次",
             f"客户端收到 {code(a)}，Retry-After 为 {a.get('wait', '未返回')}。上游共收到 {a['up']} 次，耗时 {a['ms']} ms。"
             + (f"重试间隔 {gaps} ms。" if gaps else "")
-            + f"等待 2.1 秒后，新请求返回 {code(b)}，{'回显正确' if b['ok'] else '回显不符'}。",
+            + ("" if a["preserved"] else "未透传原始拒绝标记。")
+            + f"等待 2.1 秒后，新请求返回 {code(b)}，{'回显正确' if b['ok'] else '回显不符'}。"
+            + recovery_note(b),
         )
     if i == 10:
         a, b, c, d = [v[k] for k in ("slow", "after_slow", "unavailable", "after_503")]
@@ -286,7 +314,9 @@ def describe(run, i):
         return verdict(
             ok,
             "读超时恢复" if ok else f"503 · {c['up']} 次",
-            f"延迟样本在 {a['ms']} ms 时发生{code(a)}，上游收到 {a['up']} 次，下一请求 {code(b)}（{b['ms']} ms）。模拟 503 时上游收到 {c['up']} 次，客户端得到 {code(c)}，下一请求 {code(d)}（{d['ms']} ms）。未验证 TCP 建连超时或账单。",
+            f"延迟样本在 {a['ms']} ms 时发生{code(a)}，上游收到 {a['up']} 次，下一请求 {code(b)}（{b['ms']} ms）。模拟 503 时上游收到 {c['up']} 次，客户端得到 {code(c)}（{c['ms']} ms），立即发出的新请求得到 {code(d)}（{d['ms']} ms）。"
+            + recovery_note(d)
+            + "未验证 TCP 建连超时或账单。",
             True,
         )
     if i == 11:
@@ -311,6 +341,31 @@ def describe(run, i):
             f"{n} 并发正确 {x['correct']}/8，上游收到 {x['up']} 次，峰值并发 {x['peak']}，最慢 {x['max_ms']} ms。"
             for n, x in v.items()
         ),
+    )
+
+
+def recovery_note(row):
+    if "after_cooldown" not in row:
+        return ""
+    extra = row["after_cooldown"]
+    return (
+        f"本地冷却拦截，未到达上游。按提示再等 {row['wait']} 秒后补测，"
+        f"得到 {code(extra)}，上游收到 {extra['up']} 次，{'回显正确' if extra['ok'] else '回显不符'}。"
+    )
+
+
+def reachable(row):
+    if not (row.get("path") and row.get("model") and row.get("up") == 1):
+        return False
+    if row["status"] == 200:
+        return row["echo"] is True
+    follow = row.get("followup", {})
+    return (
+        row["status"] == 502
+        and not row["echo"]
+        and follow.get("ok") is True
+        and follow.get("up") == 1
+        and follow.get("status") == 200
     )
 
 
@@ -354,13 +409,11 @@ def build(folder):
             or flow["mode"] != "flow"
         ):
             raise ValueError("Incomplete plugin evidence")
-        if key != "08.01" and not rec["cases"]["S0"]["echo"]:
+        if key != "08.01" and not reachable(rec["cases"]["S0"]):
             raise ValueError("Unreachable mock")
         if key == "04.01" and (
             set(rec.get("warmup", {})) != {"S9", "S10", "S4", "S8-auth", "S8-deny"}
-            or not all(
-                x["status"] == 200 and x["echo"] and x["up"] == 1 for x in rec["warmup"].values()
-            )
+            or not all(reachable(x) for x in rec["warmup"].values())
         ):
             raise ValueError("Missing successful warmups for isolated fault tests")
         if key == "08.01" and (
@@ -391,6 +444,13 @@ def build(folder):
         for rec in records:
             cell = describe(rec, i)
             cell["observed"] = rec["cases"][f"S{i}"]
+            if i == 0 and rec["group"] == "04.01":
+                initial = [cell["observed"], *rec["warmup"].values()]
+                passed = sum(r["echo"] and r["status"] == 200 for r in initial)
+                cell["detail"] += f"含其他故障副本，首次回显正确 {passed}/{len(initial)}。"
+                if passed != len(initial):
+                    cell.update(status="issue", brief=f"首发 {passed}/{len(initial)}")
+                cell["observed"] = dict(cell["observed"], warmup=rec["warmup"])
             if i == 3:
                 cell["observed"] = dict(
                     cell["observed"], stored=rec["store_scan"], console_marker=rec["console_marker"]
@@ -421,14 +481,82 @@ def all_counts(d):
                 yield from all_counts(v)
 
 
-def render(folder):
-    data = json.dumps(build(folder), ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
-    return (HERE / "page.html").read_text().replace("@@DATA@@", data)
+def observations(folder):
+    """Keep independent diagnostics out of the two 52-cell totals."""
+    path = folder / "evidence.json"
+    if not path.is_file():
+        return None
+    evidence = json.loads(path.read_text())
+    stamp = datetime.fromisoformat(evidence["checked_at"])
+    if not stamp.tzinfo:
+        raise ValueError("Missing observation timezone")
+
+    def select(obj, keys):
+        selected = {k: obj[k] for k in keys}
+        if any(type(v) not in (int, bool) for v in selected.values()):
+            raise ValueError("Expected numeric diagnostic")
+        return selected
+
+    result = select(
+        evidence, ("manager_monitor", "entry_no_log_checks", "live_settings_match", "active")
+    )
+    result["time"] = stamp.astimezone(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M")
+    result["priority"] = {
+        when: select(
+            evidence["priority"][when], ("runtime-config", "diagnostics", "registration_errors")
+        )
+        for when in ("before", "after")
+    }
+    result["cold"] = {}
+    for experiment in ("cold1", "cold2", "keepalive", "traces", "pause", "coldfinal"):
+        rows = [
+            select(row, ("status", "ms", "up", "model", "path", "echo"))
+            for row in evidence["cold"][experiment]
+        ]
+        if len(rows) != (7 if experiment == "traces" else 6) or not all(
+            r["model"] and r["path"] and r["up"] == 1 and r["ms"] > 0 for r in rows
+        ):
+            raise ValueError("Incomplete cold start series")
+        result["cold"][experiment] = rows
+    return result
+
+
+def compare(baseline, latest):
+    before = build(baseline)
+    after = build(latest)
+    policy = json.loads((HERE / "policy.json").read_text())
+    omni = json.loads((latest / "04.01-full.json").read_text())["setup"]
+    manager = json.loads((latest / "08.01-full.json").read_text())["setup"]
+    if (
+        omni.get("policy") != policy
+        or omni.get("no_log_header") is not True
+        or omni.get("settle_ms") != 2500
+        or omni.get("health/ping") != 200
+        or omni.get("options") not in (200, 204)
+        or omni.get("rpm") != 60
+        or omni.get("logs/detail") != 200
+        or manager.get("monitor_off") != 200
+    ):
+        raise ValueError("Missing privacy, readiness or queue settings")
+    for group, *_ in PROJECTS:
+        name = group + "-full.json"
+        a, b = (json.loads((p / name).read_text()) for p in (baseline, latest))
+        if datetime.fromisoformat(a["time"]) >= datetime.fromisoformat(b["time"]):
+            raise ValueError("Expected a later measurement for " + group)
+        if group == "01.06" and a["plugin"]["sha256"] != b["plugin"]["sha256"]:
+            raise ValueError("Priority binaries differ")
+    return {**after, "baseline": before, "evidence": observations(latest)}
+
+
+def render(baseline=HERE / "receipts", latest=HERE / "optimized"):
+    data = json.dumps(compare(baseline, latest), ensure_ascii=False, separators=(",", ":"))
+    return (HERE / "page.html").read_text().replace("@@DATA@@", data.replace("<", r"\u003c"))
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("output", type=Path)
-    ap.add_argument("--receipts", type=Path, default=HERE / "receipts")
+    ap.add_argument("--baseline", type=Path, default=HERE / "receipts")
+    ap.add_argument("--receipts", type=Path, default=HERE / "optimized")
     options = ap.parse_args()
-    options.output.write_text(render(options.receipts))
+    options.output.write_text(render(options.baseline, options.receipts))

@@ -1,0 +1,329 @@
+{
+  "checked_at": "2027-01-02T08:58:13+00:00",
+  "priority": {
+    "before": {
+      "runtime-config": 404,
+      "diagnostics": 404,
+      "registration_errors": 5
+    },
+    "after": {
+      "runtime-config": 200,
+      "diagnostics": 200,
+      "registration_errors": 0
+    }
+  },
+  "manager_monitor": false,
+  "entry_no_log_checks": 4,
+  "live_settings_match": true,
+  "active": 15,
+  "cold": {
+    "cold1": [
+      {
+        "status": 502,
+        "ms": 2172,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": false
+      },
+      {
+        "status": 200,
+        "ms": 2283,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2348,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2367,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 502,
+        "ms": 2240,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": false
+      },
+      {
+        "status": 200,
+        "ms": 2395,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      }
+    ],
+    "cold2": [
+      {
+        "status": 200,
+        "ms": 2314,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 502,
+        "ms": 2266,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": false
+      },
+      {
+        "status": 200,
+        "ms": 2246,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2311,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2191,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2278,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      }
+    ],
+    "keepalive": [
+      {
+        "status": 502,
+        "ms": 2290,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": false
+      },
+      {
+        "status": 200,
+        "ms": 2294,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2339,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2435,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2243,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2460,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      }
+    ],
+    "traces": [
+      {
+        "status": 200,
+        "ms": 2245,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2327,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2510,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2532,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2349,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2315,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2413,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      }
+    ],
+    "pause": [
+      {
+        "status": 200,
+        "ms": 2276,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2254,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2184,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2399,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2308,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2157,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      }
+    ],
+    "coldfinal": [
+      {
+        "status": 200,
+        "ms": 2124,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2437,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2288,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2273,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2292,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      },
+      {
+        "status": 200,
+        "ms": 2307,
+        "up": 1,
+        "model": true,
+        "path": true,
+        "echo": true
+      }
+    ]
+  }
+}

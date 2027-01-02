@@ -1,0 +1,300 @@
+{
+  "setup": {},
+  "cases": {
+    "S0": {
+      "status": 200,
+      "content_type": "application/json",
+      "ms": 6,
+      "up": 1,
+      "echo": true,
+      "model": true,
+      "path": true
+    },
+    "S1": {
+      "status": 200,
+      "content_type": "application/json",
+      "ms": 3,
+      "up": 1,
+      "fields": true,
+      "content": true,
+      "exact": true
+    },
+    "S2": {
+      "status": 200,
+      "content_type": "application/json",
+      "ms": 2,
+      "up": 1,
+      "unchanged": true,
+      "roles": [
+        "system",
+        "developer",
+        "user"
+      ],
+      "texts": true,
+      "ok": true
+    },
+    "S3": {
+      "status": 200,
+      "content_type": "application/json",
+      "ms": 3,
+      "b": 200,
+      "up": 2,
+      "redacted": true,
+      "clean_b": true,
+      "returned": false,
+      "seen": [
+        true,
+        false
+      ]
+    },
+    "S5": {
+      "normal": {
+        "status": 200,
+        "content_type": "text/event-stream",
+        "ms": 123,
+        "up": 1,
+        "text": "A1B2C3",
+        "done": 1,
+        "error": false,
+        "stop": 1
+      },
+      "cut": {
+        "status": 200,
+        "content_type": "text/event-stream",
+        "ms": 85,
+        "up": 1,
+        "text": "A1B2",
+        "done": 0,
+        "error": true,
+        "stop": 0
+      }
+    },
+    "S6": {
+      "status": 200,
+      "content_type": "application/json",
+      "ms": 3,
+      "up": 1,
+      "definition": true,
+      "reply": true
+    },
+    "S7": {
+      "statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "correct": 4,
+      "leaks": 0,
+      "up": 4,
+      "bad": 401,
+      "bad_up": 0,
+      "distinct": true
+    },
+    "S11": {
+      "1000": {
+        "status": 200,
+        "content_type": "application/json",
+        "ms": 3,
+        "up": 1,
+        "ok": true,
+        "same": true,
+        "received": 1000
+      },
+      "4000": {
+        "status": 200,
+        "content_type": "application/json",
+        "ms": 3,
+        "up": 1,
+        "ok": true,
+        "same": true,
+        "received": 4000
+      },
+      "16000": {
+        "status": 200,
+        "content_type": "application/json",
+        "ms": 8,
+        "up": 1,
+        "ok": true,
+        "same": true,
+        "received": 16000
+      }
+    },
+    "S12": {
+      "1": {
+        "up": 8,
+        "peak": 1,
+        "elapsed": 713,
+        "status": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "correct": 8,
+        "max_ms": 89,
+        "samples_ms": [
+          88,
+          89,
+          89,
+          89,
+          89,
+          89,
+          89,
+          89
+        ]
+      },
+      "2": {
+        "up": 8,
+        "peak": 2,
+        "elapsed": 360,
+        "status": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "correct": 8,
+        "max_ms": 90,
+        "samples_ms": [
+          90,
+          89,
+          89,
+          90,
+          90,
+          89,
+          89,
+          89
+        ]
+      },
+      "4": {
+        "up": 8,
+        "peak": 4,
+        "elapsed": 186,
+        "status": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "correct": 8,
+        "max_ms": 94,
+        "samples_ms": [
+          93,
+          94,
+          93,
+          94,
+          91,
+          90,
+          89,
+          90
+        ]
+      }
+    },
+    "S10": {
+      "slow": {
+        "status": 0,
+        "transport": "TimeoutError",
+        "ms": 551,
+        "up": 1
+      },
+      "after_slow": {
+        "status": 200,
+        "content_type": "application/json",
+        "ms": 4,
+        "up": 1,
+        "ok": true
+      },
+      "unavailable": {
+        "status": 503,
+        "content_type": "application/json",
+        "ms": 5,
+        "up": 1,
+        "preserved": true,
+        "intervals": []
+      },
+      "after_503": {
+        "status": 200,
+        "content_type": "application/json",
+        "ms": 3,
+        "up": 1,
+        "ok": true
+      }
+    },
+    "S9": {
+      "limited": {
+        "status": 429,
+        "wait": "2",
+        "content_type": "application/json",
+        "ms": 5,
+        "up": 1,
+        "preserved": true,
+        "intervals": []
+      },
+      "after_wait": {
+        "status": 200,
+        "content_type": "application/json",
+        "ms": 4,
+        "up": 1,
+        "ok": true
+      }
+    },
+    "S4": {
+      "denied": {
+        "status": 403,
+        "content_type": "application/json",
+        "ms": 5,
+        "up": 1,
+        "preserved": true,
+        "intervals": []
+      }
+    },
+    "S8": {
+      "invalid": {
+        "status": 401,
+        "content_type": "application/json",
+        "ms": 4,
+        "up": 1,
+        "preserved": true,
+        "intervals": []
+      },
+      "new_request": {
+        "status": 200,
+        "content_type": "application/json",
+        "ms": 3,
+        "up": 1,
+        "ok": true
+      },
+      "forbidden": {
+        "status": 403,
+        "content_type": "application/json",
+        "ms": 4,
+        "up": 1,
+        "preserved": true,
+        "intervals": []
+      }
+    }
+  },
+  "image": "sha256:7419bbedf546bb9be8f9bce82774c7a3520ceac94643525a6fd95e624dacfb7e",
+  "network": "none",
+  "group": "01.01",
+  "console_marker": false,
+  "store_scan": {
+    "files": 0,
+    "hits": []
+  },
+  "time": "2027-01-02T08:57:22+00:00",
+  "mode": "full"
+}

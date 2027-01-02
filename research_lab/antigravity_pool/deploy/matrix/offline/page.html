@@ -166,6 +166,72 @@ dialog .bottom{border-top:1px solid var(--line);padding:12px 22px;display:flex;j
 @media(max-width:410px){.tabs svg{display:none}.tabs{justify-content:space-between;gap:2px}.key{padding:7px 4px;font-size:12px}.key b{font-size:11px}.result{padding:9px 7px;gap:4px;font-size:12px}.badge{font-size:11px;padding:0 4px}.key.all b{display:none}}
 @media(max-width:350px){.key{padding:6px 3px}.legend{justify-content:flex-start}.head button{padding:8px}.back{font-size:13px;margin-right:3px}}
 @media(prefers-reduced-motion:no-preference){button,.btn,a{transition:background .14s ease,color .14s ease}}
+.highlights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 17px;overflow:hidden}
+.highlights button{padding:13px 17px 12px;text-align:left;display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:0}
+.highlights button+button{border-left:1px solid var(--line)}
+.highlights button:hover{background:var(--hover)}
+.highlights button:focus-visible{outline-offset:-3px}
+.highlights .kicker{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:550}
+.highlights .kicker::after{content:"↗";font-weight:400;color:var(--muted)}
+.number{font:650 clamp(20px,2vw,25px)/1.42 var(--mono);letter-spacing:-.045em;color:var(--deep)}
+.number span{color:var(--muted);font-size:.83em;font-weight:450}
+.highlights small{font-size:12px;color:var(--muted)}
+.modes{display:flex;align-items:center;gap:12px}
+.picker{display:flex;background:var(--band);padding:3px;border-radius:9px}
+.picker button{font-size:13px;padding:6px 12px;color:var(--muted);border-radius:6px;white-space:nowrap}
+.picker [aria-pressed=true]{background:var(--paper);color:var(--deep);box-shadow:0 1px 4px #132d2018;font-weight:600}
+.changes{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;cursor:pointer}
+.changes input{width:15px;height:15px;accent-color:var(--green);margin:0}
+.hint{margin:0 0 10px 4px;font-size:13px}
+.pair{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.pair .line{display:flex;align-items:center;gap:8px;max-width:100%}
+.pair .past{font-size:12px;color:var(--muted)}
+.pair .past .badge{background:transparent;padding:0;line-height:17px;font-weight:500}
+.line em{font-style:normal;font-weight:500;font-size:12px;color:var(--muted)}
+.delta{box-shadow:inset 3px 0 var(--green);background:var(--fade)}
+.line b{font-weight:550}
+.result .measure{font-size:12px;color:var(--muted);line-height:1.5}
+.cellValue{overflow-wrap:anywhere}
+.outcomes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:10px}
+.outcomes .round{font-weight:600;color:var(--muted);margin-right:8px}
+.outcomes p{font-size:13px}
+.record.chosen{background:var(--fade);box-shadow:inset 3px 0 var(--tone)}
+.record.chosen pre{background:var(--paper)}
+dialog{width:min(840px,calc(100% - 30px))}
+#startup{margin-top:12px}
+#startup p{font-size:14px}
+#series dd{font-size:13px}
+#series dt{font-size:13px}
+#matrix .sample strong{font-weight:600;color:var(--ink)}
+@media(max-width:1080px){
+ .toolbar{flex-wrap:wrap;gap:9px}.modes{gap:9px}.picker button{padding:6px 9px}
+ .highlights button{padding:12px}.highlights small{line-height:1.5}
+ .pair .line{gap:5px}.pair .badge::before{display:none}
+}
+@media(min-width:821px) and (max-width:975px){
+ .pair .line{flex-wrap:wrap}.highlights .kicker{font-size:12px}.highlights button{padding:10px}
+ .highlights .kicker::after{display:none}.pair .line{font-size:12px}
+}
+@media(max-width:820px){
+ .highlights{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px}
+ .highlights button{padding:10px 12px}.highlights button:nth-child(odd){border-left:none}
+ .highlights button:nth-child(n+3){border-top:1px solid var(--line)}
+ .highlights .kicker{font-size:12px}.highlights small{font-size:11px}
+ .modes{justify-content:space-between;margin-top:6px}.picker button{padding:7px 12px}
+ .hint{font-size:12px;margin:0 0 8px 1px}
+ .result{height:100%;align-content:center}.result.pair{display:flex;align-items:flex-start;justify-content:center}
+ .result.pair .line{flex-wrap:wrap;gap:3px 5px;font-size:12px}
+ .result.pair .line.past{font-size:11px}
+ .result .mobile{font-size:12px}
+ .result .measure{font-size:11px}
+ .outcomes{grid-template-columns:1fr;gap:12px}
+ .outcomes>div+div{border-top:1px solid var(--line);padding-top:12px}
+}
+@media(max-width:386px){
+ .highlights button{padding:9px}.highlights .kicker::after{display:none}
+ .picker button{font-size:12px;padding:6px 8px}.changes{font-size:12px}.pair em{font-size:11px}
+ .result.pair .line{gap:4px}
+}
 </style>
 </head>
 <body>
@@ -177,7 +243,7 @@ dialog .bottom{border-top:1px solid var(--line);padding:12px 22px;display:flex;j
 </header>
 <main>
  <div class="head">
-  <div><h1>离线测试矩阵</h1><p class="sub">4 个项目 · 13 类用例 · 隔离副本与合成数据　<time id="time"></time></p></div>
+  <div><h1>离线测试矩阵</h1><p class="sub">4 个项目 · 13 类用例 · 无真实账号　<time id="time"></time></p></div>
   <button class="btn" id="export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出 CSV</button>
  </div>
  <nav class="tabs" aria-label="离线测试">
@@ -186,12 +252,15 @@ dialog .bottom{border-top:1px solid var(--line);padding:12px 22px;display:flex;j
   <a href="#method"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.6"/></svg>测试说明</a>
  </nav>
  <section id="matrix" aria-label="结果对比">
+  <div class="sheet highlights" id="highlights" aria-label="本次变更"></div>
   <div class="toolbar"><div id="filters" class="legend" aria-label="按结果筛选"></div>
-   <span class="hint muted" id="count" aria-live="polite"></span></div>
+   <div class="modes"><label class="changes"><input id="changes" type="checkbox">仅看差异</label>
+    <div class="picker" id="picker" role="group" aria-label="选择批次"></div></div></div>
+  <p class="hint muted" id="count" aria-live="polite"></p>
   <div class="sheet compare">
    <table aria-label="13 类用例与 4 个测试组的离线结果"><thead><tr id="names"></tr></thead><tbody id="rows"></tbody></table>
   </div>
-  <p class="sample">AG 管理器的 429 来自本地空账号池。Priority 仅在本轮临时副本中修正了注册配置。所有耗时均来自离线环境。</p>
+  <p class="sample"><strong>读表提示</strong>　调用次数含首次提交。AG 管理器的 429 来自本地空池。四路耗时取 8 个样本中的最大值，不能外推线上容量。</p>
  </section>
  <section id="accounts" hidden class="sheet read" aria-label="账号格式">
   <h2>给四个项目添加账号</h2>
@@ -248,6 +317,16 @@ dialog .bottom{border-top:1px solid var(--line);padding:12px 22px;display:flex;j
  <section id="method" hidden class="sheet read" aria-label="测试说明">
   <h2>本次测试覆盖了什么</h2>
   <p class="note">使用服务器锁定的原版镜像和一次性数据目录，网络设为 none，只保留副本内的回环接口。无公网、无真实账号、无模型账单。结果只描述本轮样本，不能用来推断在线模型能力、真实吞吐量或个人账号额度。</p>
+  <article id="startup" hidden>
+   <h3>线上修复与独立冷启动抽测</h3>
+   <p id="live"></p>
+   <p id="proxyText"></p>
+   <p id="coldText"></p>
+   <details><summary>展开冷启动各批次的首次响应</summary>
+    <p class="muted">每条记录来自全新副本，括号内是首次生成请求的耗时。中间几批用于排查，设置不同，未与最终样本合并。</p>
+    <dl id="series"></dl>
+   </details>
+  </article>
   <article>
    <h3>判定方法</h3>
    <dl>
@@ -262,13 +341,15 @@ dialog .bottom{border-top:1px solid var(--line);padding:12px 22px;display:flex;j
    <ul>
     <li>CPA 两组使用同一核心镜像和模拟兼容模型，额外重试设为零，关闭冷却以隔离各故障。Priority 注册成功，Prompt Guard 关闭。通用兼容通路不能代表专用调度策略已执行。</li>
     <li id="plug"></li>
-    <li>OmniRoute 使用单个本地兼容节点和独立的本地存储，未接生产 Redis。对 403、401、429 和 503 分别启用新副本，保留同一场景内的重试与冷却。预跑时有一次首次回显返回 502，原因未确认。正式记录的五次故障前回显均为 200。现场设置与 CPA 不同，不能据此给框架性能排名。</li>
+    <li>OmniRoute 使用单个本地兼容节点，未接线上 Redis。403、401、429、503 分别使用独立副本。每分钟上限保留 60，将请求间隔从 350 ms 调到 10 ms，并发上限从 6 调到 4。关闭冷却后的整轮重试，API 密钥的基础冷却从 3 秒调为 2 秒，遵从上游等待提示。未改供应商授权策略。</li>
+    <li>S9 评估状态码、等待提示、间隔和恢复。通过仍可能存在相同地址上的重试。S10 保留 503 后立即发起新请求的结果。若被本地冷却拦下，按提示延后补测，不覆盖第一次观测。</li>
+    <li>首次生成请求没有自动重放。若首发 502，用不同标识独立核验后续连通性，首发仍按失败计。显式的就绪等待只发生在配置后，不计入单次回显耗时。</li>
     <li>Antigravity-Manager 未配置上游账号。该版本未找到可直接替换的本地模拟上游设置。只评估真实收到的本地拒绝、密钥检查和数据留存。</li>
     <li>隐私检查只查一次性合成标记，范围为容器控制台和指定日志、数据目录中小于 32 MiB 的普通文件。未检出不保证其他介质没有副本。测试后已清理临时容器及数据卷。</li>
    </ul>
   </article>
   <article><h3>本轮镜像与记录</h3>
-   <p class="muted">依次为镜像 ID 和各组记录的 SHA-256 前 12 位。用例观测值可在详情内展开。</p>
+   <p class="muted">依次为镜像 ID 和优化前、优化后记录的 SHA-256 前 12 位。用例观测值可在详情内展开。</p>
    <dl id="versions"></dl>
   </article>
  </section>
@@ -283,10 +364,11 @@ dialog .bottom{border-top:1px solid var(--line);padding:12px 22px;display:flex;j
 <script>
 'use strict';
 const get = id => document.getElementById(id);
-const {projects,rows,status:labels,time,plugin} = JSON.parse(get('data').textContent);
+const latest=JSON.parse(get('data').textContent);
+const {projects,rows,status:labels,time,plugin,baseline,evidence}=latest;
+let mode='both';
 const types = ['pass','issue','partial','blocked'];
 const pages = ['matrix','accounts','method'];
-const cells = rows.flatMap(row=>row.cells);
 let current = 0, chosen = -1, active = 'all';
 function add(target,tag,value,cls){
   const node=document.createElement(tag);
@@ -298,69 +380,181 @@ function add(target,tag,value,cls){
 function badge(root,cell,short=false){
   return add(root,'span',short && cell.status==='partial'?'部分':labels[cell.status],cell.status+' badge');
 }
-function renderHeader(){
-  get('time').textContent=time+' 北京时间';
-  const first=add(get('names'),'th');first.scope='col';
-  add(first,'small','S0 – S12');add(first,'div','测试用例');
-  add(first,'span','点击任意结果查看详情','muted');
+function rating(cell,i){
+  const o=cell.observed;
+  if(i===8 && o.forbidden?.up) return '401 / 403 × '+o.forbidden.up;
+  if(i===12 && o['4']?.up)return '峰值 '+o['4'].peak+' · '+o['4'].max_ms+' ms';
+  return cell.brief;
+}
+function metric(cell,i){
+  const o=cell.observed;
+  if(cell.status==='blocked')return '';
+  if(i===4||i===9||i===10){
+    const r=o.denied||o.limited||o.unavailable;
+    return r.ms.toLocaleString('en-US')+' ms';
+  }
+  return '';
+}
+function changed(i,k){
+  const a=baseline.rows[i].cells[k],b=rows[i].cells[k];
+  if(a.status!==b.status)return true;
+  if(i===0)return a.observed.status!==b.observed.status;
+  if(i===12)return ['1','2','4'].some(n=>['peak','correct','up'].some(v=>a.observed[n][v]!==b.observed[n][v]));
+  return rating(a,i)!==rating(b,i);
+}
+function highlight(title,oldValue,newValue,note,action){
+  const btn=add(get('highlights'),'button');
+  btn.type='button';
+  add(btn,'span',title,'kicker');
+  const value=add(btn,'strong',undefined,'number');
+  add(value,'span',oldValue+' → ');value.append(String(newValue));
+  add(btn,'small',note);btn.onclick=action;
+}
+function successful(series){return series.filter(r=>r.status===200&&r.echo&&r.up===1).length}
+function openMethod(){
+  if(location.hash!=='#method')history.pushState(null,'','#method');
+  switchTab();
+  get('startup').scrollIntoView({block:'start'});
+}
+function paintEvidence(){
+  const show=get('highlights');show.hidden=!evidence;
+  get('startup').hidden=!evidence;
+  if(!evidence)return;
+  const {priority,cold}=evidence;
+  const series=rows[0].cells[2].observed;
+  const main=[series,...Object.values(series.warmup)];
+  const old=cold.cold1,now=cold.coldfinal;
+  const hits=set=>set.rows[3].cells.filter(c=>c.observed.stored.hits.length||c.observed.console_marker).length;
+  const slow=round=>round.rows[12].cells[2].observed['4'];
+  const format=n=>n.toLocaleString('en-US');
+  highlight('线上 · Priority 注册',priority.before.diagnostics,priority.after.diagnostics,
+    '注册错误 '+priority.before.registration_errors+' → '+priority.after.registration_errors+' 次',openMethod);
+  highlight('OmniRoute · 首次回显',successful(old)+'/'+old.length,successful(now)+'/'+now.length,
+    '独立冷启动抽测 · 仍需观察',openMethod);
+  highlight('检出明文的项目',hits(baseline)+' 组',hits(latest)+' 组',
+    'AG 管理器仅验证空池路径',()=>openCase(3,2));
+  highlight('OmniRoute · 四路峰值',slow(baseline).peak,slow(latest).peak,
+    '最慢 '+format(slow(baseline).max_ms)+' → '+format(slow(latest).max_ms)+' ms',()=>openCase(12,2));
+  const times=c=>c['runtime-config']+' / '+c.diagnostics;
+  get('live').textContent=evidence.time+' 北京时间回读。线上 CPA 配置接口保持 200，Priority 运行配置和诊断接口从 '+
+    times(priority.before)+' 变为 '+times(priority.after)+'，注册失败从 '+priority.before.registration_errors+' 次变为 '+
+    priority.after.registration_errors+' 次。两轮离线正式组均已采用分行配置。注册修复单列，不计入 52 项。';
+  get('coldText').textContent='旧设置和最终设置各另起 6 个副本。每个副本只统计第一次生成请求。正式矩阵另外有 '+
+    successful(main)+'/'+main.length+' 个副本首次回显正确。复现时模拟端接到请求，OmniRoute 将返回内容判为空并给出 502。'+
+    '最终设置先检查数据库和聊天路由，配置完成后等 2.5 秒再检查就绪。等待时间计入准备阶段。小样本未能证明根因消失。';
+  const names={cold1:'原始设置',cold2:'仅做就绪检查与初调',keepalive:'改用 HTTP/1.1',traces:'加入读取诊断',pause:'加入 2.5 秒等待',coldfinal:'最终设置'};
+  Object.entries(names).forEach(([k,name])=>{
+    add(get('series'),'dt',name);
+    const samples=cold[k];
+    const dd=add(get('series'),'dd');
+    add(dd,'b',successful(samples)+'/'+samples.length+' 正确　');
+    dd.append(samples.map(r=>r.status+' ('+r.ms+' ms)').join('、'));
+  });
+  get('proxyText').textContent='OmniRoute 组内入口强制开启 No-Log。使用相同入口配置做了 '+evidence.entry_no_log_checks+
+    ' 次隔离转发检查，含客户端要求关闭该保护的请求，模拟端均收到保护标记。模拟的两次 502 未被入口重发。AG 管理器已关闭请求监控并在重启后回读。未删除历史记录。';
+}
+function initialize(){
+  get('time').textContent=baseline.time+' → '+time+' 北京时间';
+  get('plug').textContent='Priority 的行内配置反例复现了 '+plugin.load.registration_errors+
+    ' 次注册失败，运行配置和诊断接口分别返回 '+plugin.config['runtime-config']+' 和 '+plugin.config.diagnostics+
+    '。同一插件改用分行 YAML 后，两个接口均返回 200。';
   projects.forEach((p,k)=>{
-    const th=add(get('names'),'th');th.scope='col';
+    add(get('versions'),'dt',p.id);
+    const dd=add(get('versions'),'dd');
+    add(dd,'code',p.digest);dd.append('　');
+    add(dd,'code',baseline.projects[k].receipt);dd.append(' → ');add(dd,'code',p.receipt);
+  });
+  for(const [id,label] of [['both','前后对比'],['before','优化前'],['after','优化后']]){
+    const b=add(get('picker'),'button',label);b.dataset.mode=id;
+    b.onclick=()=>{mode=id;active='all';renderHeader();draw()};
+  }
+  get('changes').onchange=()=>{active='all';renderHeader();draw()};
+  paintEvidence();
+}
+function renderHeader(){
+  const selected=mode==='before'?baseline:latest;
+  const name=mode==='before'?'优化前':'优化后';
+  for(const b of get('picker').children)b.setAttribute('aria-pressed',b.dataset.mode===mode);
+  const head=get('names');head.replaceChildren();
+  const first=add(head,'th');first.scope='col';
+  add(first,'small','S0 – S12');add(first,'div','测试用例');
+  add(first,'span','点击结果查看两轮详情','muted');
+  projects.forEach((p,k)=>{
+    const th=add(head,'th');th.scope='col';
     add(th,'small',p.id);add(th,'div',p.title);
     const bar=add(th,'div',undefined,'stack');
     const counts=[];
     types.forEach(type=>{
-      const n=rows.filter(r=>r.cells[k].status===type).length;
+      const n=selected.rows.filter(r=>r.cells[k].status===type).length;
       counts.push(labels[type]+' '+n);
       if(n) add(bar,'span','',type).style.flex=String(n);
     });
     bar.setAttribute('role','img');
-    bar.setAttribute('aria-label',counts.join('，'));th.title=counts.join('，');
-    add(get('versions'),'dt',p.id);
-    const dd=add(get('versions'),'dd');
-    add(dd,'code',p.digest);add(dd,'span','　');add(dd,'code',p.receipt);
+    bar.setAttribute('aria-label',name+' '+counts.join('，'));th.title=name+' '+counts.join('，');
   });
-  get('plug').textContent='Priority 的行内配置复现了 '+plugin.load.registration_errors+
-    ' 次注册失败，运行配置和诊断接口分别返回 '+plugin.config['runtime-config']+' 和 '+plugin.config.diagnostics+
-    '。同一插件改用分行 YAML 后，两个接口均返回 200。线上启动日志也出现过注册错误，本轮没有更改线上配置。';
+  const filters=get('filters');filters.replaceChildren();
   for(const key of ['all',...types]){
     const label=key==='all'?'全部':labels[key];
-    const total=cells.filter(v=>key==='all'||v.status===key).length;
-    const b=add(get('filters'),'button',label,'key '+key);
-    b.setAttribute('aria-label',label+' '+total+' 项');
-    add(b,'b',total);b.dataset.key=key;
+    const count=round=>round.rows.reduce((sum,r,i)=>sum+r.cells.filter((v,k)=>
+      (key==='all'||v.status===key)&&(!get('changes').checked||changed(i,k))).length,0);
+    const total=count(selected);
+    const b=add(filters,'button',label,'key '+key);
+    const was=count(baseline);
+    const paired=mode==='both'&&key!=='all'&&was!==total;
+    b.setAttribute('aria-label',label+(paired?' 优化前 '+was+' 项，':' ') +name+' '+total+' 项');
+    add(b,'b',paired?was+'→'+total:total);b.dataset.key=key;
+    b.disabled=!total;
     b.onclick=()=>{active=key;draw()};
   }
 }
 function draw(){
   for(const b of get('filters').children)b.setAttribute('aria-pressed',b.dataset.key===active);
   const tbody=get('rows');tbody.replaceChildren();
+  const only=get('changes').checked;
   rows.forEach((row,i)=>{
-    if(active!=='all'&&!row.cells.some(v=>v.status===active))return;
+    const match=k=>(!only||changed(i,k))&&(active==='all'||
+      (mode==='before'?baseline.rows[i].cells[k]:row.cells[k]).status===active);
+    if(!row.cells.some((_,k)=>match(k)))return;
     const tr=add(tbody,'tr');
     const head=add(tr,'th');head.scope='row';
     const label=add(head,'button',undefined,'label');
-    add(label,'span',row.code,'num'); add(label,'span',row.name);
-    label.setAttribute('aria-haspopup','dialog');
-    label.onclick=()=>openCase(i,-1);
-    row.cells.forEach((c,k)=>{
-      const td=add(tr,'td');
-      const faded=active!=='all'&&active!==c.status?' faded':'';
-      const btn=add(td,'button',undefined,'result '+c.status+faded);
-      btn.setAttribute('aria-label',[row.code,row.name,projects[k].title,labels[c.status],c.brief].join(' '));
+    add(label,'span',row.code,'num');add(label,'span',row.name);
+    label.setAttribute('aria-haspopup','dialog');label.onclick=()=>openCase(i,-1);
+    row.cells.forEach((after,k)=>{
+      const td=add(tr,'td'),before=baseline.rows[i].cells[k];
+      const main=mode==='before'?before:after;
+      const diff=changed(i,k),both=mode==='both';
+      const separate=both&&(diff||rating(before,i)!==rating(after,i));
+      const btn=add(td,'button',undefined,'result '+main.status+(match(k)?'':' faded')+
+        (separate?' pair':'')+(both&&diff?' delta':''));
+      const caption=v=>labels[v.status]+' '+rating(v,i);
+      btn.setAttribute('aria-label',[row.code,row.name,projects[k].title,both?
+        '优化前 '+caption(before)+' 优化后 '+caption(after):caption(main)].join(' '));
       btn.setAttribute('aria-haspopup','dialog');
       add(btn,'span',projects[k].short,'mobile');
-      badge(btn,c,true);add(btn,'span',c.brief);
+      if(separate){
+        [[before,'前'],[after,'后']].forEach(([c,when],j)=>{
+          const line=add(btn,'span',undefined,'line'+(j?'':' past'));
+          add(line,'em',when);badge(line,c,true);
+          add(line,j?'b':'span',rating(c,i),'cellValue');
+          if(diff&&metric(c,i))add(line,'span',metric(c,i),'measure');
+        });
+      }else{
+        badge(btn,main,true);add(btn,'span',rating(main,i));
+      }
       btn.onclick=()=>openCase(i,k);
     });
   });
-  get('count').textContent=active==='all'?'每组 13 项，点击结果可横向对照':'匹配 '+tbody.children.length+' 行，保留其余项目供对照';
+  const hint=mode==='both'?'同值合并显示，色条和筛选按优化后判定。':'';
+  get('count').textContent=hint+(only?'仅标出判定、调用或峰值变化，忽略单纯耗时波动。':'')+
+    '显示 '+tbody.children.length+' / 13 行。';
 }
 function openCase(index,pick){
   current=(index+rows.length)%rows.length;chosen=pick;
   const row=rows[current],modal=get('detail');
   get('title').textContent=row.code+' · '+row.name;
   get('criteria').replaceChildren();
-  for (const [k,value] of [['输入',row.method],['判据',row.expected]]){
+  for(const [k,value] of [['输入',row.method],['判据',row.expected]]){
     const p=add(get('criteria'),'p');add(p,'strong',k);p.append(value);
   }
   const section=get('observations');section.replaceChildren();
@@ -369,12 +563,16 @@ function openCase(index,pick){
   order.forEach(k=>{
     const cell=row.cells[k],p=projects[k];
     const block=add(section,'article',undefined,'record '+cell.status+(k===chosen?' chosen':''));
-    const head=add(block,'div',undefined,'recordtop');
-    add(head,'h3',p.title+'  ·  '+p.id);badge(head,cell);
-    add(block,'p',cell.detail);
-    const details=add(block,'details');
-    add(details,'summary','查看观测值');
-    add(details,'pre',JSON.stringify(cell.observed,null,2));
+    add(block,'h3',p.title+'  ·  '+p.id);
+    const outcomes=add(block,'div',undefined,'outcomes');
+    [[baseline,'优化前'],[latest,'优化后']].forEach(([round,name])=>{
+      const c=round.rows[current].cells[k],part=add(outcomes,'div');
+      add(part,'span',name+' · '+round.time.slice(-5),'round');badge(part,c);
+      add(part,'p',c.detail);
+      const details=add(part,'details');
+      add(details,'summary','查看'+name+'观测值');
+      add(details,'pre',JSON.stringify(c.observed,null,2));
+    });
   });
   if(!modal.open)modal.showModal();
   modal.scrollTop=0;
@@ -406,12 +604,18 @@ function theme(on){
 theme(matchMedia('(prefers-color-scheme: dark)').matches);
 get('theme').onclick=()=>theme(!document.documentElement.classList.contains('dark'));
 get('export').onclick=()=>{
-  const data=[['北京时间','用例','项目编号','项目','判定','简要结果','实际观察','输入','判据','镜像摘要','记录摘要','原始观测']];
-  for(const row of rows)row.cells.forEach((c,i)=>{
-    const p=projects[i];
-    data.push([time,row.code+' '+row.name,p.id,p.title,labels[c.status],c.brief,c.detail,row.method,
-      row.expected,p.digest,p.receipt,JSON.stringify(c.observed)]);
-  });
+  const cols=['北京时间','判定','简要结果','实际观察','记录摘要','原始观测'];
+  const data=[['用例','项目编号','项目','判定或行为有差异',...cols.map(x=>'优化前'+x),
+    ...cols.map(x=>'优化后'+x),'输入','判据','镜像摘要']];
+  rows.forEach((row,i)=>row.cells.forEach((_,k)=>{
+    const p=projects[k];
+    const project=round=>{
+      const c=round.rows[i].cells[k];
+      return [round.time,labels[c.status],rating(c,i),c.detail,round.projects[k].receipt,JSON.stringify(c.observed)];
+    };
+    data.push([row.code+' '+row.name,p.id,p.title,changed(i,k)?'是':'否',...project(baseline),
+      ...project(latest),row.method,row.expected,p.digest]);
+  }));
   const escaped=data.map(r=>r.map(v=>'"'+v.replaceAll('"','""')+'"').join(',')).join('\r\n');
   const file=new Blob(['\uFEFF'+escaped],{type:'text/csv;charset=utf-8;'});
   const a=add(document.body,'a');a.href=URL.createObjectURL(file);
@@ -426,7 +630,7 @@ document.querySelectorAll('nav a').forEach(a=>a.onclick=ev=>{
 });
 window.addEventListener('hashchange',switchTab);
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-renderHeader();draw();switchTab();
+initialize();renderHeader();draw();switchTab();
 </script>
 </body>
 </html>

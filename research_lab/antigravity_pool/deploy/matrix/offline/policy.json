@@ -1,0 +1,16 @@
+{
+  "requestQueue": {
+    "concurrentRequests": 4,
+    "minTimeBetweenRequestsMs": 10
+  },
+  "waitForCooldown": {
+    "enabled": false,
+    "maxRetries": 0
+  },
+  "connectionCooldown": {
+    "apikey": {
+      "baseCooldownMs": 2000,
+      "useUpstreamRetryHints": true
+    }
+  }
+}

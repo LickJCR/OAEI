@@ -1,0 +1,421 @@
+{
+  "setup": {
+    "health/ping": 200,
+    "options": 204,
+    "auth/login": 200,
+    "resilience": 200,
+    "policy": {
+      "requestQueue": {
+        "concurrentRequests": 4,
+        "minTimeBetweenRequestsMs": 10
+      },
+      "waitForCooldown": {
+        "enabled": false,
+        "maxRetries": 0
+      },
+      "connectionCooldown": {
+        "apikey": {
+          "baseCooldownMs": 2000,
+          "useUpstreamRetryHints": true
+        }
+      }
+    },
+    "rpm": 60,
+    "no_log_header": true,
+    "logs/detail": 200,
+    "provider-nodes": 201,
+    "providers": 201,
+    "keys": 201,
+    "settle_ms": 2500
+  },
+  "cases": {
+    "S0": {
+      "status": 200,
+      "content_type": "application/json",
+      "ms": 2340,
+      "up": 1,
+      "echo": true,
+      "model": true,
+      "path": true
+    },
+    "S1": {
+      "status": 200,
+      "content_type": "application/json",
+      "ms": 105,
+      "up": 1,
+      "fields": true,
+      "content": true,
+      "exact": true
+    },
+    "S2": {
+      "status": 200,
+      "content_type": "application/json",
+      "ms": 94,
+      "up": 1,
+      "unchanged": false,
+      "roles": [
+        "system",
+        "system",
+        "user"
+      ],
+      "texts": true,
+      "ok": true
+    },
+    "S3": {
+      "status": 200,
+      "content_type": "application/json",
+      "ms": 53,
+      "b": 200,
+      "up": 2,
+      "redacted": true,
+      "clean_b": true,
+      "returned": false,
+      "seen": [
+        true,
+        false
+      ]
+    },
+    "S5": {
+      "normal": {
+        "status": 200,
+        "content_type": "text/event-stream",
+        "ms": 229,
+        "up": 1,
+        "text": "A1B2C3",
+        "done": 1,
+        "error": false,
+        "stop": 1
+      },
+      "cut": {
+        "status": 200,
+        "content_type": "text/event-stream",
+        "ms": 138,
+        "up": 1,
+        "text": "A1B2",
+        "done": 1,
+        "error": true,
+        "stop": 0
+      }
+    },
+    "S6": {
+      "status": 200,
+      "content_type": "application/json",
+      "ms": 85,
+      "up": 1,
+      "definition": true,
+      "reply": true
+    },
+    "S7": {
+      "statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "correct": 4,
+      "leaks": 0,
+      "up": 4,
+      "bad": 401,
+      "bad_up": 0,
+      "distinct": true
+    },
+    "S11": {
+      "1000": {
+        "status": 200,
+        "content_type": "application/json",
+        "ms": 86,
+        "up": 1,
+        "ok": true,
+        "same": true,
+        "received": 1000
+      },
+      "4000": {
+        "status": 200,
+        "content_type": "application/json",
+        "ms": 78,
+        "up": 1,
+        "ok": true,
+        "same": true,
+        "received": 4000
+      },
+      "16000": {
+        "status": 200,
+        "content_type": "application/json",
+        "ms": 44,
+        "up": 1,
+        "ok": true,
+        "same": true,
+        "received": 16000
+      }
+    },
+    "S12": {
+      "1": {
+        "up": 8,
+        "peak": 1,
+        "elapsed": 1100,
+        "status": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "correct": 8,
+        "max_ms": 162,
+        "samples_ms": [
+          162,
+          140,
+          131,
+          134,
+          131,
+          133,
+          136,
+          133
+        ]
+      },
+      "2": {
+        "up": 8,
+        "peak": 2,
+        "elapsed": 690,
+        "status": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "correct": 8,
+        "max_ms": 202,
+        "samples_ms": [
+          153,
+          193,
+          202,
+          195,
+          160,
+          158,
+          159,
+          142
+        ]
+      },
+      "4": {
+        "up": 8,
+        "peak": 4,
+        "elapsed": 510,
+        "status": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "correct": 8,
+        "max_ms": 293,
+        "samples_ms": [
+          221,
+          283,
+          254,
+          293,
+          251,
+          231,
+          214,
+          215
+        ]
+      }
+    },
+    "S9": {
+      "limited": {
+        "status": 429,
+        "wait": "2",
+        "content_type": "application/json",
+        "ms": 4152,
+        "up": 3,
+        "preserved": false,
+        "intervals": [
+          2007,
+          2010
+        ]
+      },
+      "after_wait": {
+        "status": 200,
+        "content_type": "application/json",
+        "ms": 93,
+        "up": 1,
+        "ok": true
+      }
+    },
+    "S10": {
+      "slow": {
+        "status": 0,
+        "transport": "TimeoutError",
+        "ms": 551,
+        "up": 1
+      },
+      "after_slow": {
+        "status": 200,
+        "content_type": "application/json",
+        "ms": 50,
+        "up": 1,
+        "ok": true
+      },
+      "unavailable": {
+        "status": 503,
+        "wait": "2",
+        "content_type": "application/json",
+        "ms": 2598,
+        "up": 2,
+        "preserved": true,
+        "intervals": [
+          2046
+        ]
+      },
+      "after_503": {
+        "status": 429,
+        "wait": "2",
+        "content_type": "application/json",
+        "ms": 320,
+        "up": 0,
+        "ok": false,
+        "after_cooldown": {
+          "status": 200,
+          "content_type": "application/json",
+          "ms": 57,
+          "up": 1,
+          "ok": true
+        }
+      }
+    },
+    "S4": {
+      "denied": {
+        "status": 403,
+        "wait": "2",
+        "content_type": "application/json",
+        "ms": 272,
+        "up": 1,
+        "preserved": true,
+        "intervals": []
+      }
+    },
+    "S8": {
+      "invalid": {
+        "status": 401,
+        "content_type": "application/json",
+        "ms": 193,
+        "up": 1,
+        "preserved": true,
+        "intervals": []
+      },
+      "new_request": {
+        "status": 401,
+        "content_type": "application/json",
+        "ms": 34,
+        "up": 0,
+        "ok": false
+      },
+      "forbidden": {
+        "status": 403,
+        "wait": "2",
+        "content_type": "application/json",
+        "ms": 287,
+        "up": 1,
+        "preserved": true,
+        "intervals": []
+      }
+    }
+  },
+  "image": "sha256:8ec985a2da33731839d8c19810cc19736aee9907ef3869800e167918c090aded",
+  "network": "none",
+  "group": "04.01",
+  "console_marker": false,
+  "store_scan": {
+    "files": 5,
+    "hits": []
+  },
+  "warmup": {
+    "S9": {
+      "status": 200,
+      "content_type": "application/json",
+      "ms": 2226,
+      "up": 1,
+      "echo": true,
+      "model": true,
+      "path": true,
+      "empty_pool": false,
+      "request_keys": [
+        "model",
+        "messages",
+        "stream"
+      ]
+    },
+    "S10": {
+      "status": 200,
+      "content_type": "application/json",
+      "ms": 2094,
+      "up": 1,
+      "echo": true,
+      "model": true,
+      "path": true,
+      "empty_pool": false,
+      "request_keys": [
+        "model",
+        "messages",
+        "stream"
+      ]
+    },
+    "S4": {
+      "status": 200,
+      "content_type": "application/json",
+      "ms": 2202,
+      "up": 1,
+      "echo": true,
+      "model": true,
+      "path": true,
+      "empty_pool": false,
+      "request_keys": [
+        "model",
+        "messages",
+        "stream"
+      ]
+    },
+    "S8-auth": {
+      "status": 200,
+      "content_type": "application/json",
+      "ms": 2348,
+      "up": 1,
+      "echo": true,
+      "model": true,
+      "path": true,
+      "empty_pool": false,
+      "request_keys": [
+        "model",
+        "messages",
+        "stream"
+      ]
+    },
+    "S8-deny": {
+      "status": 200,
+      "content_type": "application/json",
+      "ms": 2111,
+      "up": 1,
+      "echo": true,
+      "model": true,
+      "path": true,
+      "empty_pool": false,
+      "request_keys": [
+        "model",
+        "messages",
+        "stream"
+      ]
+    }
+  },
+  "time": "2027-01-02T08:59:32+00:00",
+  "mode": "full"
+}

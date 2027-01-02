@@ -252,7 +252,8 @@ def main():
             # Remove cooldown and retry state between unrelated faults, retaining it within each.
             for scenario in ("S9", "S10", "S4", "S8-auth", "S8-deny"):
                 item = probe(root, group, image, scenario)
-                if not item["cases"]["S0"]["echo"] or item["cases"]["S0"]["up"] != 1:
+                first = item["cases"]["S0"]
+                if first["up"] != 1 or not (first["echo"] or first.get("followup", {}).get("ok")):
                     raise RuntimeError("no mock for " + scenario)
                 res.setdefault("warmup", {})[scenario] = item["cases"]["S0"]
                 res["cases"].setdefault(scenario.split("-")[0], {}).update(

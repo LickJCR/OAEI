@@ -10,6 +10,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPConnection, HTTPException, IncompleteRead
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 GROUP, MODE = sys.argv[1:]
 KEYS = json.load(sys.stdin)
@@ -27,10 +28,13 @@ def ms():
     return round((time.monotonic() - START) * 1000)
 
 
-def raw(port, path, obj=None, key="", timeout=7, session=False):
+def raw(port, path, obj=None, key="", timeout=7, session=False, method=None):
     global cookie
     start = ms()
     h = {"Content-Type": "application/json", "Connection": "close"}
+    if GROUP == "04.01" and path.startswith("/v1/"):
+        # Match the one header imposed by the live group's private reverse proxy.
+        h["X-OmniRoute-No-Log"] = "true"
     if session:
         h["Origin"] = "http://127.0.0.1:" + str(port)
         if cookie:
@@ -42,7 +46,10 @@ def raw(port, path, obj=None, key="", timeout=7, session=False):
     row = {"status": 0}
     try:
         conn.request(
-            "GET" if obj is None else "POST", path, None if obj is None else json.dumps(obj), h
+            method or ("GET" if obj is None else "POST"),
+            path,
+            None if obj is None else json.dumps(obj),
+            h,
         )
         r = conn.getresponse()
         row["status"] = r.status
@@ -89,6 +96,10 @@ def setup():
                 setup["guard"] = data.get("prompt_guard", {}).get("enabled")
             setup[path + "_keys"] = list(data)[:12] if isinstance(data, dict) else []
     if GROUP == "08.01":
+        r, _, _ = raw(PORT, "/api/proxy/monitor/toggle", {"enabled": False}, KEYS["admin"])
+        setup["monitor_off"] = r["status"]
+        if r["status"] != 200:
+            raise RuntimeError("monitor setting refused")
         for name in ("a", "b"):
             row, doc, _ = raw(
                 PORT,
@@ -104,16 +115,38 @@ def setup():
     if GROUP != "04.01":
         return True
 
-    def api(path, params):
-        r, data, _ = raw(PORT, "/api/" + path, params, session=True, timeout=17)
+    def api(path, params=None, method=None):
+        r, data, _ = raw(PORT, "/api/" + path, params, session=True, timeout=17, method=method)
         setup[path] = r["status"]
         if r["status"] not in (200, 201):
             setup["error"] = "setup refused"
             return {}
         return data
 
+    if api("health/ping").get("status") != "ok":
+        raise RuntimeError("database not ready")
+    ready, _, _ = raw(PORT, "/v1/chat/completions", method="OPTIONS", timeout=17)
+    setup["options"] = ready["status"]
+    if ready["status"] not in (200, 204) or events:
+        raise RuntimeError("chat route not ready")
     if not api("auth/login", {"password": KEYS["admin"]}):
         return False
+    settings = json.loads(Path(__file__).with_name("policy.json").read_text())
+    api("resilience", settings, "PATCH")
+    snapshot = api("resilience")
+
+    def matches(actual, expected):
+        if isinstance(expected, dict):
+            return all(matches(actual[k], v) for k, v in expected.items())
+        return actual == expected
+
+    if not matches(snapshot, settings):
+        raise RuntimeError("OmniRoute settings mismatch")
+    setup["policy"] = settings
+    setup["rpm"] = snapshot["requestQueue"]["requestsPerMinute"]
+    setup["no_log_header"] = True
+    if api("logs/detail", {"enabled": False}).get("enabled") is not False:
+        raise RuntimeError("detail capture still on")
     node = api(
         "provider-nodes",
         {
@@ -142,6 +175,12 @@ def setup():
         if not key:
             return False
         KEYS[k] = key
+    # Do not use an inference request to warm the service. The initial S0 is
+    # still the very first chat completion, including any startup failure.
+    time.sleep(2.5)
+    setup["settle_ms"] = 2500
+    if api("health/ping").get("status") != "ok" or events:
+        raise RuntimeError("OmniRoute did not stay ready")
     return True
 
 
@@ -315,13 +354,17 @@ def test():
             else "other"
         )
         c["response_keys"] = list(data)[:8]
+        if r["status"] == 502 and c["error_hint"] == "upstream_response_error":
+            # This is a different identifier, never an automatic replay. Keep
+            # the failed first observation separate from the new probe.
+            c["followup"] = restart("cold")
     if MODE == "flow":
         result["cases"].clear()
         return
     if MODE != "full" or not c["echo"]:
         c["empty_pool"] = "Token pool is empty" in txt
 
-        if events:
+        if events and "followup" not in c:
             c["request_keys"] = list(events[0]["data"])[:25]
         if MODE.startswith("S"):
             failures()
@@ -380,6 +423,16 @@ def restart(label):
     r, data, _ = ask(tag)
     c.update(r, up=len(events), ok=answer(data) == tag)
     return result["cases"].pop("restart")
+
+
+def recovery_after_cooldown(record, label):
+    # Preserve the original immediate observation. A separate new request can
+    # distinguish a local cooldown from a lasting failure to recover.
+    if GROUP == "04.01" and record["status"] == 429 and record["up"] == 0:
+        wait = record.get("wait", "")
+        if wait.isdigit() and 0 < int(wait) <= 8:
+            time.sleep(int(wait) + 0.15)
+            record["after_cooldown"] = restart(label)
 
 
 def run_cases():
@@ -538,11 +591,13 @@ def failures():
             unavailable=inject(503),
             after_503=restart("503"),
         )
+        recovery_after_cooldown(c["after_503"], "later-503")
     if MODE in ("full", "S9"):
         c = case("S9")
         c.update(limited=inject(429))
         time.sleep(2.1)
         c["after_wait"] = restart("rate")
+        recovery_after_cooldown(c["after_wait"], "later-rate")
     if MODE in ("full", "S4"):
         c = case("S4")
         c.update(denied=inject(403))
