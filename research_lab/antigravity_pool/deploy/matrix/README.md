@@ -1,5 +1,7 @@
 # AGY-Pool 第二层测试组
 
+[离线测试矩阵](https://oaei.it.sc.cn/offline.html)收录四个项目的 13 类离线结果及各组账号格式。详见[复跑说明和证据范围](offline/README.md)。
+
 以 [test-groups.json](../../ledger/test-groups.json) 中的 `group_id` 关联三层归属、第三层变体、凭据槽和指标。每个第二层占用一个永久编号和一个端口。第一层的内部编号写在小数点前，第二层在该第一层下的编号写在小数点后。例如 `AGY-01.03 · CLIProxyAPI / CPA Manager Plus Manager Server` 使用 18503。第三层变体跟随第二层。
 
 本批固定为 18501–18516。新测试组从 18517 追加，单独更新分配表、端口范围和测试断言。不要根据项目热度、列表排序或某组暂停而重排端口。07 为预留，只有 reservation.json，不启动监听。上游的 [Codex API 架构说明](https://github.com/jlcodes99/cockpit-tools/blob/eb7aed938cb2ba10b774bb83a9dd65c8a6b4c87c/docs/CODEX_API_SERVICE_HANDOFF.md) 描述了 Tauri 桌面端与本地网关的协作，仍需确认可单独部署的 Web 控制面。13 暂按 yetone/magpie 评估。研究候选、历史归属、许可证与供应商验收保留原台账结论。

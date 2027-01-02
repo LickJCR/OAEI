@@ -216,6 +216,10 @@ dialog label{font-weight:600;display:block;margin:22px 0 6px;color:var(--ink)}
    <p id="notice">导航页与应用部署在 @@SERVER@@，通过授权的 SSH 连接访问。</p>
   </div>
   <div class="linkbar">
+   <a href="/offline.html" class="configure" id="offline" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M10 9v11m5-11v11M3 14h18"/></svg>
+    离线测试矩阵
+   </a>
    <button type="button" class="configure" id="configure" aria-haspopup="dialog">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>
     访问地址
@@ -281,7 +285,8 @@ if (secure) {
   groups.setAttribute('aria-label', '测试组归属和管理入口');
   search.placeholder = '搜索项目或内部编号';
   search.setAttribute('aria-label', search.placeholder);
-  byId('configure').parentNode.hidden = true;
+  byId('configure').hidden = true;
+  byId('offline').hidden = false;
   settings.hidden = true;
   byId('profile').hidden = false;
   async function checkSession() {

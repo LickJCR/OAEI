@@ -1,0 +1,298 @@
+{
+  "setup": {
+    "fixture_a": 200,
+    "fixture_b": 200
+  },
+  "cases": {
+    "S0": {
+      "status": 429,
+      "content_type": "application/json",
+      "ms": 10,
+      "up": 0,
+      "echo": false,
+      "model": false,
+      "path": false,
+      "empty_pool": true
+    },
+    "S1": {
+      "status": 429,
+      "content_type": "application/json",
+      "ms": 8,
+      "up": 0,
+      "fields": false,
+      "content": false,
+      "exact": false
+    },
+    "S2": {
+      "status": 429,
+      "content_type": "application/json",
+      "ms": 7,
+      "up": 0,
+      "unchanged": false,
+      "roles": [],
+      "texts": false,
+      "ok": false
+    },
+    "S3": {
+      "status": 429,
+      "content_type": "application/json",
+      "ms": 8,
+      "b": 429,
+      "up": 0,
+      "redacted": false,
+      "clean_b": false,
+      "returned": false,
+      "seen": []
+    },
+    "S5": {
+      "normal": {
+        "status": 429,
+        "content_type": "application/json",
+        "ms": 8,
+        "up": 0,
+        "text": "",
+        "done": 0,
+        "error": false,
+        "stop": 0
+      },
+      "cut": {
+        "status": 429,
+        "content_type": "application/json",
+        "ms": 7,
+        "up": 0,
+        "text": "",
+        "done": 0,
+        "error": false,
+        "stop": 0
+      }
+    },
+    "S6": {
+      "status": 429,
+      "content_type": "application/json",
+      "ms": 6,
+      "up": 0,
+      "definition": false,
+      "reply": false
+    },
+    "S7": {
+      "statuses": [
+        429,
+        429,
+        429,
+        429
+      ],
+      "correct": 0,
+      "leaks": 0,
+      "up": 0,
+      "bad": 403,
+      "bad_up": 0,
+      "distinct": true
+    },
+    "S11": {
+      "1000": {
+        "status": 429,
+        "content_type": "application/json",
+        "ms": 5,
+        "up": 0,
+        "ok": false,
+        "same": false,
+        "received": 0
+      },
+      "4000": {
+        "status": 429,
+        "content_type": "application/json",
+        "ms": 6,
+        "up": 0,
+        "ok": false,
+        "same": false,
+        "received": 0
+      },
+      "16000": {
+        "status": 429,
+        "content_type": "application/json",
+        "ms": 8,
+        "up": 0,
+        "ok": false,
+        "same": false,
+        "received": 0
+      }
+    },
+    "S12": {
+      "1": {
+        "up": 0,
+        "peak": 0,
+        "elapsed": 52,
+        "status": [
+          429,
+          429,
+          429,
+          429,
+          429,
+          429,
+          429,
+          429
+        ],
+        "correct": 0,
+        "max_ms": 8,
+        "samples_ms": [
+          8,
+          6,
+          7,
+          7,
+          6,
+          6,
+          5,
+          7
+        ]
+      },
+      "2": {
+        "up": 0,
+        "peak": 0,
+        "elapsed": 45,
+        "status": [
+          429,
+          429,
+          429,
+          429,
+          429,
+          429,
+          429,
+          429
+        ],
+        "correct": 0,
+        "max_ms": 12,
+        "samples_ms": [
+          8,
+          12,
+          10,
+          11,
+          10,
+          10,
+          10,
+          11
+        ]
+      },
+      "4": {
+        "up": 0,
+        "peak": 0,
+        "elapsed": 45,
+        "status": [
+          429,
+          429,
+          429,
+          429,
+          429,
+          429,
+          429,
+          429
+        ],
+        "correct": 0,
+        "max_ms": 26,
+        "samples_ms": [
+          12,
+          17,
+          22,
+          6,
+          26,
+          26,
+          10,
+          21
+        ]
+      }
+    },
+    "S10": {
+      "slow": {
+        "status": 429,
+        "content_type": "application/json",
+        "ms": 5,
+        "up": 0
+      },
+      "after_slow": {
+        "status": 429,
+        "content_type": "application/json",
+        "ms": 7,
+        "up": 0,
+        "ok": false
+      },
+      "unavailable": {
+        "status": 429,
+        "content_type": "application/json",
+        "ms": 7,
+        "up": 0,
+        "preserved": false,
+        "intervals": []
+      },
+      "after_503": {
+        "status": 429,
+        "content_type": "application/json",
+        "ms": 6,
+        "up": 0,
+        "ok": false
+      }
+    },
+    "S9": {
+      "limited": {
+        "status": 429,
+        "content_type": "application/json",
+        "ms": 6,
+        "up": 0,
+        "preserved": false,
+        "intervals": []
+      },
+      "after_wait": {
+        "status": 429,
+        "content_type": "application/json",
+        "ms": 40,
+        "up": 0,
+        "ok": false
+      }
+    },
+    "S4": {
+      "denied": {
+        "status": 429,
+        "content_type": "application/json",
+        "ms": 7,
+        "up": 0,
+        "preserved": false,
+        "intervals": []
+      }
+    },
+    "S8": {
+      "invalid": {
+        "status": 429,
+        "content_type": "application/json",
+        "ms": 5,
+        "up": 0,
+        "preserved": false,
+        "intervals": []
+      },
+      "new_request": {
+        "status": 429,
+        "content_type": "application/json",
+        "ms": 6,
+        "up": 0,
+        "ok": false
+      },
+      "forbidden": {
+        "status": 429,
+        "content_type": "application/json",
+        "ms": 7,
+        "up": 0,
+        "preserved": false,
+        "intervals": []
+      }
+    }
+  },
+  "image": "sha256:b4ec80d224e932c0446c9c9ca4789f3b1e294c3d777f376fa25e7891d5d18e87",
+  "network": "none",
+  "group": "08.01",
+  "console_marker": false,
+  "store_scan": {
+    "files": 12,
+    "hits": [
+      "proxy_logs.db-wal"
+    ]
+  },
+  "time": "2027-01-02T08:03:44+00:00",
+  "mode": "full"
+}

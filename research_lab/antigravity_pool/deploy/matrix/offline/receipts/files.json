@@ -1,0 +1,10 @@
+{
+  "04.01": {
+    "hit": "call_logs/*.json",
+    "sha256": "9b16f656cdbac33de6486cb15ea3d38362ab4b764f87fc7a0914e93e469b0df4"
+  },
+  "08.01": {
+    "hit": "proxy_logs.db-wal",
+    "sha256": "3ec2922249c672bf60aa2bfc83871feaf3bb564f1febd0e754674031a85e6572"
+  }
+}
