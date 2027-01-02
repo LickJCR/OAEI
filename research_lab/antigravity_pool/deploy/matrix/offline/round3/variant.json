@@ -1,0 +1,17 @@
+{
+  "parent": "sha256:8ec985a2da33731839d8c19810cc19736aee9907ef3869800e167918c090aded",
+  "image": "sha256:fd40b620489e6d5ee814d14fe4e5a014ebd9d227f3d8e565a88cf474810279ed",
+  "recipe": "80f003ced272d2ece9879eac563613f8a6986cbf64df13ed727c0eb093290536",
+  "changes": {
+    "oaei.cjs": "bee836fe1b2fa7a306547cbeaa687f6bdbfbf8b86cbce0fd981153a805955fd3",
+    "oaei-LICENSE": "2ab9085b357418a8827735e1f2e8eab8d01f731c3ec12a9c9a14ff92b1db446b",
+    ".build/next/server/chunks/2898.js": "2dfb3cedd11612006b31a4e35399a2afbc5412cdee3e3edc32a0d69668793660",
+    ".build/next/server/chunks/35329.js": "6e95af52f57b37ce5a85cbdb7c2adaf9fb6d97b18b1682c321125ba566261cd7",
+    ".build/next/server/chunks/74930.js": "3abaaee30d779392ad4d0ddff2767c8490f69a367b196ffaa84ac2e9437bc39a",
+    ".build/next/server/chunks/3780.js": "ec7bec8b562cad589c70b4ec955d5a1724b41325fa3f983b66eb7e127d66bdbd",
+    ".build/next/server/chunks/87404.js": "fe8c48314a6a4aab2e695d22b429ec23755e512117011a15c6ea6d29861f5ad5",
+    ".build/next/server/chunks/45141.js": "4c9029bebf58cfa49cb969b1dcb5bcd8c20e9aea8ab75ffdd260ff1507e04e53",
+    ".build/next/server/chunks/23977.js": "21c0a2a6fa7eb085d0b6bf0f6733e1323d2d365e931e274282316ac7a4817ea9",
+    ".build/next/server/chunks/59985.js": "c61f46fd7366048a2e8ec6b9e03a3a0296c351ffb7f891ecfee5294289145e5c"
+  }
+}

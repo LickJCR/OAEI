@@ -1,0 +1,118 @@
+{
+  "group": "04.01",
+  "image": "sha256:fd40b620489e6d5ee814d14fe4e5a014ebd9d227f3d8e565a88cf474810279ed",
+  "network": "none",
+  "started": "2027-01-02T10:38:11+00:00",
+  "completed": "2027-01-02T10:39:59+00:00",
+  "batch": 1,
+  "setup": {
+    "health/ping": 200,
+    "options": 204,
+    "auth/login": 200,
+    "resilience": 200,
+    "policy": {
+      "requestQueue": {
+        "concurrentRequests": 4,
+        "minTimeBetweenRequestsMs": 10
+      },
+      "waitForCooldown": {
+        "enabled": false,
+        "maxRetries": 0
+      },
+      "connectionCooldown": {
+        "apikey": {
+          "baseCooldownMs": 2000,
+          "useUpstreamRetryHints": true
+        }
+      }
+    },
+    "rpm": 60,
+    "no_log_header": true,
+    "logs/detail": 200,
+    "provider-nodes": 201,
+    "providers": 201,
+    "keys": 201,
+    "settle_ms": 0
+  },
+  "first": [
+    {
+      "status": 200,
+      "echo": true,
+      "up": 1,
+      "model": true,
+      "path": true,
+      "ms": 2234,
+      "total_ms": 13111
+    },
+    {
+      "status": 200,
+      "echo": true,
+      "up": 1,
+      "model": true,
+      "path": true,
+      "ms": 2144,
+      "total_ms": 13153
+    },
+    {
+      "status": 200,
+      "echo": true,
+      "up": 1,
+      "model": true,
+      "path": true,
+      "ms": 2389,
+      "total_ms": 13428
+    },
+    {
+      "status": 200,
+      "echo": true,
+      "up": 1,
+      "model": true,
+      "path": true,
+      "ms": 2259,
+      "total_ms": 13847
+    },
+    {
+      "status": 200,
+      "echo": true,
+      "up": 1,
+      "model": true,
+      "path": true,
+      "ms": 2348,
+      "total_ms": 13702
+    },
+    {
+      "status": 200,
+      "echo": true,
+      "up": 1,
+      "model": true,
+      "path": true,
+      "ms": 2203,
+      "total_ms": 13547
+    },
+    {
+      "status": 200,
+      "echo": true,
+      "up": 1,
+      "model": true,
+      "path": true,
+      "ms": 2305,
+      "total_ms": 13515
+    },
+    {
+      "status": 502,
+      "echo": false,
+      "up": 1,
+      "model": true,
+      "path": true,
+      "ms": 2335,
+      "followup": {
+        "status": 200,
+        "ok": true,
+        "up": 1,
+        "ms": 176
+      },
+      "error_hint": "upstream_response_error",
+      "total_ms": 13934
+    }
+  ]
+}

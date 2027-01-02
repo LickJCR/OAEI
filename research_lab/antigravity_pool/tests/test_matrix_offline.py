@@ -1,4 +1,4 @@
-"""Check the published 4 × 13 observations without starting any services."""
+"""Check the published three offline rounds without starting any services."""
 
 import json
 import shutil
@@ -196,7 +196,9 @@ class OfflineReportTests(unittest.TestCase):
             first = doc["warmup"]["S9"]
             first.update(status=502, echo=False, followup={"status": 200, "ok": True, "up": 1})
             f.write_text(json.dumps(doc))
-            self.assertEqual(report.compare(SOURCE, folder)["rows"][0]["cells"][2]["status"], "issue")
+            self.assertEqual(
+                report.compare(SOURCE, folder)["rows"][0]["cells"][2]["status"], "issue"
+            )
             del first["followup"]
             f.write_text(json.dumps(doc))
             with self.assertRaises(ValueError):
@@ -206,3 +208,107 @@ class OfflineReportTests(unittest.TestCase):
             f.write_text(json.dumps(doc))
             with self.assertRaises(ValueError):
                 report.render(SOURCE, folder)
+
+    def three_rounds(self, folder=report.HERE / "round3"):
+        return report.rounds(SOURCE, report.HERE / "optimized", folder)
+
+    def test_five_objects_and_three_rounds(self):
+        page = self.three_rounds()
+        a, b, c = page["rounds"]
+        self.assertEqual(a, report.build(SOURCE))
+        self.assertEqual(b, report.build(report.HERE / "optimized"))
+        self.assertEqual([len(r["projects"]) for r in (a, b, c)], [4, 4, 5])
+        self.assertEqual(sum(len(x["cells"]) for r in (a, b, c) for x in r["rows"]), 169)
+        self.assertEqual(len({x["id"] for x in c["projects"]}), 5)
+        self.assertEqual(c["projects"][2]["digest"], b["projects"][2]["digest"])
+        self.assertNotEqual(c["projects"][2]["digest"], c["projects"][4]["digest"])
+        self.assertEqual(
+            [r["code"] for r in c["rows"] if r["cells"][2]["status"] == "issue"],
+            ["S2", "S5", "S8", "S10"],
+        )
+        cells = [r["cells"][4] for r in c["rows"]]
+        self.assertEqual(Counter(x["status"] for x in cells), {"pass": 10, "partial": 3})
+        self.assertEqual([i for i, x in enumerate(cells) if x["status"] == "partial"], [7, 8, 10])
+        obs = [x["observed"] for x in cells]
+        self.assertEqual(obs[2]["roles"], ["system", "developer", "user"])
+        self.assertEqual(obs[5]["normal"]["done"], 1)
+        self.assertTrue(obs[5]["cut"]["error"])
+        self.assertEqual(obs[5]["cut"]["done"], 0)
+        self.assertEqual(obs[7]["bad_up"], 0)
+        self.assertEqual(obs[8]["invalid"]["status"], 401)
+        self.assertTrue(obs[8]["new_request"]["ok"])
+        self.assertEqual(obs[9]["limited"]["up"], 1)
+        self.assertEqual(obs[9]["limited"]["wait"], "2")
+        self.assertEqual(obs[10]["unavailable"]["up"], 1)
+        self.assertTrue(obs[10]["after_503"]["ok"])
+
+    def test_omni_guards(self):
+        guards = self.three_rounds()["guards"]
+        for name in ("repeated", "challenge"):
+            self.assertEqual(guards[name]["next"]["up"], 0)
+            self.assertEqual(guards[name]["next"]["status"], 401)
+        self.assertEqual(guards["empty"]["first"], {"status": 502, "up": 1})
+        wait = guards["backoff"]
+        self.assertEqual(wait["first"], {"status": 503, "wait": 5, "up": 1})
+        self.assertEqual(wait["next"]["up"] + wait["during"]["up"], 0)
+        self.assertEqual(wait["later"], {"status": 200, "up": 1})
+
+    def test_omni_cold_data_are_independent_and_cannot_be_mixed(self):
+        with tempfile.TemporaryDirectory() as d:
+            dest = Path(d) / "snapshot"
+            shutil.copytree(report.HERE / "round3", dest)
+            for target in ("stock", "revised"):
+                batches = self.three_rounds(dest)["series"][target + "_cold"]
+                self.assertEqual([len(b) for b in batches], [8, 8, 8])
+            f = dest / "revised" / "cold" / "cold-02.json"
+            doc = json.loads(f.read_text())
+            doc["first"][0].update(
+                status=502, echo=False, followup={"status": 200, "ok": True, "up": 1}
+            )
+            f.write_text(json.dumps(doc))
+            self.assertEqual(self.three_rounds(dest)["series"]["revised_cold"][1][0]["status"], 502)
+            doc["first"].pop()
+            f.write_text(json.dumps(doc))
+            with self.assertRaises(ValueError):
+                self.three_rounds(dest)
+            shutil.copyfile(dest / "stock" / "cold" / f.name, f)
+            with self.assertRaises(ValueError):
+                self.three_rounds(dest)
+
+    def test_changed_candidate_or_policy_is_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            dest = Path(d) / "snapshot"
+            shutil.copytree(report.HERE / "round3", dest)
+            for name, field, value in [
+                ("variant.json", "recipe", "unreviewed"),
+                ("04.01-full-revised.json", "network", "host"),
+                ("04.01-full-revised.json", "image", "other"),
+                ("04.01-full-revised.json", "setup", {}),
+                ("guards/empty.json", "access_token", "example"),
+            ]:
+                f = dest / name
+                raw = f.read_bytes()
+                data = json.loads(raw)
+                data[field] = value
+                f.write_text(json.dumps(data))
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    self.three_rounds(dest)
+                f.write_bytes(raw)
+
+    def test_trace_never_becomes_a_main_matrix_result(self):
+        data = self.three_rounds()
+        for condition in ("ready", "immediate"):
+            self.assertEqual(len(data["trace"][condition]), 16)
+        empty_reads = [
+            r for r in data["trace"]["immediate"]
+            if r["status"] == 502 and r["read"] == 0 and r["declared"] == 289
+        ]
+        self.assertEqual(len(empty_reads), 2)
+        self.assertTrue(all(r["parsed_input"] == 0 for r in empty_reads))
+        self.assertEqual(len(data["series"]["revised_immediate"][0]), 8)
+        self.assertEqual(data["series"]["revised_immediate"][0][-1]["status"], 502)
+        self.assertEqual(data["series"]["revised_immediate"][0][-1]["followup"], 200)
+        for condition in ("revised_cold", "stock_cold"):
+            samples = [s for batch in data["series"][condition] for s in batch]
+            self.assertEqual(len(samples), 24)
+            self.assertTrue(all(s["status"] == 200 and s["echo"] for s in samples))

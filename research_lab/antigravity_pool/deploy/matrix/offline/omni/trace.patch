@@ -1,0 +1,16 @@
+--- a/omni/build.py
++++ b/omni/build.py
+@@ -61,2 +61,7 @@
+         change(end, end + f"if(j.oaeiDirect)B={LOADER}.backoff(B,j.quotaScopeHeaders,z);")
++    if name in ("3780", "87404"):
++        point = "j=await (0,n.Lc)(c?(0,U.x8)(S.response,c):S.response,ah,aM)"
++        change(point, "console.error('TRACK source', S.response.status,S.response.headers.get('content-length'),!!S.response.body,S.response.bodyUsed,!!c,!!aM);"+point+";console.error('TRACK first',j.length)")
++        point = "o=await (0,h.Lc)(b,m,c),p=(0,e.xm)(o)"
++        change(point, "o=await (0,h.Lc)(b,m,c),p=(console.error('TRACK last',o.length,b.status,b.headers.get('content-length'),!!c),(0,e.xm)(o))")
+     return data
+--- a/run.py
++++ b/run.py
+@@ -188,2 +188,3 @@
+             raise RuntimeError(f"{group} probe failed")
++        print([line.decode()[:90] for line in logs.splitlines() if b"TRACK " in line],flush=True)
+         res = json.loads(result.stdout)

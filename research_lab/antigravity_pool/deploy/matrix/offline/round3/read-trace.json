@@ -1,0 +1,322 @@
+{
+  "parent": "sha256:8ec985a2da33731839d8c19810cc19736aee9907ef3869800e167918c090aded",
+  "image": "sha256:24f3bc68a54f44831249b601ec6854f1ce9745ad0b5fa4628b636a5af232cc9e",
+  "recipe": "49650b7337f6eac2e13b72bae5a658d54d2d458af11e6917ccbeacea80735982",
+  "network": "none",
+  "immediate": [
+    {
+      "started": "2027-01-02T10:41:23+00:00",
+      "completed": "2027-01-02T10:43:15+00:00",
+      "first": [
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2514
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2418
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2395
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2511
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2283
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2306
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2325
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2266
+        }
+      ]
+    },
+    {
+      "started": "2027-01-02T10:43:15+00:00",
+      "completed": "2027-01-02T10:45:09+00:00",
+      "first": [
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2388
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2303
+        },
+        {
+          "status": 502,
+          "echo": false,
+          "up": 1,
+          "declared": 289,
+          "read": 0,
+          "parsed_input": 0,
+          "ms": 2608
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2526
+        },
+        {
+          "status": 502,
+          "echo": false,
+          "up": 1,
+          "declared": 289,
+          "read": 0,
+          "parsed_input": 0,
+          "ms": 2397
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2418
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2607
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2420
+        }
+      ]
+    }
+  ],
+  "ready": [
+    {
+      "started": "2027-01-02T10:45:44+00:00",
+      "completed": "2027-01-02T10:47:52+00:00",
+      "first": [
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2143
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2143
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2089
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2049
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2102
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2246
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2190
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2151
+        }
+      ]
+    },
+    {
+      "started": "2027-01-02T10:45:44+00:00",
+      "completed": "2027-01-02T10:47:52+00:00",
+      "first": [
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2116
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2207
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2176
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2299
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2114
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2223
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2116
+        },
+        {
+          "status": 200,
+          "echo": true,
+          "up": 1,
+          "declared": 289,
+          "read": 289,
+          "parsed_input": 289,
+          "ms": 2056
+        }
+      ]
+    }
+  ]
+}

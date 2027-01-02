@@ -1,0 +1,111 @@
+{
+  "group": "04.01",
+  "image": "sha256:8ec985a2da33731839d8c19810cc19736aee9907ef3869800e167918c090aded",
+  "network": "none",
+  "started": "2027-01-02T10:28:48+00:00",
+  "completed": "2027-01-02T10:30:36+00:00",
+  "batch": 1,
+  "setup": {
+    "health/ping": 200,
+    "options": 204,
+    "auth/login": 200,
+    "resilience": 200,
+    "policy": {
+      "requestQueue": {
+        "concurrentRequests": 4,
+        "minTimeBetweenRequestsMs": 10
+      },
+      "waitForCooldown": {
+        "enabled": false,
+        "maxRetries": 0
+      },
+      "connectionCooldown": {
+        "apikey": {
+          "baseCooldownMs": 2000,
+          "useUpstreamRetryHints": true
+        }
+      }
+    },
+    "rpm": 60,
+    "no_log_header": true,
+    "logs/detail": 200,
+    "provider-nodes": 201,
+    "providers": 201,
+    "keys": 201,
+    "settle_ms": 0
+  },
+  "first": [
+    {
+      "status": 200,
+      "echo": true,
+      "up": 1,
+      "model": true,
+      "path": true,
+      "ms": 2329,
+      "total_ms": 13606
+    },
+    {
+      "status": 200,
+      "echo": true,
+      "up": 1,
+      "model": true,
+      "path": true,
+      "ms": 2128,
+      "total_ms": 13313
+    },
+    {
+      "status": 200,
+      "echo": true,
+      "up": 1,
+      "model": true,
+      "path": true,
+      "ms": 2350,
+      "total_ms": 13423
+    },
+    {
+      "status": 200,
+      "echo": true,
+      "up": 1,
+      "model": true,
+      "path": true,
+      "ms": 2255,
+      "total_ms": 13511
+    },
+    {
+      "status": 200,
+      "echo": true,
+      "up": 1,
+      "model": true,
+      "path": true,
+      "ms": 2298,
+      "total_ms": 12997
+    },
+    {
+      "status": 200,
+      "echo": true,
+      "up": 1,
+      "model": true,
+      "path": true,
+      "ms": 2332,
+      "total_ms": 13777
+    },
+    {
+      "status": 200,
+      "echo": true,
+      "up": 1,
+      "model": true,
+      "path": true,
+      "ms": 2325,
+      "total_ms": 13605
+    },
+    {
+      "status": 200,
+      "echo": true,
+      "up": 1,
+      "model": true,
+      "path": true,
+      "ms": 2210,
+      "total_ms": 13649
+    }
+  ]
+}

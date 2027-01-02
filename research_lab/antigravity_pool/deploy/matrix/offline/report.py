@@ -159,7 +159,9 @@ def describe(run, i):
             flat.extend(n if isinstance(n, list) else [n])
         counts = "、".join(f"{key} × {count}" for key, count in sorted(Counter(flat).items()))
         suffix = (
-            " 两把有效测试密钥均遇到空池，无效密钥被本地拒绝。无法核查上游会话隔离。" if i == 7 else ""
+            " 两把有效测试密钥均遇到空池，无效密钥被本地拒绝。无法核查上游会话隔离。"
+            if i == 7
+            else ""
         )
         return {
             "status": "partial" if i == 7 else "blocked",
@@ -277,7 +279,11 @@ def describe(run, i):
         ok = failure(a, 401) and failure(b, 403) and c["ok"] and c["up"] == 1
         return verdict(
             ok,
-            f"{code(a)} / {code(b)}" if ok else f"{code(a)} 后未恢复" if not c["ok"] else "重试异常",
+            f"{code(a)} / {code(b)}"
+            if ok
+            else f"{code(a)} 后未恢复"
+            if not c["ok"]
+            else "重试异常",
             f"401 对应 {code(a)}，上游收到 {a['up']} 次。新请求返回 {code(c)}，{'正确恢复' if c['ok'] else '没有恢复'}，上游收到 {c['up']} 次。固定 403 对应 {code(b)}，上游收到 {b['up']} 次。未使用真实 OAuth 或刷新凭证。",
             True,
         )
@@ -369,26 +375,39 @@ def reachable(row):
     )
 
 
-def build(folder):
+def reviewed_bytes(path):
+    raw = path.read_bytes()
+    if re.search(
+        rb"(?i)TEST-PRIVATE-|privacy_tag|authorization|bearer |password|access_token|refresh_token|cookie|secret|sk-[0-9a-zA-Z]",
+        raw,
+    ):
+        raise ValueError("Refusing to publish potential credential or raw privacy value")
+    return raw
+
+
+def build(folder, variant=None):
     lock = json.loads((HERE.parent / "images.lock.json").read_text())
     flow = json.loads((folder / "01.06-flow.json").read_text())
-    files = json.loads((folder / "files.json").read_text()) if (folder / "files.json").exists() else {}
+    files = (
+        json.loads((folder / "files.json").read_text()) if (folder / "files.json").exists() else {}
+    )
     records = []
     projects = []
     required = {f"S{i}" for i in range(len(CASES))}
-    for key, short, title, img in PROJECTS:
-        raw = (folder / f"{key}-full.json").read_bytes()
-        if re.search(
-            rb"(?i)TEST-PRIVATE-|privacy_tag|authorization|bearer |password|access_token|refresh_token|cookie|secret|sk-[0-9a-zA-Z]",
-            raw,
-        ):
-            raise ValueError("Refusing to publish potential credential or raw privacy value")
+    groups = list(PROJECTS)
+    if variant:
+        groups.append(("04.01", "OmniRoute 修订", "OmniRoute 修订版", "10"))
+    for idx, (key, short, title, img) in enumerate(groups):
+        revised = idx == len(PROJECTS)
+        suffix = "-revised" if revised else ""
+        raw = reviewed_bytes(folder / f"{key}-full{suffix}.json")
+        expected = variant["image"] if revised else lock[img]["id"]
         rec = json.loads(raw)
         if (
             rec["group"] != key
             or set(rec["cases"]) != required
             or rec["network"] != "none"
-            or rec["image"] != lock[img]["id"]
+            or rec["image"] != expected
             or rec["mode"] != "full"
             or "privacy_tag" in rec
         ):
@@ -428,10 +447,12 @@ def build(folder):
             and len(rec["store_scan"]["hits"]) == 1
         ):
             rec["store_scan"]["hits"] = [files[key]["hit"]]
+        if revised and rec["setup"] != records[2]["setup"]:
+            raise ValueError("OmniRoute controls differ")
         records.append(rec)
         projects.append(
             {
-                "id": "AGY-" + key,
+                "id": "AGY-" + key + ("/R3" if revised else ""),
                 "title": title,
                 "short": short,
                 "digest": rec["image"].split(":")[1][:12],
@@ -521,9 +542,9 @@ def observations(folder):
     return result
 
 
-def compare(baseline, latest):
+def compare(baseline, latest, variant=None):
     before = build(baseline)
-    after = build(latest)
+    after = build(latest, variant)
     policy = json.loads((HERE / "policy.json").read_text())
     omni = json.loads((latest / "04.01-full.json").read_text())["setup"]
     manager = json.loads((latest / "08.01-full.json").read_text())["setup"]
@@ -548,8 +569,148 @@ def compare(baseline, latest):
     return {**after, "baseline": before, "evidence": observations(latest)}
 
 
-def render(baseline=HERE / "receipts", latest=HERE / "optimized"):
-    data = json.dumps(compare(baseline, latest), ensure_ascii=False, separators=(",", ":"))
+def instruments(folder, manifest, settings):
+    """Publish only whitelisted fields. Keep cold samples separate from S0."""
+    series = {}
+    for key in ("stock", "revised"):
+        image = manifest["parent" if key == "stock" else "image"]
+        for mode, count, settle in (("cold", 3, 2500), ("immediate", 1, 0)):
+            batches = []
+            expected_setup = {**settings, "settle_ms": settle}
+            previous_end = None
+            for batch in range(1, count + 1):
+                path = folder / key / mode / f"cold-{batch:02}.json"
+                doc = json.loads(reviewed_bytes(path))
+                start, end = (datetime.fromisoformat(doc[k]) for k in ("started", "completed"))
+                if (
+                    doc["group"] != "04.01"
+                    or doc["network"] != "none"
+                    or doc["batch"] != batch
+                    or doc["image"] != image
+                    or doc["setup"] != expected_setup
+                    or not start.tzinfo
+                    or not end.tzinfo
+                    or end <= start
+                    or (previous_end and start < previous_end)
+                    or len(doc["first"]) != 8
+                ):
+                    raise ValueError(f"Incomplete or mixed cold sample {path}")
+                previous_end = end
+                rows = []
+                for sample in doc["first"]:
+                    if (
+                        not sample["model"]
+                        or not sample["path"]
+                        or sample["up"] != 1
+                        or type(sample["ms"]) is not int
+                        or sample["ms"] <= 0
+                        or type(sample["status"]) is not int
+                        or type(sample["echo"]) is not bool
+                    ):
+                        raise ValueError("Unexpected cold response")
+                    row = {k: sample[k] for k in ("status", "echo", "up", "ms")}
+                    if "followup" in sample:
+                        row["followup"] = int(sample["followup"]["status"])
+                    rows.append(row)
+                batches.append(rows)
+            series[key + "_" + mode] = batches
+
+    guards = {}
+    for mode in ("backoff", "challenge", "empty", "repeated"):
+        data = json.loads(reviewed_bytes(folder / "guards" / (mode + ".json")))
+        if (
+            data["group"] != "04.01"
+            or data["network"] != "none"
+            or data["mode"] != mode
+            or data["image"] != manifest["image"]
+            or data["setup"] != settings
+            or not reachable(data["cases"]["S0"])
+        ):
+            raise ValueError("Unexpected guard conditions")
+        guard = data["cases"]["guard"]
+        keys = ("first", "second", "next") if mode == "repeated" else ("first", "next")
+        if mode == "backoff":
+            keys = ("first", "next", "during", "later")
+        guards[mode] = {
+            k: {name: int(guard[k][name]) for name in ("status", "up", "wait") if name in guard[k]}
+            for k in keys
+        }
+    return {"series": series, "guards": guards}
+
+
+def read_trace(folder, manifest):
+    path = folder / "read-trace.json"
+    if not path.exists():
+        return None
+    trace = json.loads(reviewed_bytes(path))
+    if (
+        trace["parent"] != manifest["parent"]
+        or trace["network"] != "none"
+        or trace["image"] in (manifest["image"], manifest["parent"])
+        or not re.fullmatch(r"sha256:[0-9a-f]{64}", trace["image"])
+    ):
+        raise ValueError("Expected a separate trace image")
+    result = {}
+    for name in ("ready", "immediate"):
+        batches = trace[name]
+        if len(batches) != 2 or any(len(b["first"]) != 8 for b in batches):
+            raise ValueError("Incomplete trace")
+        result[name] = []
+        for batch in batches:
+            for item in batch["first"]:
+                row = {
+                    k: item[k]
+                    for k in ("status", "up", "declared", "read", "parsed_input", "ms", "echo")
+                }
+                if (
+                    row["up"] != 1
+                    or type(row["echo"]) is not bool
+                    or any(type(v) is not int or v < 0 for k, v in row.items() if k != "echo")
+                ):
+                    raise ValueError("Invalid diagnostic counters")
+                result[name].append(row)
+    return result
+
+
+def rounds(baseline, latest, third):
+    if __package__:
+        from .omni.build import PARENT, recipe
+    else:
+        from omni.build import PARENT, recipe
+
+    second = compare(baseline, latest)
+    first = second.pop("baseline")
+    evidence = second.pop("evidence")
+    manifest = json.loads(reviewed_bytes(third / "variant.json"))
+    if (
+        manifest["parent"] != PARENT
+        or manifest["recipe"] != recipe()
+        or not re.fullmatch(r"sha256:[0-9a-f]{64}", manifest["image"])
+        or manifest["image"] == PARENT
+    ):
+        raise ValueError("Unknown candidate image or recipe")
+    final = compare(latest, third, manifest)
+    final.pop("baseline")
+    final.pop("evidence")
+    control = json.loads((third / "04.01-full.json").read_bytes())
+    revised = json.loads((third / "04.01-full-revised.json").read_bytes())
+    prior = json.loads((latest / "04.01-full.json").read_bytes())
+    if (
+        prior["image"] != PARENT
+        or prior["setup"] != control["setup"]
+        or datetime.fromisoformat(prior["time"]) >= datetime.fromisoformat(revised["time"])
+    ):
+        raise ValueError("Expected later samples with the same settings")
+    return {
+        "rounds": [first, second, final],
+        "evidence": evidence,
+        "trace": read_trace(third, manifest),
+        **instruments(third, manifest, control["setup"]),
+    }
+
+
+def render(baseline=HERE / "receipts", latest=HERE / "optimized", third=HERE / "round3"):
+    data = json.dumps(rounds(baseline, latest, third), ensure_ascii=False, separators=(",", ":"))
     return (HERE / "page.html").read_text().replace("@@DATA@@", data.replace("<", r"\u003c"))
 
 
@@ -558,5 +719,6 @@ if __name__ == "__main__":
     ap.add_argument("output", type=Path)
     ap.add_argument("--baseline", type=Path, default=HERE / "receipts")
     ap.add_argument("--receipts", type=Path, default=HERE / "optimized")
+    ap.add_argument("--third", type=Path, default=HERE / "round3")
     options = ap.parse_args()
-    options.output.write_text(render(options.baseline, options.receipts))
+    options.output.write_text(render(options.baseline, options.receipts, options.third))

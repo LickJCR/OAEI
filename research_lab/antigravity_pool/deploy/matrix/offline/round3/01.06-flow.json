@@ -1,0 +1,21 @@
+{
+  "setup": {
+    "runtime-config": 404,
+    "guard": null,
+    "runtime-config_keys": [],
+    "diagnostics": 404,
+    "diagnostics_keys": []
+  },
+  "cases": {},
+  "plugin": {
+    "loaded": true,
+    "registration_errors": 5,
+    "config_parse_error": true,
+    "sha256": "b0c15614d9d18468238dab34f368feb836cf7da0a0aab84750ccbe7e29c8a59a"
+  },
+  "image": "sha256:7419bbedf546bb9be8f9bce82774c7a3520ceac94643525a6fd95e624dacfb7e",
+  "network": "none",
+  "group": "01.06",
+  "time": "2027-01-02T10:35:57+00:00",
+  "mode": "flow"
+}

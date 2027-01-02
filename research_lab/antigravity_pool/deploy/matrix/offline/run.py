@@ -144,7 +144,10 @@ def isolated(root, group, image, flow=False):
             ):
                 raise RuntimeError("isolation check failed")
             pid = info["State"]["Pid"]
-            if pid < 2 or os.stat(f"/proc/{pid}/ns/net").st_ino == os.stat("/proc/self/ns/net").st_ino:
+            if (
+                pid < 2
+                or os.stat(f"/proc/{pid}/ns/net").st_ino == os.stat("/proc/self/ns/net").st_ino
+            ):
                 raise RuntimeError("no private loopback")
             yield cid, pid, keys
         finally:
@@ -166,7 +169,12 @@ def probe(root, group, image, mode):
             mode,
         ]
         result = subprocess.run(
-            cmd, check=False, input=json.dumps(keys), text=True, capture_output=True, timeout=305
+            cmd,
+            check=False,
+            input=json.dumps(keys),
+            text=True,
+            capture_output=True,
+            timeout=305,
         )
         logs = subprocess.run(
             ["docker", "logs", cid],
@@ -229,14 +237,34 @@ def scan(cid, group, marker):
     return {"files": len(names), "hits": hits}
 
 
+def check_variant(parent, manifest):
+    from omni.build import PARENT, recipe
+
+    record = json.loads(manifest.read_text())
+    image = record["image"]
+    if parent != PARENT or record["parent"] != parent or record["recipe"] != recipe():
+        raise ValueError("unexpected variant parent or recipe")
+    info = json.loads(docker("image", "inspect", image))[0]
+    if (
+        info["Id"] != image
+        or info["Parent"] != parent
+        or info["Config"]["Labels"].get("io.oaei.recipe") != record["recipe"]
+    ):
+        raise ValueError("unexpected derived image")
+    return image
+
+
 def main():
     os.umask(0o077)
     arg = argparse.ArgumentParser(description=__doc__)
     arg.add_argument("--root", type=Path, required=True)
     arg.add_argument("--out", type=Path, required=True)
     arg.add_argument("--mode", choices=("flow", "smoke", "full"), default="full")
+    arg.add_argument("--variant", type=Path, help="offline OmniRoute build manifest")
     arg.add_argument("groups", nargs="*")
     opts = arg.parse_args()
+    if opts.variant and opts.groups != ["04.01"]:
+        raise ValueError("variant applies only to OmniRoute")
     root = opts.root.resolve()
     lock = json.loads((root / "images.lock.json").read_text())
     opts.out.mkdir(exist_ok=True, parents=True)
@@ -244,6 +272,8 @@ def main():
         if opts.mode == "flow" and group != "01.06":
             raise ValueError("flow control only applies to Priority")
         image = lock[GROUPS[group]]["id"]
+        if opts.variant:
+            image = check_variant(image, opts.variant)
         if docker("image", "inspect", image, "--format", "{{.Id}}") != image:
             raise ValueError("locked image missing")
         t = time.monotonic()
@@ -262,7 +292,8 @@ def main():
                 print("isolated", scenario, flush=True)
         res["time"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
         res["mode"] = opts.mode
-        file = opts.out / (group + "-" + opts.mode + ".json")
+        suffix = "-revised" if opts.variant else ""
+        file = opts.out / (group + "-" + opts.mode + suffix + ".json")
         file.write_text(json.dumps(res, ensure_ascii=False, indent=2) + "\n")
         print(
             file.name,

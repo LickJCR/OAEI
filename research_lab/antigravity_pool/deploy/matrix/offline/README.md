@@ -1,6 +1,6 @@
-# 四组离线测试矩阵
+# 离线测试矩阵与五个对照对象
 
-[结果对比](https://oaei.it.sc.cn/offline.html)和[账号格式](https://oaei.it.sc.cn/offline.html#accounts)共用 OAEI 导航会话。网页展示前后两轮静态快照，不读取管理凭据，不发起推理请求。导航模板只在 HTTPS 视图显示入口。
+[结果对比](https://oaei.it.sc.cn/offline.html)和[账号格式](https://oaei.it.sc.cn/offline.html#accounts)共用 OAEI 导航会话。网页展示三轮静态快照，不读取管理凭据，不发起推理请求。导航模板只在 HTTPS 视图显示入口。
 
 ## 从已有记录重建
 
@@ -10,23 +10,49 @@
 python3 -B offline/report.py /tmp/oaei-offline.html
 ```
 
-`report.py` 分别从 `receipts/` 和 `optimized/` 读取四份 `*-full.json` 和一份 Priority 反例，按组号和用例对齐。页面按 13 行、52 个单元格呈现 104 条观察，默认合并相同摘要。点击结果并排查看两轮完整数据。CSV 始终导出全部 52 对。仅看差异时忽略单纯的时间变化。它检查镜像摘要、隔离模式、用例完整性、故障前基准和插件状态。首批记录中的 `files.json` 用原始记录摘要关联扫描时确认的文件类别，去除了日期和随机文件名。后续运行直接保存类别。输入只接受经审阅的模拟实验摘要，勿放入原始日志或凭据。
+第一轮 `receipts/` 与第二轮 `optimized/` 均保留 4 份正式结果与一份 Priority 反例。第三轮 `round3/` 复测相同四组，并在 AGY-04.01 增加独立修订镜像。页面默认显示 13 行 × 5 列。点击 OmniRoute 单元格可并排核对前两轮及第三轮两版。CSV 导出 65 行，共 52 + 52 + 65 = 169 条正式观察。修订版前两轮留空。筛选以选中批次为准，三轮对比默认筛第三轮。差异筛选忽略纯耗时波动。
+
+报告生成时检查父镜像及构建摘要、应用设置、隔离模式、用例完整性、故障前基准、冷启动批次及插件状态。首批记录中的 `files.json` 用原始记录摘要关联扫描时确认的文件类别，去除了日期和随机文件名。后续运行直接保存类别。输入只接受经审阅的模拟实验摘要，勿放入原始日志或凭据。
 
 ## 重做实验
 
-在具备 Docker、nsenter 和 Python 3.11+ 的 Linux 实验主机运行。将 `run.py`、`probe.py`、`policy.json` 放在与 `images.lock.json` 同级的 `offline/`，核对本机预载的镜像及 `assets/antigravity-priority.so`。使用有权访问实验容器网络命名空间的操作身份。
+在具备 Docker、nsenter 和 Python 3.11+ 的 Linux 实验主机运行。使用与 `images.lock.json` 同级的完整 `offline/` 目录，核对本机预载的镜像及 `assets/antigravity-priority.so`。使用有权访问实验容器网络命名空间的操作身份。
 
 ```sh
 umask 077
 run_dir="$(mktemp -d)"
 python3 -B offline/run.py --root . --out "$run_dir" --mode flow 01.06
 python3 -B offline/run.py --root . --out "$run_dir" --mode full
-python3 -B offline/report.py --baseline offline/receipts --receipts "$run_dir" "$run_dir/offline.html"
+python3 -B offline/omni/build.py "$run_dir/variant.json"
+python3 -B offline/run.py --root . --out "$run_dir" --mode full --variant "$run_dir/variant.json" 04.01
+python3 -B offline/series.py --root . --out "$run_dir/stock/cold"
+python3 -B offline/series.py --root . --out "$run_dir/revised/cold" --variant "$run_dir/variant.json"
+python3 -B offline/series.py --root . --out "$run_dir/stock/immediate" --mode immediate --batches 1
+python3 -B offline/series.py --root . --out "$run_dir/revised/immediate" --mode immediate --batches 1 --variant "$run_dir/variant.json"
+python3 -B offline/series.py --root . --out "$run_dir/guards" --mode guard --variant "$run_dir/variant.json"
+python3 -B offline/report.py --third "$run_dir" "$run_dir/offline.html"
 ```
 
 每个临时容器均采用 `--network none` 和 `--pull never`，无端口映射，不挂载业务目录。只有 CPA 测试配置和校验过的插件二进制以只读方式挂载。探针仅进入刚启动容器的网络命名空间，确认只有回环网卡后启动本地模拟端。测试身份完全随机，结束时清除本次创建的容器和匿名卷。若进程异常退出，可用 `docker ps -a --filter label=io.oaei.offline=true` 确认是否遗留本轮临时容器。
 
-## 2027-01-02 两轮对照
+## 第三轮同配置对照
+
+第三轮 65 项中有 38 项通过、4 项需关注、12 项部分验证、11 项受限。同期原版复现了第二轮 4 项需关注。修订版的 10 项通过，S7、S8、S10 均为部分验证。详见[修订镜像的来源和边界](omni/README.md)。
+
+| 观察 | 第三轮原版 | 第三轮修订版 |
+| --- | --- | --- |
+| S2 指令 | developer 转为 system | 原文与角色一致 |
+| S5 中断 | 错误后仍追加 [DONE] | 有错误，无 stop 和 [DONE]。正常流仍结束一次 |
+| S8 模拟请求拒绝 | 401 后新请求被本地拒绝 | 401 如实返回，独立请求 200。明确撤销与连续拒绝仍触发原有保护 |
+| S9 上游限流 | 3 次，4,121 ms | 1 次，190 ms。保留 2 秒等待，原始拒绝标记未透传 |
+| S10 服务不可用 | 2 次，2,472 ms，新请求本地 429 | 1 次，714 ms，新请求 200。另测明确要求等 5 秒，2.2 秒时未出站，5.2 秒后恢复 |
+| S12 四路 | 峰值 4，最慢 267 ms | 峰值 4，最慢 261 ms |
+
+独立冷启动在配置完成后等待 2.5 秒，两版各 3 批、每批 8 个全新副本，首次回显均为 24/24。正式矩阵的 6 个副本各自统计，原版与修订版均为 6/6。仅取消等待的加测原版 8/8，修订版 7/8，最后一次返回 502，模拟端收到 1 次，换新编号后 200。两种条件的样本不可合并，未确认间歇性空输出根因。明确返回空对象的独立反例仍为 502。未进行自动重放。
+
+另用只增加读取长度诊断的镜像核对，保留等待时 16/16，取消等待时 14/16。两次 502 都收到了声明长度为 289 字节的 HTTP 200 响应头，但网关首次读到的正文长度为 0，交给解析器的也是空串。响应头无法证明正文实际到达。诊断镜像、额外错误反例与正式组分别记账，详见 `round3/read-trace.json`。
+
+## 2027-01-02 前两轮对照
 
 原始观测保留在 `receipts/`，对应提交 `d91310f`。复测结果单独放在 `optimized/`。原始组依次为 25 项通过、8 项需关注、8 项部分验证、11 项受限。复测对应 28、4、9、11 项。四项判定发生变化，另有三项行为发生变化。两轮均没有真实账号、在线推理或生产 Redis。
 
@@ -39,7 +65,7 @@ python3 -B offline/report.py --baseline offline/receipts --receipts "$run_dir" "
 | OmniRoute 403 / 429 / 503 | 分别到达模拟上游 4 / 12 / 5 次 | 分别到达 1 / 3 / 2 次 | 包含首发。429、503 仍有执行器或同连接重试 |
 | OmniRoute 四路 | 峰值 1，最慢 1,404 ms | 峰值 4，最慢 293 ms | 每档 8 个请求，仅为固定 85 ms 上游样本 |
 
-### 适用范围
+### 前两轮适用范围
 
 - CPA 两组使用相同的兼容模型，重试设为零并关闭冷却。Priority 的 Prompt Guard 关闭。行内 YAML 反例保留注册失败的原始证据。
 - OmniRoute 3.8.56 保留 60 RPM。组内入口覆盖 `X-OmniRoute-No-Log: true`，仅允许 GET、HEAD、OPTIONS 做入口请求重试。仅组内代理配置有变，公网路由未改。临时副本直连应用时由探针设置相同请求头。应用关闭详细抓取，关闭冷却后整轮重试，API 密钥基础冷却 2 秒，遵从上游等待提示。单地址 429 仍可额外提交两次，503 仍可在同一连接追加一次。详见[地址内重试](https://github.com/cheaper-inference/OmniRoute/blob/v3.8.56/open-sse/executors/base.ts)和[单连接错误处理](https://github.com/cheaper-inference/OmniRoute/blob/v3.8.56/src/sse/handlers/chat.ts)。

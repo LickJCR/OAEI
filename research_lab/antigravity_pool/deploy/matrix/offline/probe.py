@@ -89,7 +89,9 @@ def setup():
         time.sleep(0.65)
         for path in ("runtime-config", "diagnostics"):
             r, data, _ = raw(
-                PORT, "/v0/management/plugins/antigravity-priority/" + path, key=KEYS["admin"]
+                PORT,
+                "/v0/management/plugins/antigravity-priority/" + path,
+                key=KEYS["admin"],
             )
             setup[path] = r["status"]
             if path == "runtime-config":
@@ -177,8 +179,8 @@ def setup():
         KEYS[k] = key
     # Do not use an inference request to warm the service. The initial S0 is
     # still the very first chat completion, including any startup failure.
-    time.sleep(2.5)
-    setup["settle_ms"] = 2500
+    setup["settle_ms"] = 0 if MODE == "immediate" else 2500
+    time.sleep(setup["settle_ms"] / 1000)
     if api("health/ping").get("status") != "ok" or events:
         raise RuntimeError("OmniRoute did not stay ready")
     return True
@@ -205,7 +207,10 @@ class Mock(BaseHTTPRequestHandler):
     def do_GET(self):
         self.reply(
             200,
-            {"object": "list", "data": [{"id": "oaei-demo", "object": "model", "owned_by": "offline"}]},
+            {
+                "object": "list",
+                "data": [{"id": "oaei-demo", "object": "model", "owned_by": "offline"}],
+            },
         )
 
     def do_POST(self):
@@ -227,6 +232,16 @@ class Mock(BaseHTTPRequestHandler):
             rec["end"] = ms()
 
     def respond(self, mode, payload):
+        if mode == "challenge":
+            return self.reply(
+                401,
+                {"error": {"code": "invalid_api_key", "message": "Revoked key"}},
+                {"WWW-Authenticate": 'Bearer error="invalid_token"'},
+            )
+        if mode == "backoff":
+            return self.reply(503, {"error": {"message": "Unavailable"}}, {"Retry-After": "5"})
+        if mode == "empty":
+            return self.reply(200, {})
         if isinstance(mode, int):
             return self.reply(
                 mode,
@@ -251,7 +266,11 @@ class Mock(BaseHTTPRequestHandler):
             text = '{"total":8}'
         if mode == "long":
             text = "accepted"
-        root = {"id": "chatcmpl-demo", "model": "oaei-demo", "created": int(time.time())}
+        root = {
+            "id": "chatcmpl-demo",
+            "model": "oaei-demo",
+            "created": int(time.time()),
+        }
         if payload.get("stream"):
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
@@ -294,7 +313,10 @@ class Mock(BaseHTTPRequestHandler):
                     {
                         "type": "function",
                         "id": "call_demo_7",
-                        "function": {"name": "get_demo_order", "arguments": '{"id":"Q7","lines":2}'},
+                        "function": {
+                            "name": "get_demo_order",
+                            "arguments": '{"id":"Q7","lines":2}',
+                        },
                     }
                 ],
             )
@@ -317,7 +339,13 @@ def ask(text, ident="a", timeout=7, messages=None, **kw):
         "stream": False,
         **kw,
     }
-    return raw(PORT, "/v1/chat/completions", body, KEYS.get(ident, "fake-invalid-client"), timeout)
+    return raw(
+        PORT,
+        "/v1/chat/completions",
+        body,
+        KEYS.get(ident, "fake-invalid-client"),
+        timeout,
+    )
 
 
 def answer(obj):
@@ -345,7 +373,8 @@ def test():
         up=len(events),
         echo=answer(data) == tag,
         model=bool(events) and all(e["data"].get("model") == "oaei-demo" for e in events),
-        path=bool(events) and all(e["path"] == "/v1/chat/completions" and e["auth"] for e in events),
+        path=bool(events)
+        and all(e["path"] == "/v1/chat/completions" and e["auth"] for e in events),
     )
     if not c["echo"] and GROUP == "04.01":
         c["error_hint"] = (
@@ -358,6 +387,19 @@ def test():
             # This is a different identifier, never an automatic replay. Keep
             # the failed first observation separate from the new probe.
             c["followup"] = restart("cold")
+    if MODE in ("challenge", "backoff", "empty", "repeated") and GROUP == "04.01":
+        extra = case("guard")
+        if MODE == "repeated":
+            extra.update(first=inject(401), second=inject(401))
+        else:
+            extra["first"] = inject(MODE)
+        extra["next"] = restart(MODE)
+        if MODE == "backoff":
+            time.sleep(2.2)
+            extra["during"] = restart("before-deadline")
+            time.sleep(3.0)
+            extra["later"] = restart("after-deadline")
+        return
     if MODE == "flow":
         result["cases"].clear()
         return
@@ -463,7 +505,8 @@ def run_cases():
         up=len(events),
         unchanged=upstream("messages") == msgs,
         roles=[m.get("role") for m in upstream("messages") or []],
-        texts=[m.get("content") for m in upstream("messages") or []] == [m["content"] for m in msgs],
+        texts=[m.get("content") for m in upstream("messages") or []]
+        == [m["content"] for m in msgs],
         ok=answer(data) == msgs[-1]["content"],
     )
 
@@ -547,7 +590,11 @@ def run_cases():
         r, data, _ = ask(text)
         prompt = (upstream("messages") or [{}])[-1].get("content", "")
         c[n] = dict(
-            r, up=len(events), ok=answer(data) == "accepted", same=text == prompt, received=len(prompt)
+            r,
+            up=len(events),
+            ok=answer(data) == "accepted",
+            same=text == prompt,
+            received=len(prompt),
         )
 
     c = case("S12", "batch")
@@ -563,7 +610,8 @@ def run_cases():
         with ThreadPoolExecutor(max_workers=level) as pool:
             rows = list(pool.map(one, range(8)))
         peak = max(
-            [sum(b["time"] <= a["time"] < (b["end"] or ms() + 1) for b in events) for a in events] + [0]
+            [sum(b["time"] <= a["time"] < (b["end"] or ms() + 1) for b in events) for a in events]
+            + [0]
         )
         c[level] = {
             "up": len(events),

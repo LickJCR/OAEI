@@ -1,0 +1,81 @@
+{
+  "setup": {
+    "health/ping": 200,
+    "options": 204,
+    "auth/login": 200,
+    "resilience": 200,
+    "policy": {
+      "requestQueue": {
+        "concurrentRequests": 4,
+        "minTimeBetweenRequestsMs": 10
+      },
+      "waitForCooldown": {
+        "enabled": false,
+        "maxRetries": 0
+      },
+      "connectionCooldown": {
+        "apikey": {
+          "baseCooldownMs": 2000,
+          "useUpstreamRetryHints": true
+        }
+      }
+    },
+    "rpm": 60,
+    "no_log_header": true,
+    "logs/detail": 200,
+    "provider-nodes": 201,
+    "providers": 201,
+    "keys": 201,
+    "settle_ms": 2500
+  },
+  "cases": {
+    "S0": {
+      "status": 200,
+      "content_type": "application/json",
+      "ms": 2089,
+      "up": 1,
+      "echo": true,
+      "model": true,
+      "path": true
+    },
+    "guard": {
+      "first": {
+        "status": 503,
+        "wait": "5",
+        "content_type": "application/json",
+        "ms": 245,
+        "up": 1,
+        "preserved": false,
+        "intervals": []
+      },
+      "next": {
+        "status": 429,
+        "wait": "5",
+        "content_type": "application/json",
+        "ms": 21,
+        "up": 0,
+        "ok": false
+      },
+      "during": {
+        "status": 429,
+        "wait": "3",
+        "content_type": "application/json",
+        "ms": 28,
+        "up": 0,
+        "ok": false
+      },
+      "later": {
+        "status": 200,
+        "content_type": "application/json",
+        "ms": 107,
+        "up": 1,
+        "ok": true
+      }
+    }
+  },
+  "image": "sha256:fd40b620489e6d5ee814d14fe4e5a014ebd9d227f3d8e565a88cf474810279ed",
+  "network": "none",
+  "group": "04.01",
+  "time": "2027-01-02T10:36:11+00:00",
+  "mode": "backoff"
+}
