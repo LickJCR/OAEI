@@ -61,6 +61,7 @@ type grant struct {
 	until                 time.Time
 }
 type service struct {
+	panels       panelStore
 	pendingHTTPS map[int]bool
 	gate         string
 	sessions     *sessions
@@ -221,6 +222,14 @@ func (s *service) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if check {
 		s.resolve(w, r, g, sessionID)
+		return
+	}
+	if strings.HasPrefix(r.URL.Path, panelPrefix) {
+		s.panels.serve(w, r, g)
+		return
+	}
+	if r.URL.Path == "/_oaei/lts-frame" {
+		s.ltsFrame(w, r, g)
 		return
 	}
 	if r.URL.Path == "/compat" && r.Header.Get("X-OAEI-Internal") == "compat" {

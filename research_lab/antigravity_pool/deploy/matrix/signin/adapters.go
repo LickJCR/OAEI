@@ -43,11 +43,14 @@ func (s *service) keyPanel(w http.ResponseWriter, r *http.Request, g group, sess
 	}
 	const max = 12 << 20
 	html, err := io.ReadAll(io.LimitReader(res.Body, max+1))
-	if err != nil || len(html) > max {
+	if err != nil || len(html) > max || bytes.Contains(html, []byte(g.Secret)) {
 		return false
 	}
+	if res.Header.Get("Content-Security-Policy") == "" && res.Header.Get("Set-Cookie") == "" {
+		html = s.panels.prepare(g.N, html)
+	}
 	head := heads.FindIndex(html)
-	if head == nil || bytes.Contains(html, []byte(g.Secret)) {
+	if head == nil {
 		return false
 	}
 	csp := res.Header.Get("Content-Security-Policy")
@@ -163,8 +166,8 @@ func (s *service) signin(w http.ResponseWriter, r *http.Request, g group, sessio
 	if g.N == 10 || g.N == 11 || g.N == 17 {
 		const name = "auth_token"
 		target := "/dashboard"
-		if g.N == 17 {
-			// R3 immediately navigates away from /dashboard after hydration.
+		if g.N == 10 || g.N == 17 {
+			// OmniRoute immediately navigates away from /dashboard after hydration.
 			target = "/home"
 		}
 		for _, c := range res.Cookies() {

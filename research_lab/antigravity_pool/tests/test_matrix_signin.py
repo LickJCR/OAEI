@@ -1,4 +1,5 @@
 """Check the actual edge generator and its allow list against the ledger."""
+
 import json
 import re
 import subprocess
@@ -66,7 +67,7 @@ class MatrixSignInTests(unittest.TestCase):
         for g in self.report["groups"]:
             name = g["code"].replace(".", "-").lower() + ".oaei.it.sc.cn"
             if g["state"] == "verified":
-                self.assertIn(f'{name} {g["port"]};', conf)
+                self.assertIn(f"{name} {g['port']};", conf)
             else:
                 self.assertNotIn(name, conf)
         self.assertIn("agy-04-01.oaei.it.sc.cn 18510;", conf)
@@ -97,10 +98,10 @@ class MatrixSignInTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             attach(conf)
 
-    def test_only_fingerprinted_r3_scripts_and_css_may_use_private_cache(self):
+    def test_scoped_immutable_scripts_and_css_use_private_cache(self):
         conf = self.generate("live").stdout
-        paths = re.findall(r'"~([^"]+)" \$oaei_r3_cache;', conf)
-        self.assertEqual(len(paths), 2)
+        paths = re.findall(r'"~(\^185[^"]+)" \$oaei_static_cache;', conf)
+        self.assertEqual(len(paths), 5)
         static = "/_next/static"
         js = f"{static}/chunks/app/(dashboard)/home/page-330340285740cbb3.js"
         css = f"{static}/css/bee2a8c10a5c4bed.css"
@@ -110,18 +111,77 @@ class MatrixSignInTests(unittest.TestCase):
 
         self.assertTrue(eligible("18517:200:" + js))
         self.assertTrue(eligible("18517:200:" + css))
-        for key in ("18510:200:" + js, "18517:401:" + js, "18517:200:/home", "18517:200:/api/keys",
-                    "18517:200:/_oaei/copy", f"18517:200:{static}/chunks/main.js", "18517:200:" + js + ".map"):
+        self.assertTrue(
+            eligible(
+                "18510:200:/_next/static/media/inter-latin-500-normal.a1b2c3d4.woff2"
+            )
+        )
+        self.assertTrue(
+            eligible("18511:200:/_next/static/media/586e57b3d60ee73a-s.p.woff2")
+        )
+        self.assertFalse(eligible("18517:200:/_next/static/media/inter-latin.woff2"))
+        for key in (
+            "18510:200:" + js,
+            "18511:200:" + css,
+            "18505:200:/assets/js/main.abcde01234.js",
+            "18512:200:/assets/vendor-0bdcJYu4.css",
+            "18516:200:/admin-next/assets/vendor-abcd1234.js",
+        ):
+            self.assertTrue(eligible(key))
+        for key in (
+            "18501:200:" + js,
+            "18510:200:/api/settings",
+            "18505:200:/assets/js/plain.js",
+            "18517:401:" + js,
+            "18517:200:/home",
+            "18517:200:/api/keys",
+            "18517:200:/_oaei/copy",
+            f"18517:200:{static}/chunks/main.js",
+            "18517:200:" + js + ".map",
+        ):
             self.assertFalse(eligible(key))
-        header = re.search(r'"~([^\n"]+immutable\$)" "private, max-age=604800, immutable";', conf)[1]
-        good = ":application/javascript; charset=UTF-8:public, max-age=31536000, immutable"
+        header = re.search(
+            r'"~([^\n"]+immutable\$)" "private, max-age=604800, immutable";', conf
+        )[1]
+        good = (
+            ":application/javascript; charset=UTF-8:public, max-age=31536000, immutable"
+        )
         self.assertRegex(good, header)
-        for value in ("cookie=foo" + good, good.replace("javascript", "json"), good.replace("public", "private")):
+        self.assertRegex(":font/woff2:public, max-age=31536000, immutable", header)
+        locale = re.search(
+            r'map \$args \$oaei_dictionary .*?"~([^"]+)"', conf, re.DOTALL
+        )[1]
+        self.assertRegex("v=3e8936cf257e&l=zh", locale)
+        for extra in ("&param=1", "&l=zh&extra=1", "&l=../"):
+            self.assertNotRegex("v=3e8936cf257e" + extra, locale)
+        public = re.search(
+            r'map "[^"]+" \$oaei_client_assets .*?"~([^"]+)"', conf, re.DOTALL
+        )[1]
+        self.assertRegex("GET:::application/javascript:", public)
+        for value in (
+            "GET:x=1::text/css:",
+            "POST:::text/css:",
+            "GET::id=a:text/css:",
+            "GET:::application/json:",
+            "GET:::application/javascript:no-store",
+        ):
+            self.assertNotRegex(value, public)
+        self.assertRegex(good.replace("public, ", ""), header)
+        self.assertIn('"18508:GET:/management.html:iframe:same-origin" 1;', conf)
+        self.assertIn("rewrite ^ /_oaei/lts-frame? last;", conf)
+        self.assertIn('"~^v=[a-f0-9]{12}$" $oaei_static_cache;', conf)
+        for value in (
+            "cookie=foo" + good,
+            good.replace("javascript", "json"),
+            good.replace("public", "private"),
+        ):
             self.assertNotRegex(value, header)
 
     def test_rejects_unverified_gateway_and_mismatched_audit(self):
         with self.assertRaises(ValueError):
-            attach("server {\n    location / {\n        proxy_http_version 1.1;\n    }\n}")
+            attach(
+                "server {\n    location / {\n        proxy_http_version 1.1;\n    }\n}"
+            )
         self.report["groups"][6]["state"] = "verified"
         self.assertNotEqual(self.generate("live").returncode, 0)
         self.report["groups"][6]["state"] = "reserved"

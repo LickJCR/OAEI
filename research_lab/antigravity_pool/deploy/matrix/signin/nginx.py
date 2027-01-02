@@ -23,16 +23,46 @@ map "$oaei_port:$request_method:$uri" $oaei_icon {
     18504:GET:/favicon.ico 1;
     18516:GET:/favicon.ico 1;
 }
-# Only allow fingerprinted R3 bundles already declared immutable by Next.js.
-# An empty first field means the upstream response did not set a cookie.
-map "$upstream_http_set_cookie:$upstream_http_content_type:$upstream_http_cache_control" $oaei_r3_cache {
+# The LTS iframe reuses the parent's assets and never receives an entry grant.
+map "$oaei_port:$request_method:$uri:$http_sec_fetch_dest:$http_sec_fetch_site" $oaei_lts {
+    default 0;
+    "18508:GET:/management.html:iframe:same-origin" 1;
+}
+# Private static caching requires a successful, fingerprinted script, style or font,
+# no Set-Cookie and an immutable upstream response. The browser still requests
+# a fresh, authenticated document per login.
+map "$upstream_http_set_cookie:$upstream_http_content_type:$upstream_http_cache_control" $oaei_static_cache {
     default "no-store";
-    "~^:(application/javascript|text/css)(;[^:]*)?:public, max-age=[0-9]+, immutable$" "private, max-age=604800, immutable";
+    "~^:((application|text)/javascript|text/css|font/woff2?)(;[^:]*)?:(public, )?max-age=[0-9]+, immutable$" "private, max-age=604800, immutable";
+}
+map $args $oaei_magpie_cache {
+    default "no-store";
+    "~^v=[a-f0-9]{12}$" $oaei_static_cache;
+}
+# The localized bundle has its own content fingerprint. Only the matching
+# language + version pair gets an immutable response from magpie.
+map $args $oaei_dictionary {
+    default $oaei_magpie_cache;
+    "~^v=[0-9a-f]{12}&l=[a-zA-Z-]{2,12}$" $oaei_static_cache;
+}
+# Public AIClient2API app resources are not versioned. Keep reuse brief
+# and respect any future upstream cache directives.
+map "$request_method:$args:$upstream_http_set_cookie:$upstream_http_content_type:$upstream_http_cache_control" $oaei_client_assets {
+    default "no-store";
+    "~^GET:::((application|text)/javascript|text/css)(;[^:]*)?:$" "private, max-age=180, must-revalidate";
 }
 map "$oaei_port:$status:$uri" $oaei_cache {
     default "no-store";
-    "~^18517:200:/_next/static/chunks/([a-zA-Z0-9_()-]+/)*[a-zA-Z0-9_~-]+-[a-f0-9]{16}[.]js$" $oaei_r3_cache;
-    "~^18517:200:/_next/static/css/[a-f0-9]{16}[.]css$" $oaei_r3_cache;
+    # The sign-in service sets this header itself for its pinned modules.
+    "~^185(01|02|06|08):200:/_oaei/panel/[a-f0-9]{64}[.](js|css)$" "";
+    "~^185(10|11|17):200:/_next/static/chunks/([a-zA-Z0-9_()-]+/)*[a-zA-Z0-9_~-]+-[a-f0-9]{16}[.]js$" $oaei_static_cache;
+    "~^185(10|11|17):200:/_next/static/css/[a-f0-9]{16}[.]css$" $oaei_static_cache;
+    "~^185(10|11|17):200:/_next/static/media/([a-z0-9-]+[.][a-f0-9]{8}|[a-f0-9]{16}-s([.]p)?)[.]woff2?$" $oaei_static_cache;
+    "~^18505:200:/assets/(js|css)/[a-zA-Z0-9_.-]+[.][a-f0-9]{10}[.](js|css)$" $oaei_static_cache;
+    "~^185(12:200:/|16:200:/admin-next/)assets/[a-zA-Z0-9._-]+-[a-zA-Z0-9_-]{8,}[.](js|css)$" $oaei_static_cache;
+    "~^18515:200:/app/([a-z0-9-]+[.]js|(base|mobile)[.]css)$" $oaei_client_assets;
+    "~^18513:200:/(plugins/[a-zA-Z0-9_-]+/)?i18n[.]js$" $oaei_dictionary;
+    "~^18513:200:/(plugins/[a-zA-Z0-9_/-]+/)?[a-zA-Z0-9_-]+[.](js|css)$" $oaei_magpie_cache;
     "~^185(03|09|14):200:/(console/)?assets/[a-zA-Z0-9._-]+-[a-zA-Z0-9_-]{8,}[.](js|css)$" "private, max-age=604800, immutable";
 }
 """
@@ -60,6 +90,7 @@ LOCATIONS = r"""
         client_max_body_size 512;
         proxy_pass http://127.0.0.1:18486;
         proxy_set_header Content-Type $content_type;
+        proxy_set_header Accept-Encoding $http_accept_encoding;
         proxy_set_header X-OAEI-Copy $http_x_oaei_copy;
         proxy_set_header X-OAEI-Page $http_x_oaei_page;
         @HEADERS@
@@ -93,6 +124,7 @@ LOCATIONS = r"""
     }
 """.replace("        @HEADERS@", HEADERS.strip("\n"))
 AUTH = r"""
+        if ($oaei_lts) { rewrite ^ /_oaei/lts-frame? last; }
         if ($oaei_icon) { rewrite ^ /_internal_oaei_icon last; }
         if ($oaei_patch) { rewrite ^ /_internal_oaei_compat last; }
         auth_request /_internal_oaei_auth;

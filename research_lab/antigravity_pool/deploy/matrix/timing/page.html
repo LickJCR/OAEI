@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>一键登录耗时对比 · OAEI</title>
+<style>
+:root{color-scheme:light;--ink:#152d26;--muted:#526a60;--green:#11634e;--deep:#103f32;--line:#d8e3db;--warm:#9a4615;
+font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#f5f7f4}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,ul{margin:0}
+header,main{margin:auto;width:min(1250px,calc(100% - 72px))}
+header,header div,header a,.heading,.controls,.filters,.number,.detailhead,.caption,summary{display:flex;align-items:center;gap:10px}
+header,.heading,.detailhead,.caption,.controls{justify-content:space-between}
+header{height:73px;border-bottom:1px solid #d1dfd5;font-weight:600}
+header strong{font-size:18px;letter-spacing:.04em}
+header span{border-left:1px solid #bdcfc4;padding-left:12px;line-height:1.1;margin-left:2px}
+a,button,select{color:var(--deep);font:inherit;cursor:pointer;touch-action:manipulation}
+a{text-decoration:none}
+button,select,header a{background:white;border:1px solid #c8d8cd;border-radius:8px;padding:8px 13px;font-size:14px;font-weight:550}
+button:hover,header a:hover,select:hover{background:#e6f0e8}
+:focus-visible{outline:3px solid #bc6b28;outline-offset:3px}
+svg{stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+h1{font-size:clamp(26px,3vw,34px);line-height:1.28;letter-spacing:-.04em}
+.heading{padding:27px 0 18px;align-items:flex-end}
+.heading p,.caption,.fine,details li{font-size:13px;color:var(--muted)}
+.heading p{margin-top:7px;font-size:14px}
+summary{font-size:14px;color:var(--green);cursor:pointer;list-style:none;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"+";font-size:17px}
+details[open] summary:before{content:"−"}
+details ul{margin:5px 0 15px;padding:13px 20px 13px 32px;background:#eaf0e9;border-radius:10px}
+details li+li{margin-top:4px}
+.stats{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:13px}
+.stats article,.frame,dialog{background:#fff;border:1px solid var(--line);border-radius:13px}
+.stats article{padding:16px 21px}
+.stats h2{font-size:14px;color:var(--muted);font-weight:560}
+.number{font-size:clamp(24px,2.6vw,33px);font-weight:650;line-height:1.55;letter-spacing:-.035em;color:var(--green);font-variant-numeric:tabular-nums}
+.number small{font-size:16px;letter-spacing:0;color:var(--muted);font-weight:500}
+.number i{font-size:21px;font-weight:400;color:#94a99c;font-style:normal}
+.stats article:first-child{background:var(--deep);color:white;border-color:var(--deep)}
+.stats article:first-child .number{color:white}
+.stats article:first-child :is(h2,small,.fine){color:#d3e7db}
+.controls{margin:22px 0 12px;flex-wrap:wrap}
+.filters{background:#e5ece6;border-radius:10px;gap:3px;padding:4px}
+.filters button{background:transparent;border-color:transparent;color:#426053;padding:6px 12px;border-radius:7px}
+.filters button[aria-pressed="true"]{background:white;color:var(--deep);box-shadow:0 1px 4px #143f3218;font-weight:650}
+.filters b{font-weight:600;font-size:13px;margin-left:5px}
+.frame{overflow:clip}
+table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:14px;font-variant-numeric:tabular-nums}
+col.name{width:25%}col.result{width:10%}col.info{width:7%}
+th,td{padding:12px 13px;border-bottom:1px solid #e1e9e3;text-align:right}
+thead th{background:#eef3ee;color:#395749;font-size:13px;font-weight:600;white-space:nowrap}
+thead tr+tr th{padding-top:7px;padding-bottom:7px;font-weight:500;background:#f7f9f6}
+th:first-child{text-align:left}
+th[colspan],.status,.more{text-align:center}
+.edge{border-left:1px solid #dbe5dd}
+tbody tr:last-child>*{border-bottom:0}
+tbody th{font-weight:620;overflow-wrap:anywhere}
+tbody th small{display:block;color:var(--muted);font-size:12px;font-weight:500;margin-top:3px}
+td.value{font-size:15px}
+.was{color:#5f7068}
+.now{font-weight:650;background:#f2f8f3}
+.up,.down,.flat{font-size:13px;white-space:nowrap}
+.down{color:#096644}.up{color:#ab471b;font-weight:600}.flat{color:var(--muted)}
+tbody tr:hover>*{background:#eef5ef}
+.pill{display:inline-block;color:#146146;padding:3px 9px;border-radius:6px;background:#e5f3e9;font-size:12px;font-weight:600;white-space:nowrap}
+.warn{color:#874510;background:#fff0da}
+.restored{color:#0d5676;background:#e5f3fa}
+.more button{border:0;padding:6px 4px;font-size:13px;color:var(--green);background:transparent;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.caption{padding:12px 0 8px;flex-wrap:wrap}
+main{padding-bottom:38px}
+details{margin-top:7px}
+dialog{width:min(620px,calc(100% - 28px));padding:22px 24px;color:var(--ink);max-height:90vh;box-shadow:0 12px 50px #05271b20}
+dialog::backdrop{background:#081d1860}
+dialog h2{font-size:20px;overflow-wrap:anywhere}
+dialog p{margin:12px 0;font-size:14px}
+dialog :is(th,td){padding:9px 7px}
+dialog td small{font-size:11px;display:block;color:var(--muted)}
+dialog tr:first-child th:first-child{border-radius:7px 0 0 7px}
+dialog tr:first-child th:last-child{border-radius:0 7px 7px 0}
+dialog button{white-space:nowrap}
+.empty{padding:35px;text-align:center;font-size:14px}
+@media(min-width:901px) and (max-width:1080px){
+ header,main{width:calc(100% - 36px)}th,td{padding:12px 7px}.stats article{padding:14px}
+}
+@media(max-width:900px){
+ header,main{width:calc(100% - 32px)}
+ .heading{display:block}.heading select{margin-top:14px}
+ .stats{gap:8px;grid-template-columns:1fr 1fr}
+ .stats article{padding:11px 13px}
+ .stats article:first-child{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;align-items:center}
+ .stats article:first-child .fine{width:100%}
+ .number{font-size:23px;gap:7px}
+ .frame{background:transparent;border:none;border-radius:0}
+ #grid,#grid tbody{display:block;width:100%}
+ #grid thead,#grid colgroup{display:none}
+ #grid tr{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,1.1fr)) minmax(0,1.4fr);align-items:stretch;padding:12px 13px;background:white;border-radius:12px;border:1px solid var(--line);margin-bottom:10px}
+ #grid tr>*{border:none;padding:7px 4px}
+ #grid th{grid-column:1/4;grid-row:1}
+ #grid .status{grid-column:4;grid-row:1;justify-self:end}
+ #grid td[data-label]::before{display:block;content:attr(data-label);font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:450}
+ #grid tr::before,#grid tr::after{grid-column:1;padding:7px 4px;align-self:end;font-size:13px;font-weight:550}
+ #grid tr::before{grid-row:2;content:"首次"}#grid tr::after{grid-row:3;content:"第二次"}
+ #grid td.value,#grid .up,#grid .down,#grid .flat{grid-column:auto;grid-row:auto;align-self:stretch}
+ #grid .more{grid-row:4;grid-column:1/-1;border-top:1px solid var(--line);padding:5px 0 0;margin-top:5px;text-align:right}
+ #grid .more button:before{content:"四轮"}
+ .controls{gap:9px;margin-top:14px}.caption{padding-top:3px}
+}
+@media(max-width:600px){
+ header{height:60px}header span{display:none}
+ .heading{padding:20px 0 13px}
+ .heading p{font-size:13px}
+ select{font-size:13px;padding:8px}
+ .filters{width:100%;justify-content:space-between;gap:1px}
+ .filters button{padding:6px 4px;flex:1;white-space:nowrap;font-size:13px}
+ .filters b{margin-left:3px;font-size:12px}
+ .stats h2,.fine{font-size:12px}
+ .number{font-size:clamp(19px,5.5vw,23px);gap:4px}
+ .number small{font-size:13px}.number i{font-size:16px}
+ .stats article{padding:10px}.stats article:first-child .number{font-size:23px}
+ dialog{padding:15px}dialog h2{font-size:17px}dialog table{font-size:13px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" stroke="none" fill="#133f32"/><path d="m8 14 10-6 10 6-10 6zM8 19l10 6 10-6M8 24l10 6" stroke="#f8faf7"/><circle cx="26" cy="26" r="3" stroke="none" fill="#f0ae66"/></svg><strong>OAEI</strong><span>反重力号池</span></div>
+ <a href="/"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7M4 12h17"/></svg>测试组导航</a>
+</header>
+<main>
+ <div class="heading">
+  <div><h1>一键登录耗时对比</h1><p>2027 年 1 月 2 日 · 16 个入口 · 4 轮实测 · 每轮各打开两次</p></div>
+  <select id="phase" aria-label="选择与优化前对比的轮次">
+   <option value="font">优化后 · 第三轮（含字体优化）</option>
+   <option value="locale">第二轮 · 语言包与脚本优化</option>
+   <option value="panel">第一轮 · 面板与静态资源优化</option>
+  </select>
+ </div>
+ <section class="stats" aria-live="polite" aria-label="本轮概览">
+  <article><h2>两次都进入后台</h2><div class="number" id="success"></div><p class="fine">Sub2API 两次均到合规确认页</p></article>
+  <article><h2>首次打开中位数 · 秒</h2><div class="number" id="first"></div><p class="fine" id="firstNote"></p></article>
+  <article><h2>第二次打开中位数 · 秒</h2><div class="number" id="second"></div><p class="fine" id="secondNote"></p></article>
+ </section>
+ <div class="caption"><span>首次指本轮第一次点击，沿用浏览器缓存。中位数只统计前后均进入后台的 14 项。</span><span id="period"></span></div>
+ <div class="controls">
+  <div class="filters" role="group" aria-label="按结果筛选">
+   <button data-filter="all" aria-pressed="true">全部<b></b></button>
+   <button data-filter="slower" aria-pressed="false">变慢<b></b></button>
+   <button data-filter="fixed" aria-pressed="false">已恢复<b></b></button>
+   <button data-filter="consent" aria-pressed="false">待确认<b></b></button>
+  </div>
+  <select id="sort" aria-label="排列顺序">
+   <option value="code">按内部编号</option>
+   <option value="first">首次耗时从长到短</option>
+   <option value="second">第二次耗时从长到短</option>
+   <option value="saved">第二次节省从多到少</option>
+  </select>
+ </div>
+ <div class="frame">
+  <table id="grid" aria-label="各入口一键登录耗时，单位秒">
+   <colgroup><col class="name"><col class="result"><col span="6"><col class="info"></colgroup>
+   <thead>
+    <tr><th rowspan="2" scope="col">入口 / 内部编号</th><th rowspan="2" scope="col" class="status">登录结果</th><th colspan="3" scope="colgroup" class="edge">首次打开 · 秒</th><th colspan="3" scope="colgroup" class="edge">第二次打开 · 秒</th><th rowspan="2" class="more" scope="col">记录</th></tr>
+    <tr><th class="edge" style="text-align:right" scope="col">优化前</th><th scope="col">优化后</th><th scope="col">变化</th><th class="edge" scope="col">优化前</th><th scope="col">优化后</th><th scope="col">变化</th></tr>
+   </thead>
+   <tbody id="rows"></tbody>
+  </table>
+  <p class="empty" id="empty" hidden>这一轮没有符合条件的入口。</p>
+ </div>
+ <div class="caption"><span id="count" aria-live="polite"></span><span>↓ 耗时缩短　↑ 耗时增加　变化按原始毫秒计算</span></div>
+ <details>
+  <summary>计时方式与限制</summary>
+  <ul>
+   <li>从已登录的 OAEI 导航页点击「一键登录」，直到目标域名下出现可操作的管理界面。登录表单、中转页和空白页均不计作成功。LTS 还要确认内嵌仪表盘，OmniRoute 和 9router 等待文档加载完成。</li>
+   <li>使用同一台 Mac 的 Codex 内置浏览器。每轮按相同顺序分四批，每批四个标签页并行。关闭这一批后再从导航页点击第二次。每个位置只有一次观测，包含网络、浏览器渲染和检测间隔。</li>
+   <li>保留缓存，未重启应用。CPA 原生入口在计时前有过试点，部分入口已有缓存。各轮的网络和缓存状态不同，不能用这些数字推算全新设备的冷启动时间或单项优化的净收益。</li>
+   <li>基线加三轮优化共 128 次。magpie 和 AIClient2API 另做 4 次双入口补测，可在明细中查看。补测不参与全量比较。时间按北京时间显示。</li>
+   <li>未连接只在明细中记录观察时长。Sub2API 仅计到合规确认页，没有代为确认。没有接入 Google 或 Antigravity 真实账号，也没有测试模型调用。预留的 cockpit-tools 不在本次 16 个入口内。</li>
+  </ul>
+ </details>
+ <noscript>请启用 JavaScript 查看耗时表。</noscript>
+</main>
+<dialog id="detail" aria-labelledby="title">
+ <div class="detailhead"><h2 id="title"></h2><button id="close" type="button">关闭</button></div>
+ <p id="reason"></p>
+ <table aria-label="本入口各轮原始计时"><thead><tr><th scope="col">测试轮次</th><th scope="col">首次</th><th scope="col">第二次</th></tr></thead><tbody id="history"></tbody></table>
+ <p class="fine">每格下方为点击时间（北京时间）。未连接时显示观察时长，合规页只记录到达时间。</p>
+</dialog>
+<script type="application/json" id="samples">@@DATA@@</script>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const data = JSON.parse(el('samples').textContent);
+const phases = {baseline:'优化前',panel:'面板优化',spot:'双入口补测',locale:'语言包优化',font:'字体优化'};
+const notes = {
+ '01.01':'拆分并压缩已核验的面板脚本和样式，重复打开可复用。会话仍由登录服务单独发放。',
+ '01.02':'Legacy 使用自己的脚本指纹，面板文件可复用，登录授权每次重新获取。',
+ '01.03':'保留已有静态缓存和资源预加载。首次耗时差异包含前一轮已加载的资源。',
+ '01.04':'沿用原有服务端登录流程。本次未改动 Dashboard 应用。',
+ '01.05':'允许复用 HMC 带版本号的脚本和样式，连接页不算到达后台。',
+ '01.06':'Priority 使用独立入口和会话。压缩并缓存面板资源，保留原有调度行为。',
+ '02.01':'优化前两次外层都显示未连接。内外层现在可复用同一份面板资源，原有连接超时不变，三轮复测都确认了内层仪表盘。',
+ '03.01':'保留原有静态缓存。两次均检查用量、账户等管理控件。',
+ '04.01':'原版应用未改动。登录后直达首页，复用带指纹的脚本、样式和字体。',
+ '04.02':'R3 保留独立实例和原有首页路径，最后一轮增加字体缓存。第二次打开耗时有波动，需留意复开速度。',
+ '05.01':'复用带指纹的脚本、样式和字体。登录后还检查管理内容和文档加载状态。',
+ '06.01':'每轮都停在合规提示。没有替你确认，未验证确认后的操作，不纳入后台耗时统计。',
+ '07.01':'复用带版本号的静态资源。第二轮起识别中文语言包的独立版本号，仍由应用判断文件是否可复用。',
+ '08.01':'沿用已有静态缓存，未改应用。不同轮次有缓存和网络差异。',
+ '09.01':'仅允许公开且没有上游缓存限制的应用脚本和样式在浏览器中复用 3 分钟。',
+ '10.01':'带指纹的脚本和样式可复用。上游明确禁止存储字体，保留该限制。首次加载仍较慢。'
+};
+const seconds = ms => (ms / 1000).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false});
+const pairReady = visits => visits.every(v=>v.outcome==='dashboard');
+const median = values => {
+ values.sort((a,b)=>a-b);
+ const mid=Math.floor(values.length/2);
+ return (values[mid]+values[values.length-1-mid])/2;
+};
+const create = (tag, content, name='') => {
+ const node=document.createElement(tag);
+ node.className=name;
+ node.textContent=content;
+ return node;
+};
+function titleFor(row) {
+ if(row.second==='原生') return row.first;
+ if(row.first==='OmniRoute') return row.first+' '+row.second;
+ if(row.code==='AGY-01.06') return 'CPA + Priority';
+ return row.second.replace('CPA Manager Plus Manager Server','CPA Manager Plus');
+}
+function describe(row) {
+ el('title').textContent=row.code+' · '+titleFor(row);
+ el('reason').textContent=notes[row.code.slice(4)];
+ el('history').replaceChildren();
+ for(const [phase,label] of Object.entries(phases)){
+  const pair=row.visits[phase];
+  if(!pair) continue;
+  const tr=create('tr','');
+  const th=create('th',label);
+  th.scope='row';
+  tr.append(th);
+  for(const v of pair){
+   const prefix={disconnected:'未连接',timeout:'超时',consent:'到合规页',dashboard:''}[v.outcome];
+   const cell=create('td','');
+   if(prefix) cell.append(create('small',prefix));
+   cell.append((v.ms/1000).toFixed(3)+' 秒',create('small',v.time.slice(11,19)));
+   tr.append(cell);
+  }
+  el('history').append(tr);
+ }
+ el('detail').showModal();
+}
+function compare(row,phase){
+ const was=row.visits.baseline, now=row.visits[phase];
+ const ok=pairReady(now), comparable=ok&&pairReady(was);
+ const tag=now.some(v=>v.outcome==='consent')?'consent':!ok?'failed':comparable?'pass':'fixed';
+ const saved=now.map((v,i)=>comparable?was[i].ms-v.ms:null);
+ return {row,was,now,tag,saved,ok,comparable,slower:saved.some(v=>v<0)};
+}
+function value(v,kind){
+ const label=kind==='was'?'优化前':'优化后';
+ const text={disconnected:'未连接',timeout:'超时'}[v.outcome]||seconds(v.ms);
+ const td=create('td',text,'value '+kind+(kind==='was'?' edge':''));
+ td.dataset.label=label;
+ td.title=v.time.slice(11,23)+' 点击';
+ return td;
+}
+function tableRow({row,was,now,tag,saved}){
+ const tr=create('tr','');
+ const th=create('th',titleFor(row));
+ th.scope='row';
+ th.title=row.first+' / '+row.second;
+ th.append(create('small',row.code+(row.first===titleFor(row)?'':' · '+row.first)));
+ const status=create('td','','status');
+ const badge={pass:['两次通过',''],fixed:['已恢复','restored'],consent:['待确认','warn'],failed:['未通过','warn']}[tag];
+ status.append(create('span',badge[0],'pill '+badge[1]));
+ tr.append(th,status);
+ for(let i=0;i<2;i++){
+  const d=saved[i];
+  const delta=create('td',d===null?'—':d===0?'持平':(d>0?'↓ ':'↑ ')+seconds(Math.abs(d)),d>0?'down':d<0?'up':'flat');
+  delta.dataset.label='变化';
+  tr.append(value(was[i],'was'),value(now[i],'now'),delta);
+ }
+ const detail=create('td','','more');
+ const button=create('button','明细');
+ button.setAttribute('aria-label',row.code+' 四轮明细');
+ button.onclick=()=>describe(row);
+ detail.append(button);
+ tr.append(detail);
+ return tr;
+}
+let filter='all';
+function update(){
+ const phase=el('phase').value;
+ const items=data.map(row=>compare(row,phase));
+ const pairs=items.filter(x=>x.comparable);
+ const times=items.flatMap(x=>x.now.map(v=>v.time)).sort();
+ el('period').textContent='本轮点击时段 '+times[0].slice(11,16)+' – '+times.at(-1).slice(11,16)+'（北京）';
+ el('success').replaceChildren(String(items.filter(x=>x.ok).length),create('small','/ '+items.length+' 个入口'));
+ for(const [i,key] of ['first','second'].entries()){
+  const a=median(pairs.map(x=>x.was[i].ms)), b=median(pairs.map(x=>x.now[i].ms));
+  el(key).replaceChildren(create('small',seconds(a)),create('i','→'),seconds(b));
+  const faster=pairs.filter(x=>x.saved[i]>0).length;
+  const slower=pairs.filter(x=>x.saved[i]<0).length;
+  el(key+'Note').textContent=faster+' 项缩短 · '+slower+' 项增加';
+ }
+ const match=(x,key)=>key==='all'||x.tag===key||(key==='slower'&&x.slower);
+ for(const btn of document.querySelectorAll('[data-filter]')){
+  const key=btn.dataset.filter;
+  btn.setAttribute('aria-pressed',String(key===filter));
+  btn.querySelector('b').textContent=items.filter(x=>match(x,key)).length;
+ }
+ const selected=items.filter(x=>match(x,filter));
+ const sort=el('sort').value;
+ if(sort==='saved')selected.sort((a,b)=>(b.saved[1]??-Infinity)-(a.saved[1]??-Infinity));
+ if(sort==='first'||sort==='second'){
+  const i=sort==='first'?0:1;
+  selected.sort((a,b)=>b.now[i].ms-a.now[i].ms);
+ }
+ el('rows').replaceChildren(...selected.map(tableRow));
+ el('empty').hidden=!!selected.length;
+ el('count').textContent='显示 '+selected.length+' / '+items.length+' 个入口 · 待确认仅计到合规页';
+}
+document.querySelectorAll('[data-filter]').forEach(btn=>btn.onclick=()=>{filter=btn.dataset.filter;update()});
+el('phase').onchange=update;
+el('sort').onchange=update;
+el('close').onclick=()=>el('detail').close();
+window.addEventListener('pageshow',async e=>{
+ if(!e.persisted) return;
+ try{
+  const r=await fetch('/_oaei/who',{cache:'no-store',redirect:'error',headers:{'X-OAEI-Page':'1'}});
+  if(!r.ok) location.replace('/_oaei/auth');
+ }catch{location.replace('/_oaei/auth')}
+});
+update();
+</script>
+</body>
+</html>

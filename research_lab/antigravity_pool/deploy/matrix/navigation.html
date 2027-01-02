@@ -191,6 +191,12 @@ dialog label{font-weight:600;display:block;margin:22px 0 6px;color:var(--ink)}
  tbody tr:hover td{background:transparent}
  .footnote{display:block}.footnote span{display:block;margin-bottom:7px}
 }
+@media(max-width:620px){
+ html.secure-nav .title{grid-template-columns:minmax(0,1fr)}
+ html.secure-nav .heading p{grid-column:1}
+ html.secure-nav .linkbar{justify-content:flex-start;flex-wrap:wrap;gap:6px}
+ html.secure-nav .linkbar a{justify-content:center;padding:8px;flex:1;white-space:nowrap}
+}
 @media(max-width:450px){.identity .divider,.identity strong{display:none}.server svg{display:inline}.server{font-size:11px}}
 </style>
 </head>
@@ -219,6 +225,10 @@ dialog label{font-weight:600;display:block;margin:22px 0 6px;color:var(--ink)}
    <p id="notice">导航页与应用部署在 @@SERVER@@，通过授权的 SSH 连接访问。</p>
   </div>
   <div class="linkbar">
+   <a href="/signin-timings.html" class="configure" id="timings" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m0 8 3-4M18 8l2-2"/></svg>
+    登录耗时对比
+   </a>
    <a href="/offline.html" class="configure" id="offline" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M10 9v11m5-11v11M3 14h18"/></svg>
     离线测试矩阵
@@ -289,6 +299,7 @@ if (secure) {
   search.placeholder = '搜索项目或内部编号';
   search.setAttribute('aria-label', search.placeholder);
   byId('configure').hidden = true;
+  byId('timings').hidden = false;
   byId('offline').hidden = false;
   settings.hidden = true;
   byId('profile').hidden = false;
