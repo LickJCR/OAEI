@@ -110,6 +110,9 @@ html.secure-nav col:nth-child(6){width:14%}
 .signin button{display:flex;align-items:center;justify-content:center;gap:5px;height:33px;padding:0 11px;font-size:13px;font-weight:600;line-height:1;color:#fff;background:var(--green);border-radius:7px;box-shadow:0 1px 2px #103f3212}
 .signin button:hover{background:var(--deep)}
 .signin button:active{transform:translateY(1px)}
+.signin button:disabled{background:#64766f;cursor:default;opacity:.65}
+.access:has(.signin button:disabled){flex-direction:column;gap:3px}
+.access:has(.signin button:disabled) .reason{margin:0}
 .signin svg{width:15px;height:15px}
 html.secure-nav thead th:last-child{text-align:left}
 html.secure-nav .access{gap:8px}
@@ -248,7 +251,7 @@ dialog label{font-weight:600;display:block;margin:22px 0 6px;color:var(--ink)}
  </div>
  <p id="copy-note"></p>
 </main>
-<footer><p class="footnote"><span>点击编号复制完整称呼。小数点前后分别是第一层和第二层编号。</span><span>端口 <code>18501 – 18516</code>　下一组从 <code>18517</code> 追加</span></p></footer>
+<footer><p class="footnote"><span>点击编号复制完整称呼。小数点前后分别是第一层和第二层编号。</span><span>端口 <code>18501 – 18517</code>　下一组从 <code>18518</code> 追加</span></p></footer>
 <dialog id="settings" aria-labelledby="net-title">
  <form id="address">
   <h2 id="net-title">访问地址</h2>
@@ -391,11 +394,12 @@ function loginButton(parent, row, field, label, cls) {
 function portalButton(parent, row, field) {
   const account = field === 'account';
   const label = account ? '账号' : '密钥';
-  const detail = account ? label : ['pair', 'password'].includes(row.login.kind) ? '登录密码' : '管理密钥';
+  const portalAccount = row.login.account_source === 'portal';
+  const detail = account ? (portalAccount ? '当前 OAEI 账号' : label) : ['pair', 'password'].includes(row.login.kind) ? '登录密码' : '管理密钥';
   const b = element(parent, 'button', '复制' + label, 'secret');
   b.type = 'button';
   b.dataset.field = field;
-  b.disabled = account && row.login.kind !== 'pair';
+  b.disabled = account && row.login.kind !== 'pair' && !portalAccount;
   b.title = b.disabled ? '此组无需账号' : '复制' + detail;
   b.setAttribute('aria-label', b.title + ' · ' + row.code);
   icon(b, 'sheets');
@@ -486,6 +490,9 @@ function render() {
         first.scope = 'rowgroup';
       }
       const second = element(tr, 'td', r.second, r.second === '原生' ? 'l2 native' : 'l2');
+      if (secure && r.login?.account_source === 'portal') {
+        element(second, 'span', '账号为当前 OAEI 用户，后台只需密码', 'login');
+      }
       if (!r.active) element(second, 'span', r.reason, 'reason');
       if (!secure && r.login?.kind === 'link') element(second, 'span', '首次请将登录链接粘贴到地址栏', 'login');
       button(element(tr, 'td'), 'code', r.code, '全称', fullName(r), 'sheets');
@@ -508,6 +515,12 @@ function render() {
           submit.setAttribute('aria-label', '一键登录 ' + fullName(r));
           submit.title = '登录 ' + fullName(r);
           icon(submit, 'signin');
+          if (r.https_pending) {
+            submit.disabled = true;
+            submit.title = '等待独立域名和 HTTPS 证书生效';
+            submit.setAttribute('aria-label', '一键登录暂不可用 · ' + r.code);
+            element(actions, 'span', '域名待开通', 'reason');
+          }
           form.addEventListener('submit', event => {
             if (!event.isTrusted || document.hidden || window.top !== window ||
                 !navigator.userActivation?.isActive) event.preventDefault();

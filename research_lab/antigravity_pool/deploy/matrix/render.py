@@ -9,8 +9,10 @@ from pathlib import Path
 
 if __package__:
     from .login import ADMIN_PATHS, public_login
+    from .matrix import deployment_groups
 else:
     from login import ADMIN_PATHS, public_login
+    from matrix import deployment_groups
 
 HERE = Path(__file__).resolve().parent
 
@@ -19,14 +21,14 @@ def render(ledger, audit):
     server = audit.get("server_name", "")
     if not isinstance(server, str) or not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", server):
         raise ValueError("Missing or invalid server name")
-    groups = sorted(ledger["groups"], key=lambda g: g["sequence"])
+    groups = deployment_groups(ledger)
     observed = {r["sequence"]: r for r in audit["groups"]}
     if (
         not audit["isolation_passed"]
         or audit["check_scope"] != "server_loopback"
         or len(observed) != len(audit["groups"])
-        or len(groups) != 16
-        or set(observed) != set(range(1, 17))
+        or len(groups) != 17
+        or set(observed) != set(range(1, 18))
     ):
         raise ValueError("Require a complete server audit")
     rows = []
@@ -50,10 +52,12 @@ def render(ledger, audit):
         if stem != a["code"] or not sep or not slash or not first or not second:
             raise ValueError("Incomplete name")
         verified = result["state"] == "verified"
+        if verified and n == 7:
+            raise ValueError("Reserved entry unexpectedly active")
         if verified:
             if result["http"][-1] != 200 or "app" not in result["services"]:
                 raise ValueError("No application readback")
-        elif result["state"] != "reserved":
+        elif n != 7 or result["state"] != "reserved":
             raise ValueError("Check unavailable group before publishing")
         rows.append(
             {
@@ -64,6 +68,7 @@ def render(ledger, audit):
                 "path": ADMIN_PATHS.get(n, a["path"]),
                 "login": public_login(stem, a["port"]) if verified else None,
                 "active": verified,
+                **({"https_pending": True} if n == 17 and result.get("https_pending") is True else {}),
                 "reason": result.get("reason", ""),
             }
         )

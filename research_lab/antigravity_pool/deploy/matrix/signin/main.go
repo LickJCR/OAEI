@@ -33,9 +33,10 @@ const (
 
 type credential struct{ User, Secret string }
 type config struct {
-	Gate   string
-	Groups map[int]credential
-	Users  map[string]string
+	PendingHTTPS []int
+	Gate         string
+	Groups       map[int]credential
+	Users        map[string]string
 }
 type group struct {
 	N          int
@@ -44,12 +45,15 @@ type group struct {
 }
 
 func code(n int) string {
+	if n == 17 {
+		return "AGY-04.02"
+	}
 	if n <= 7 {
 		return fmt.Sprintf("AGY-01.%02d", n)
 	}
 	return fmt.Sprintf("AGY-%02d.01", n-6)
 }
-func known(n int) bool  { return n >= 1 && n <= 16 && n != 7 }
+func known(n int) bool  { return n >= 1 && n <= 17 && n != 7 }
 func host(n int) string { return strings.ReplaceAll(strings.ToLower(code(n)), ".", "-") + "." + domain }
 
 type grant struct {
@@ -57,12 +61,13 @@ type grant struct {
 	until                 time.Time
 }
 type service struct {
-	gate     string
-	sessions *sessions
-	groups   map[string]group
-	mu       sync.Mutex
-	grants   map[string]grant
-	client   *http.Client
+	pendingHTTPS map[int]bool
+	gate         string
+	sessions     *sessions
+	groups       map[string]group
+	mu           sync.Mutex
+	grants       map[string]grant
+	client       *http.Client
 }
 
 func nonce() string {
@@ -73,13 +78,20 @@ func nonce() string {
 	return base64.RawURLEncoding.EncodeToString(b[:])
 }
 func newService(c config) *service {
-	if len(c.Gate) != 64 || len(c.Groups) != 15 {
+	if len(c.Gate) != 64 || len(c.Groups) != 16 {
 		panic("invalid inventory")
 	}
 	s := &service{sessions: newSessions(c.Users), gate: c.Gate, groups: map[string]group{}, grants: map[string]grant{}, client: &http.Client{
 		Timeout: 12 * time.Second, Transport: &http.Transport{MaxIdleConnsPerHost: 2, IdleConnTimeout: 30 * time.Second, MaxResponseHeaderBytes: 64 << 10},
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}}
+	s.pendingHTTPS = make(map[int]bool)
+	for _, n := range c.PendingHTTPS {
+		if !known(n) {
+			panic("invalid pending group")
+		}
+		s.pendingHTTPS[n] = true
+	}
 	for i, v := range c.Groups {
 		if !known(i) || len(v.Secret) < 8 || len(v.Secret) > 512 || strings.ContainsAny(v.Secret, "\r\n") {
 			panic("invalid group")

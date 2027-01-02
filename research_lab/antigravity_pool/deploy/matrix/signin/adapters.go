@@ -140,7 +140,7 @@ func (s *service) signin(w http.ResponseWriter, r *http.Request, g group, sessio
 	path := "/api/auth/login"
 	form := map[string]string{"password": g.Secret}
 	switch g.N {
-	case 10, 11:
+	case 10, 11, 17:
 	case 12:
 		path = "/api/v1/auth/login"
 		form["email"] = g.User
@@ -160,7 +160,7 @@ func (s *service) signin(w http.ResponseWriter, r *http.Request, g group, sessio
 	if res.StatusCode != 200 {
 		return false
 	}
-	if g.N == 10 || g.N == 11 {
+	if g.N == 10 || g.N == 11 || g.N == 17 {
 		const name, target = "auth_token", "/dashboard"
 		for _, c := range res.Cookies() {
 			if c.Name != name || c.Value == "" || c.MaxAge < 0 || c.Value == g.Secret {

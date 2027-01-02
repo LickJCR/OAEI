@@ -220,6 +220,11 @@ func (s *service) portal(w http.ResponseWriter, r *http.Request) {
 			value = g.Secret
 		case "account":
 			value = g.User
+			if g.N == 17 {
+				// This build uses password-only dashboard auth. Show the
+				// authenticated portal identity, never a made-up local user.
+				value = user
+			}
 		}
 		if value == "" {
 			denied(w, 400)
@@ -237,6 +242,10 @@ func (s *service) portal(w http.ResponseWriter, r *http.Request) {
 		g, ok := s.byCode(r.PostForm.Get("group"))
 		if !ok {
 			denied(w, 403)
+			return
+		}
+		if s.pendingHTTPS[g.N] {
+			denied(w, http.StatusServiceUnavailable)
 			return
 		}
 		pass := s.issue(g, id, "handoff", time.Minute)

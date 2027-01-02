@@ -167,3 +167,27 @@ func TestCompatKeepsOtherErrors(t *testing.T) {
 	r.Method = "PATCH"
 	s.send(t, r, 404)
 }
+
+func TestOmniRevision(t *testing.T) {
+	s := fixture()
+	if host(17) != "agy-04-02.oaei.it.sc.cn" || code(17) != "AGY-04.02" || !known(17) || known(18) || known(7) {
+		t.Fatal("invalid revision reservation")
+	}
+	original, revised := s.groups[host(10)], s.groups[host(17)]
+	id := s.issue(original, "parent", "handoff", time.Minute)
+	if s.valid(id, revised, "parent", "handoff", true) || !s.valid(id, original, "parent", "handoff", true) {
+		t.Fatal("ticket scope")
+	}
+	s.sessions.logins["parent"] = loginRecord{"signed-in-user", time.Now().Add(time.Hour)}
+	s.pendingHTTPS[17] = true
+	s.send(t, s.web(enterPath, url.Values{"group": {code(17)}}, &http.Cookie{Name: portalCookie, Value: "parent"}), 503)
+	for field, want := range map[string]string{"account": "signed-in-user", "key": revised.Secret} {
+		r := s.web("/_oaei/copy", url.Values{"field": {field}, "group": {code(17)}}, &http.Cookie{Name: portalCookie, Value: "parent"})
+		r.Header.Set("X-OAEI-Copy", "1")
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, r)
+		if w.Code != 200 || w.Body.String() != want || w.Body.String() == original.Secret || !strings.Contains(w.Header().Get("Cache-Control"), "no-store") {
+			t.Fatal("wrong credential source")
+		}
+	}
+}

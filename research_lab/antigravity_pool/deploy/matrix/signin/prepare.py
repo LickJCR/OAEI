@@ -28,13 +28,17 @@ def main():
         raise ValueError
     items = {}
     for code, n in login.NUMBERS.items():
-        request = dict(node="ghelp-app-01", code=code,
-                       field="password" if n in login.ACCOUNTS else "login")
+        request = {"node": "ghelp-app-01", "code": code,
+                   "field": "password" if n in login.ACCOUNTS else "login"}
         secret = login.read_one(ROOT, request["node"], request)
         if n == 13:
             secret = parse_qs(urlsplit(secret).query, strict_parsing=True)["k"][0]
         items[n] = {"User": login.ACCOUNTS.get(n, ""), "Secret": secret}
-    if set(items) != set(range(1, 17)) - {7}:
+    if set(items) != set(range(1, 18)) - {7}:
+        raise ValueError
+    audit = json.loads((ROOT / "audit.json").read_bytes())
+    pending = [g["sequence"] for g in audit["groups"] if g.get("https_pending") is True]
+    if pending not in ([], [17]):
         raise ValueError
     versions.sync(RUNTIME)
     st = RUNTIME.stat()
@@ -44,7 +48,7 @@ def main():
     path = RUNTIME / "input.json"
     path.unlink(missing_ok=True)
     with path.open("x") as stream:
-        json.dump({"Gate": match[1], "Groups": items, "Users": users}, stream)
+        json.dump({"Gate": match[1], "Groups": items, "Users": users, "PendingHTTPS": pending}, stream)
         stream.flush()
         os.fchown(stream.fileno(), st.st_uid, st.st_gid)
 
@@ -52,5 +56,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except Exception:
+    except Exception:  # noqa: BLE001 - never print privileged input on startup failure
         sys.exit("Unable to validate the sign-in inventory")

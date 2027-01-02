@@ -326,7 +326,7 @@ thead .revised{box-shadow:inset 0 3px var(--green),0 1px var(--line)}
  </section>
  <section id="routes" hidden class="sheet read" aria-label="选型依据">
   <h2>为什么选这 5 个测试对象</h2>
-  <p class="note">用三种核心覆盖基础转发、专用账号池和通用网关。两组对照分别回答两个问题，给 CPA 加插件会改变什么，修改 OmniRoute 后又改善了什么。四个现有入口中，OmniRoute 额外构建一份隔离修订版。两版共用同一组号。</p>
+  <p class="note">用三种核心覆盖基础转发、专用账号池和通用网关。两组对照分别回答两个问题，给 CPA 加插件会改变什么，修改 OmniRoute 后又改善了什么。离线记录沿用原始实验编号。部署时，OmniRoute 原版和修订版分别使用 AGY-04.01 和 AGY-04.02。</p>
   <article><h3><b>AGY-01.01</b>CPA 原生</h3>
    <p>CLIProxyAPI 的 Go 转发核心承接兼容请求。使用单个模拟上游、关闭额外重试，记录指令、流、错误和并发的基础表现。</p>
    <p class="goal">选它做基准，先知道只经过核心时请求会发生什么变化。</p></article>
@@ -339,12 +339,12 @@ thead .revised{box-shadow:inset 0 3px var(--green),0 1px var(--line)}
   <article><h3><b>AGY-04.01</b>OmniRoute 原版</h3>
    <p>TypeScript / Next.js 多供应商网关，包含协议转换、请求队列、失败重试与冷却。第三轮保留 3.8.56 原版，沿用第二轮的配置。</p>
    <p class="goal">评估通用网关提供的路由能力会带来哪些额外行为，尤其是角色转换和重复提交。</p></article>
-  <article><h3><b>AGY-04.01/R3</b>OmniRoute 修订版</h3>
+  <article><h3><b>AGY-04.02</b>OmniRoute 修订版</h3>
    <p>从同一份锁定镜像构建，仅修改角色保留、错误流结束、直连静态密钥的重试和冷却逻辑。使用相同的合成请求、设置、计算资源上限与判据。</p>
-   <p class="goal">用第三轮原版做同期对照。修订版仅在断网副本运行，未增加外网入口，也未替换线上原版。</p></article>
+   <p class="goal">用第三轮原版做同期对照。测试结果来自断网副本。独立部署的修订版与原版各自保存配置，入口状态见导航页。</p></article>
  </section>
  <section id="accounts" hidden class="sheet read" aria-label="账号格式">
-  <h2>四个入口的账号格式</h2>
+  <h2>五个对照入口的账号格式</h2>
   <p class="note">OmniRoute 两版共用账号格式。这里记录软件能识别的输入格式。四组均未确认支持直接导入“Google 邮箱 + 密码”。OAEI 管理登录、客户端调用密钥和模型供应商授权分别使用不同凭据。</p>
   <article>
    <div class="flex"><h3>CLIProxyAPI 原生</h3><code>AGY-01.01</code></div>
@@ -361,7 +361,7 @@ thead .revised{box-shadow:inset 0 3px var(--green),0 1px var(--line)}
    <p class="links"><a href="https://github.com/lbjlaq/Antigravity-Manager/blob/fc8fdbe9945d019418facd06467be078b16e5d2d/src/components/accounts/AddAccountDialog.tsx">添加账号界面</a><a href="https://github.com/lbjlaq/Antigravity-Manager/blob/fc8fdbe9945d019418facd06467be078b16e5d2d/src-tauri/src/proxy/server.rs">批量导入逻辑</a></p>
   </article>
   <article>
-   <div class="flex"><h3>OmniRoute · 3.8.56</h3><code>AGY-04.01</code></div>
+   <div class="flex"><h3>OmniRoute · 3.8.56</h3><code>AGY-04.01 / AGY-04.02</code></div>
    <dl><dt>账号入口</dt><dd>按供应商选择 OAuth、项目专用授权数据包或账号导出文件。Antigravity 导入接口可解析单条 JSON、数组或含 <code>accounts</code> 的对象。</dd>
     <dt>格式边界</dt><dd>该导入器支持平铺或嵌套在 <code>token</code> 中的记录，要求存在访问令牌并核验身份。只有刷新令牌的清单不满足这条导入路径。专用数据包与普通 JSON 文件不能混用。</dd>
     <dt>API 接入</dt><dd>独立的供应商 API Key 或兼容节点。离线实验使用临时兼容节点、模拟上游密钥和两把不同的客户端密钥。</dd></dl>

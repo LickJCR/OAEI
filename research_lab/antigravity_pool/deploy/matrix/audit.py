@@ -11,7 +11,10 @@ from http.client import HTTPConnection, HTTPException
 from http.cookies import SimpleCookie
 from urllib.parse import quote, urljoin, urlsplit
 
-from matrix import HANDOFF, ROOT, read, run
+if __package__:
+    from .matrix import HANDOFF, ROOT, check_revision, deployment_groups, read, run
+else:
+    from matrix import HANDOFF, ROOT, check_revision, deployment_groups, read, run
 
 
 def verify(ok, what):
@@ -153,15 +156,20 @@ def inspect_group(g, containers, networks, used, keys, images):
 
 
 def main():
-    groups = read(ROOT / "test-groups.json")["groups"]
+    groups = deployment_groups(read(ROOT / "test-groups.json"))
     verify(
         len(groups)
         == len({g["group_id"] for g in groups})
         == len({g["credential_slot"] for g in groups})
-        == 16,
+        == 17,
         "group identity",
     )
-    images = {i["ref"]: i["id"] for i in read(ROOT / "images.lock.json").values()}
+    lock = read(ROOT / "images.lock.json")
+    check_revision(lock)
+    images = {i["ref"]: i["id"] for i in lock.values()}
+    for n in (10, 17):
+        spec = read(ROOT / "groups" / str(n) / "compose.json")
+        verify(spec["services"]["app"]["image"] == lock[str(n)]["ref"], "incorrect OmniRoute build")
     ids = run("docker", "ps", "-aq", "--filter", "label=io.oaei.group").splitlines()
     containers = json.loads(run("docker", "inspect", *ids)) if ids else []
     names = sorted({name for c in containers for name in c["NetworkSettings"]["Networks"]})
@@ -192,6 +200,9 @@ def main():
             )
             print(a["code"], reason, file=sys.stderr)
             row.update(state="failed", reason="检查未通过，入口暂停。")
+        # The local app can be healthy before its separate HTTPS name is issued.
+        if row["code"] == "AGY-04.02" and (ROOT / "https/hold-AGY-04.02").exists():
+            row["https_pending"] = True
         rows.append(row)
     ok = not any(r["state"] == "failed" for r in rows)
     print(

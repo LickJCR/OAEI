@@ -32,7 +32,7 @@ class LoginTests(unittest.TestCase):
             "isolation_passed": True,
             "groups": [],
         }
-        for group in self.ledger["groups"]:
+        for group in self.ledger["groups"] + self.ledger["deployment_variants"]:
             n = group["sequence"]
             record = {**group["access"], "group_id": group["group_id"]}
             self.audit["groups"].append(
@@ -70,7 +70,10 @@ class LoginTests(unittest.TestCase):
         rows = json.loads(html.split('<script id="data" type="application/json">')[1].split("</script>")[0])
         for text in ("never-render-this", "own-first-login", "?k=", "sample-"):
             self.assertNotIn(text, html)
-        self.assertEqual(len(login.NUMBERS), 15)
+        self.assertEqual(len(login.NUMBERS), 16)
+        self.assertEqual(rows[16]["login"], {"kind": "password", "account_source": "portal"})
+        self.assertEqual(rows[16]["path"], "/dashboard")
+        self.assertEqual(rows[16]["first"], rows[9]["first"])
         self.assertEqual(rows[4]["path"], "/management.html#/admin/connect")
         self.assertEqual(rows[11]["path"], "/login")
         self.assertEqual(rows[15]["path"], "/admin-next/login")
@@ -92,6 +95,15 @@ class LoginTests(unittest.TestCase):
                 self.assertEqual(self.read(request(code, "password")), expected)
             else:
                 self.assertEqual(value, expected)
+
+    def test_revision_pending_https_preserves_credentials(self):
+        self.audit["groups"][-1]["https_pending"] = True
+        html = render(self.ledger, self.audit)
+        rows = json.loads(html.split('<script id="data" type="application/json">')[1].split("</script>")[0])
+        self.assertTrue(rows[-1]["active"] and rows[-1]["https_pending"])
+        self.assertNotIn("https_pending", rows[9])
+        self.assertEqual(rows[-1]["login"]["account_source"], "portal")
+        self.assertEqual(self.read(request("AGY-04.02")), "sample-17#&")
 
     def test_reserved_unknown_wrong_node_and_non_admin_fields(self):
         for bad in (

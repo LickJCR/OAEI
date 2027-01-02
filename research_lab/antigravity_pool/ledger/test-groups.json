@@ -674,9 +674,26 @@
       }
     }
   ],
+  "deployment_variants": [
+    {
+      "sequence": 17,
+      "group_id": "test-omniroute-r3",
+      "parent_group_id": "test-native-core-omniroute",
+      "l1_id": "core-omniroute",
+      "l2_id": "native-core-omniroute",
+      "credential_slot": "credential-slot-017",
+      "credential_status": "pending_provisioning",
+      "access": {
+        "code": "AGY-04.02",
+        "full_name": "AGY-04.02 · OmniRoute / R3 修订版",
+        "port": 18517,
+        "path": "/dashboard"
+      }
+    }
+  ],
   "access_policy": {
     "name_format": "AGY-第一层编号.第二层编号 · 第一层 / 第二层",
-    "ports": "18501–18516",
-    "assignment": "端口和内部编号随第二层固定保留，预留组不占用监听端口。扩展时从 18517 追加，不重排现有记录。"
+    "ports": "18501–18517",
+    "assignment": "既有第二层编号与端口固定保留。部署对照变体单独记录并使用独立端口和凭据槽位。预留组不占用监听端口，后续从 18518 追加。"
   }
 }

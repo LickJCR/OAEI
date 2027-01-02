@@ -26,7 +26,7 @@ class MatrixSignInTests(unittest.TestCase):
                     "port": g["access"]["port"],
                     "state": "reserved" if g["sequence"] == 7 else "verified",
                 }
-                for g in ledger["groups"]
+                for g in ledger["groups"] + ledger["deployment_variants"]
             ],
         }
 
@@ -44,9 +44,19 @@ class MatrixSignInTests(unittest.TestCase):
                     "--report",
                     str(filename),
                 ],
+                check=False,
                 capture_output=True,
                 text=True,
             )
+
+    def test_https_rollout_preserves_original_while_pending(self):
+        self.report["groups"][-1]["https_pending"] = True
+        result = self.generate("live")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("agy-04-02", result.stdout)
+        self.assertIn("agy-04-01.oaei.it.sc.cn 18510;", result.stdout)
+        self.report["groups"][9]["https_pending"] = True
+        self.assertNotEqual(self.generate("live").returncode, 0)
 
     def test_live(self):
         result = self.generate("live")
@@ -58,6 +68,9 @@ class MatrixSignInTests(unittest.TestCase):
                 self.assertIn(f'{name} {g["port"]};', conf)
             else:
                 self.assertNotIn(name, conf)
+        self.assertIn("agy-04-01.oaei.it.sc.cn 18510;", conf)
+        self.assertIn("agy-04-02.oaei.it.sc.cn 18517;", conf)
+        self.assertNotIn("agy-11-01", conf)
         self.assertEqual(conf.count("location ^~ /_oaei/"), 1)
         self.assertNotIn("ssl_verify_client", conf)
         self.assertIn("if ($ssl_server_name != $host)", conf)

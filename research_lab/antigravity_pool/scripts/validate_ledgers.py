@@ -389,6 +389,29 @@ def validate(ledger_dir: Path = LEDGER) -> list[str]:
                         errors.append(f"test group {group_id} has mismatched L2/L3 parent for {variant_id}")
                 for forbidden_path in credential_field_paths(group):
                     errors.append(f"test group {group_id} contains forbidden credential material field {forbidden_path}")
+            variants = test_groups.get("deployment_variants")
+            if not isinstance(variants, list) or len(variants) != 1 or not isinstance(variants[0], dict):
+                errors.append("test-groups.json must declare the separate R3 deployment")
+            else:
+                variant = variants[0]
+                parent = next((g for g in groups if isinstance(g, dict) and g.get("sequence") == 10), {})
+                endpoint = variant.get("access")
+                if (not parent or variant.get("parent_group_id") != parent.get("group_id")
+                        or variant.get("l1_id") != parent.get("l1_id")
+                        or variant.get("l2_id") != parent.get("l2_id")
+                        or variant.get("sequence") != 17
+                        or variant.get("group_id") != "test-omniroute-r3"
+                        or variant["group_id"] in group_ids
+                        or variant.get("credential_slot") != "credential-slot-017"
+                        or variant["credential_slot"] in credential_slots
+                        or not isinstance(endpoint, dict)
+                        or endpoint.get("port") != 18517 or endpoint["port"] in ports
+                        or endpoint.get("code") != "AGY-04.02" or endpoint["code"] in codes
+                        or endpoint.get("path") != "/dashboard"
+                        or endpoint.get("full_name") != "AGY-04.02 · OmniRoute / R3 修订版"):
+                    errors.append("invalid OmniRoute revision reservation or parent")
+                for forbidden_path in credential_field_paths(variant):
+                    errors.append(f"deployment variant contains credential material field {forbidden_path}")
             l2_ids = {node_id for node_id, level in taxonomy_levels.items() if level == "L2"}
             group_l2_ids = {group.get("l2_id") for group in groups if isinstance(group, dict)}
             if l2_ids != group_l2_ids:

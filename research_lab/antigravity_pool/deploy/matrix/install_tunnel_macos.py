@@ -40,7 +40,7 @@ def ports_for(node, audit):
     ):
         raise ValueError("Host or audit mismatch")
     rows = audit["groups"]
-    if len(rows) != 16 or {r["port"] for r in rows} != set(range(18501, 18517)):
+    if len(rows) != 17 or {r["port"] for r in rows} != set(range(18501, 18518)):
         raise ValueError("Unexpected port reservations")
     if any(r["state"] not in ("verified", "reserved") for r in rows):
         raise ValueError("Unverified entry")

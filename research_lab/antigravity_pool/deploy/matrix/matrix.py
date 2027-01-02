@@ -13,7 +13,8 @@ import time
 from http.client import HTTPConnection, HTTPException
 from pathlib import Path
 
-PORTS = range(18501, 18517)
+PORTS = range(18501, 18518)
+OMNI = (10, 17)
 ROOT = Path("/data/oaei-agy-pool/matrix-v1")
 HANDOFF = {7: "管理界面依赖 Tauri 桌面端，尚未确认可独立部署的 Web 管理页。"}
 ASSETS = {
@@ -45,7 +46,7 @@ def priority_config(settings):
 
 
 def omni_upstream(target):
-    # Apply to every route through group 10, including newly issued client keys.
+    # Apply to every route through each OmniRoute entry, including newly issued client keys.
     # Never replay a POST (an upstream may already have accepted it).
     return (
         f"reverse_proxy app:{target} {{\n"
@@ -65,7 +66,7 @@ def omni_upstream(target):
 
 def apply_policy(number, admin):
     """Publish the group settings via local management APIs, never through a redirect."""
-    if number not in (6, 10, 14):
+    if number not in (6, 10, 14, 17):
         raise ValueError("No runtime policy for this group")
     port = 18500 + number
     headers = {"Content-Type": "application/json", "Origin": f"http://127.0.0.1:{port}"}
@@ -180,11 +181,56 @@ def resolve(ref):
     return run("docker", "image", "inspect", ref, "--format", "{{.Id}}")
 
 
+def deployment_groups(ledger):
+    """Keep the 16 research groups intact. A deployed build has its own identity."""
+    base = ledger["groups"]
+    variants = ledger["deployment_variants"]
+    if len(base) != 16 or len(variants) != 1:
+        raise ValueError("Incomplete deployment ledger")
+    groups = [*base, *variants]
+    for key in ("group_id", "credential_slot"):
+        if len({g[key] for g in groups}) != len(groups):
+            raise ValueError("Duplicate group identity")
+    if len({g["l2_id"] for g in base}) != len(base):
+        raise ValueError("Duplicate research group")
+    for n, g in enumerate(groups, 1):
+        code = f"AGY-01.{n:02}" if n <= 7 else f"AGY-{n - 6:02}.01"
+        if n == 17:
+            code = "AGY-04.02"
+        a = g["access"]
+        if g["sequence"] != n or a["code"] != code or a["port"] != 18500 + n:
+            raise ValueError("Unexpected deployment reservation")
+    original, revised = base[9], variants[0]
+    if (
+        revised["parent_group_id"] != original["group_id"]
+        or revised["group_id"] != "test-omniroute-r3"
+        or revised["credential_slot"] != "credential-slot-017"
+        or revised["access"]["path"] != "/dashboard"
+        or any(revised[key] != original[key] for key in ("l1_id", "l2_id"))
+    ):
+        raise ValueError("Unexpected OmniRoute variant")
+    return groups
+
+
+def check_revision(lock):
+    candidate = lock["17"]
+    image = json.loads(run("docker", "image", "inspect", candidate["ref"]))[0]
+    if (
+        image["Id"] != candidate["id"]
+        or image["Parent"] != lock["10"]["id"]
+        or candidate["id"] == lock["10"]["id"]
+        or image["Config"]["Labels"].get("io.oaei.recipe") != candidate["revision"]
+    ):
+        raise ValueError("Expected the tested OmniRoute R3 image")
+
+
 def provision(group, lock):
     access = group["access"]
     number, code, port = group["sequence"], access["code"], access["port"]
     if port not in PORTS or port != 18500 + number or not re.fullmatch(r"AGY-\d\d\.\d\d", code):
         raise ValueError("Unexpected reservation")
+    if number == 17:
+        check_revision(lock)
     project = "oaei-" + code.lower().replace(".", "-")
     folder = ROOT / "groups" / f"{number:02}"
     folder.mkdir(mode=0o700, exist_ok=True)
@@ -421,7 +467,7 @@ def provision(group, lock):
         os.chown(folder / "config.yaml", 10001, 10001)
         add("app", "09", 256, mounts=["rustdata:/data", "./config.yaml:/data/config.yaml:ro"])
         target = 8317
-    elif number in (10, 11):
+    elif number in (10, 11, 17):
         params = {
             "DATA_DIR": "/app/data",
             "REQUIRE_API_KEY": "true",
@@ -434,7 +480,7 @@ def provision(group, lock):
             "NODE_OPTIONS": "--max-old-space-size=420",
             "NEXT_TELEMETRY_DISABLED": "1",
         }
-        if number == 10:
+        if number in OMNI:
             redis()
             params.update(
                 APP_BIND_HOST="0.0.0.0",
@@ -451,7 +497,7 @@ def provision(group, lock):
             env=params,
             mounts=["appdata:/app/data"],
             init_caps=True,
-            depends_on=["redis"] if number == 10 else [],
+            depends_on=["redis"] if number in OMNI else [],
         )
         target = 20128
     elif number == 12:
@@ -580,13 +626,13 @@ def provision(group, lock):
         if not (folder / "gate.hash").exists():
             save(folder / "gate.hash", bcrypt.hashpw(admin.encode(), bcrypt.gensalt()).decode())
         gate = "basic_auth {\n    admin " + (folder / "gate.hash").read_text() + "\n  }"
-    upstream = omni_upstream(target) if number == 10 else f"reverse_proxy app:{target}"
+    upstream = omni_upstream(target) if number in OMNI else f"reverse_proxy app:{target}"
     caddy = (
         "{\n  admin off\n  auto_https off\n  persist_config off\n}\n:8080 {\n"
         f"  header X-OAEI-Group {code}\n  {gate}\n  {upstream}\n}}\n"
     )
     entry_path = folder / "entry.Caddyfile"
-    replaced = number == 10 and entry_path.is_file() and entry_path.read_text() != caddy
+    replaced = number in OMNI and entry_path.is_file() and entry_path.read_text() != caddy
     save(entry_path, caddy, 0o644)
     add(
         "entry",
@@ -631,26 +677,20 @@ def provision(group, lock):
         compose(folder, "restart", "app")
     if replaced:
         compose(folder, "restart", "entry")
-    if number in (6, 10, 14):
+    if number in (6, 10, 14, 17):
         apply_policy(number, admin)
     return "started"
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("numbers", nargs="+", type=int, choices=range(1, 17))
+    parser.add_argument("numbers", nargs="+", type=int, choices=range(1, 18))
     args = parser.parse_args()
     os.umask(0o077)
     (ROOT / "logs").mkdir(exist_ok=True, mode=0o700)
     (ROOT / "groups").mkdir(exist_ok=True, mode=0o700)
-    groups = {x["sequence"]: x for x in read(ROOT / "test-groups.json")["groups"]}
-    if set(groups) != set(range(1, 17)):
-        raise ValueError("Incomplete group ledger")
-    for key in ("group_id", "l2_id", "credential_slot"):
-        if len({g[key] for g in groups.values()}) != len(groups):
-            raise ValueError("Duplicate group identity")
-    if len({g["access"]["code"] for g in groups.values()}) != len(groups):
-        raise ValueError("Duplicate reservation")
+    rows = deployment_groups(read(ROOT / "test-groups.json"))
+    groups = {g["sequence"]: g for g in rows}
     lock = read(ROOT / "images.lock.json")
     failures = []
     for n in args.numbers:

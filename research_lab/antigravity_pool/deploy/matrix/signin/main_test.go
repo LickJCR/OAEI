@@ -13,7 +13,7 @@ import (
 
 func fixture() *service {
 	c := config{Gate: strings.Repeat("a", 64), Groups: map[int]credential{}}
-	for i := 1; i <= 16; i++ {
+	for i := 1; i <= 17; i++ {
 		if known(i) {
 			c.Groups[i] = credential{"operator", fmt.Sprintf("test-secret-%02d", i)}
 		}
@@ -175,7 +175,7 @@ type fakeTransport func(*http.Request) (*http.Response, error)
 
 func (f fakeTransport) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 func TestNativeProtocols(t *testing.T) {
-	for n := 1; n <= 16; n++ {
+	for n := 1; n <= 17; n++ {
 		if !known(n) {
 			continue
 		}
@@ -189,12 +189,12 @@ func TestNativeProtocols(t *testing.T) {
 			h.Set("X-OAEI-Group", g.Code)
 			body := ""
 			switch n {
-			case 10, 11, 12, 15, 16:
+			case 10, 11, 12, 15, 16, 17:
 				var credentials map[string]string
 				if r.Method != "POST" || json.NewDecoder(r.Body).Decode(&credentials) != nil || credentials["password"] != g.Secret {
 					t.Fatal("missing native authentication")
 				}
-				if n == 10 || n == 11 {
+				if n == 10 || n == 11 || n == 17 {
 					h.Set("Set-Cookie", "auth_token=test-session; Domain=it.sc.cn; Path=/api")
 				}
 				if n == 12 {
@@ -221,11 +221,11 @@ func TestNativeProtocols(t *testing.T) {
 			r.AddCookie(c)
 		}
 		want := 200
-		if n == 4 || n == 10 || n == 11 || n == 13 {
+		if n == 4 || n == 10 || n == 11 || n == 17 || n == 13 {
 			want = 303
 		}
 		res := s.send(t, r, want)
-		if n == 10 || n == 11 {
+		if n == 10 || n == 11 || n == 17 {
 			cc := res.Cookies()[1]
 			if cc.Domain != "" || !cc.HttpOnly || !cc.Secure || cc.Path != "/" {
 				t.Fatal("unsafe native cookie")

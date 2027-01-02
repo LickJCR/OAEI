@@ -1,13 +1,15 @@
 from __future__ import annotations
 
+import io
 import json
 import shutil
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from research_lab.antigravity_pool.deploy.matrix import matrix
+from research_lab.antigravity_pool.deploy.matrix import audit, matrix
 from research_lab.antigravity_pool.deploy.matrix.install_tunnel_macos import (
     forwarding,
     ports_for,
@@ -39,7 +41,7 @@ ORDER = [
 class MatrixTests(unittest.TestCase):
     def setUp(self):
         self.ledger = matrix.read(LEDGER / "test-groups.json")
-        self.groups = self.ledger["groups"]
+        self.groups = matrix.deployment_groups(self.ledger)
         self.report = {
             "observed_at": "2026-12-31T07:00:00+00:00",
             "check_scope": "server_loopback",
@@ -83,6 +85,54 @@ class MatrixTests(unittest.TestCase):
             for phrase in ("duplicate port", "duplicate code", "local path", "mismatched L1 code"):
                 self.assertIn(phrase, problems)
 
+    def test_r3_isolated_variant(self):
+        self.assertEqual(len(self.ledger["groups"]), 16)
+        original, revised = self.groups[9], self.groups[-1]
+        self.assertEqual(revised["parent_group_id"], original["group_id"])
+        self.assertEqual(revised["access"]["port"], 18517)
+        self.assertEqual(revised["access"]["code"], "AGY-04.02")
+        self.assertEqual(revised["credential_slot"], "credential-slot-017")
+        lock = matrix.read(Path(matrix.__file__).parent / "images.lock.json")
+        measurements = matrix.read(Path(matrix.__file__).parent / "offline/round3/variant.json")
+        self.assertEqual(lock["10"]["id"], measurements["parent"])
+        self.assertEqual(lock["17"]["id"], measurements["image"])
+        self.assertEqual(lock["17"]["revision"], measurements["recipe"])
+        with patch.object(matrix, "run", return_value=json.dumps([{
+            "Id": lock["17"]["id"], "Parent": lock["10"]["id"],
+            "Config": {"Labels": {"io.oaei.recipe": measurements["recipe"]}},
+        }])):
+            matrix.check_revision(lock)
+            with patch.dict(lock["17"], id=lock["10"]["id"]), self.assertRaises(ValueError):
+                matrix.check_revision(lock)
+        for key in ("credential_slot", "group_id", "parent_group_id", "l2_id"):
+            with patch.dict(revised, {key: "invalid"}), self.assertRaises(ValueError):
+                matrix.deployment_groups(self.ledger)
+
+    def test_https_hold_applies_to_revision_only(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "https").mkdir()
+            (root / "https/hold-AGY-04.02").touch()
+            (root / "test-groups.json").write_text(json.dumps(self.ledger))
+            lock = matrix.read(Path(matrix.__file__).parent / "images.lock.json")
+            (root / "images.lock.json").write_text(json.dumps(lock))
+            for n in (10, 17):
+                group = root / "groups" / str(n)
+                group.mkdir(parents=True)
+                spec = {"services": {"app": {"image": lock[str(n)]["ref"]}}}
+                (group / "compose.json").write_text(json.dumps(spec))
+            out = io.StringIO()
+            with (
+                patch.object(audit, "ROOT", root),
+                patch.object(audit, "check_revision"),
+                patch.object(audit, "run", return_value=""),
+                patch.object(audit, "inspect_group", return_value={"state": "verified"}),
+                redirect_stdout(out),
+            ):
+                self.assertFalse(audit.main())
+            held = [g["code"] for g in json.loads(out.getvalue())["groups"] if g.get("https_pending")]
+            self.assertEqual(held, ["AGY-04.02"])
+
     def test_output_allowlist_and_reservations(self):
         self.report["groups"][0]["unexpected"] = "exclude-this"
         html = render(self.ledger, self.report)
@@ -92,7 +142,7 @@ class MatrixTests(unittest.TestCase):
         self.assertNotIn("{id}.oaei.localhost", html)
         self.assertNotIn("credential-slot-", html)
         data = json.loads(html.split('<script id="data" type="application/json">')[1].split("</script>")[0])
-        self.assertEqual(len(data), 16)
+        self.assertEqual(len(data), 17)
         self.assertEqual([r["port"] for r in data if not r["active"]], [18507])
 
     def test_server_identity_cannot_be_empty_or_inject_urls(self):
@@ -106,9 +156,9 @@ class MatrixTests(unittest.TestCase):
 
     def test_tunnel_uses_verified_loopback_ports_only(self):
         ports = ports_for("matrix-example", self.report)
-        self.assertEqual(ports, [n for n in range(18500, 18517) if n != 18507])
+        self.assertEqual(ports, [n for n in range(18500, 18518) if n != 18507])
         arguments = forwarding(ports)
-        self.assertEqual(arguments.count("-L"), 16)
+        self.assertEqual(arguments.count("-L"), 17)
         self.assertIn("ExitOnForwardFailure=yes", arguments)
         self.assertIn("GatewayPorts=no", arguments)
         self.assertNotIn("-R", arguments)

@@ -83,6 +83,12 @@
     "revision": "8ef88295549e927c8da538664edff411e21af0d9",
     "version": "1.1.316"
   },
+  "17": {
+    "id": "sha256:fd40b620489e6d5ee814d14fe4e5a014ebd9d227f3d8e565a88cf474810279ed",
+    "ref": "oaei/omniroute:3.8.56-80f003ced272",
+    "revision": "80f003ced272d2ece9879eac563613f8a6986cbf64df13ed727c0eb093290536",
+    "version": "3.8.56-r3"
+  },
   "entry": {
     "id": "sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0",
     "ref": "caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0",

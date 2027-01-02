@@ -18,6 +18,7 @@ NUMBERS = {
     (f"AGY-01.{n:02}" if n <= 7 else f"AGY-{n - 6:02}.01"): n
     for n in KEYS | PASSWORDS | ACCOUNTS.keys() | {13}
 }
+NUMBERS["AGY-04.02"] = 17
 
 
 def public_login(code, port):
@@ -25,6 +26,8 @@ def public_login(code, port):
     n = NUMBERS[code]
     if port != 18500 + n:
         raise ValueError("Unexpected login port")
+    if n == 17:
+        return {"kind": "password", "account_source": "portal"}
     if n in ACCOUNTS:
         return {"kind": "pair", "account": ACCOUNTS[n]}
     return {"kind": "link" if n == 13 else "key" if n in KEYS else "password"}

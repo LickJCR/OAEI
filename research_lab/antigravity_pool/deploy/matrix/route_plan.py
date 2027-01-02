@@ -19,10 +19,12 @@ def routes(report):
         raise ValueError("Wrong node")
     paths = {HOST: 18500}
     groups = sorted(report["groups"], key=lambda x: x["sequence"])
-    if len(groups) != 16:
+    if len(groups) != 17:
         raise ValueError("Wrong count")
     for n, g in enumerate(groups, 1):
         expected = f"AGY-01.{n:02}" if n <= 7 else f"AGY-{n - 6:02}.01"
+        if n == 17:
+            expected = "AGY-04.02"
         if (
             g["sequence"] != n
             or g["code"] != expected
@@ -30,6 +32,10 @@ def routes(report):
             or g["state"] != ("reserved" if n == 7 else "verified")
         ):
             raise ValueError("Drift")
+        if g.get("https_pending") is True:
+            if n != 17:
+                raise ValueError("Cannot drop an existing HTTPS name")
+            continue
         if n != 7:
             paths[expected.lower().replace(".", "-") + "." + HOST] = 18500 + n
     return paths
