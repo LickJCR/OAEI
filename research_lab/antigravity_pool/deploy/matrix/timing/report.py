@@ -8,8 +8,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LEDGER = HERE.parents[2] / "ledger/test-groups.json"
-PHASES = ("baseline", "panel", "spot", "locale", "font")
+PHASES = ("baseline", "panel", "spot", "locale", "font", "rotation")
 BATCHES = ((4, 5, 13, 16), (1, 3, 11, 12), (2, 6, 9, 15), (8, 10, 14, 17))
+SUPPLEMENTS = {"spot": ((13, 15),), "rotation": ((13,),)}
 FIELDS = {"phase", "code", "visit", "clicked_utc", "elapsed_ms", "outcome"}
 LOCAL = timezone(timedelta(hours=8))
 
@@ -44,7 +45,7 @@ def validated(ledger, samples):
     expected = [
         (phase, by_number[n], visit)
         for phase in PHASES
-        for batch in (((13, 15),) if phase == "spot" else BATCHES)
+        for batch in SUPPLEMENTS.get(phase, BATCHES)
         for visit in (1, 2)
         for n in batch
     ]

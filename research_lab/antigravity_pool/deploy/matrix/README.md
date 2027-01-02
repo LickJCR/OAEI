@@ -54,7 +54,7 @@ python3 -B timing/report.py --ledger test-groups.json staging/signin-timings.htm
 install -m 0644 staging/signin-timings.html published/signin-timings.html
 ```
 
-`timing/samples.json` 保存点击时刻、入口编号、轮次、访问次序、观察毫秒数和结果。优化前及三轮优化分别有 32 条，双入口补测 4 条仅供明细查看。未连接时的观察时长不能计作成功耗时。统计限于前后四次均进入管理界面的相同入口。各轮沿用浏览器缓存，首次值仅代表当轮第一次点击。
+`timing/samples.json` 保存点击时刻、入口编号、轮次、访问次序、观察毫秒数和结果。优化前及三轮优化分别有 32 条，双入口补测 4 条和 magpie 密钥轮换后单独复测 2 条仅供明细查看。未连接时的观察时长不能计作成功耗时。统计限于前后四次均进入管理界面的相同入口。各轮沿用浏览器缓存，首次值仅代表当轮第一次点击。
 
 以下是运维备用的 SSH 路径。日常登录请使用 [HTTPS 导航](https://oaei.it.sc.cn/)。使用有权限读取目标机脱敏审计文件并获准转发的已有 SSH 配置，指定同一短主机名和已有 SSH 目标，按需传入 `--identity` 和 `--port`。密钥路径、实际地址和启动项保留在 Mac。安装器按服务端核验结果选择 18500 与已部署的组，跳过预留项。用户登录后由 launchd 维护 SSH 连接，断线时自动重新连接。
 

@@ -16,11 +16,11 @@ class SignInTimingsTest(unittest.TestCase):
     def test_all_observations(self):
         rows = report.validated(self.ledger, self.samples)
         self.assertEqual(len(rows), 16)
-        self.assertEqual(len(self.samples), 132)
+        self.assertEqual(len(self.samples), 134)
         self.assertNotIn("AGY-01.07", [row["code"] for row in rows])
-        for phase, size in zip(report.PHASES, (14, 15, 2, 15, 15)):
+        for phase, size in zip(report.PHASES, (14, 15, 2, 15, 15, 1)):
             pairs = [row["visits"][phase] for row in rows if phase in row["visits"]]
-            self.assertEqual(len(pairs), 2 if phase == "spot" else 16)
+            self.assertEqual(len(pairs), {"spot": 2, "rotation": 1}.get(phase, 16))
             self.assertEqual(
                 sum(all(p["outcome"] == "dashboard" for p in pair) for pair in pairs),
                 size,
@@ -32,6 +32,9 @@ class SignInTimingsTest(unittest.TestCase):
         )
         self.assertEqual([p["ms"] for p in by_code["AGY-02.01"]["font"]], [4372, 4594])
         self.assertEqual([p["ms"] for p in by_code["AGY-04.02"]["font"]], [4424, 13358])
+        self.assertEqual(
+            [p["ms"] for p in by_code["AGY-07.01"]["rotation"]], [5934, 4272]
+        )
         self.assertTrue(
             all(
                 p["outcome"] == "consent"
